@@ -29,6 +29,7 @@ from src.course.modles.Topic import Topic
 from src.course.service.TopicErrors import NoteNotFoundError, NoteNotPublishedError
 from src.db.DB import Db
 from src.exam.models.Exam import Exam
+from src.exam.service.ExamErrors import ExamNotFoundError
 from src.exercise.models.Exercise import Exercise
 from src.player.PlayerStats import PlayerStats
 from src.progress.dto.CourseProgressDto import CourseProgressRead
@@ -120,13 +121,22 @@ def record_exam_result(session: Session, student_id: int, exam: Exam, score_pct:
         session.add(mark)
     mark.best_score_pct = max(Decimal(mark.best_score_pct), score_pct)
     mark.attempts_count += 1
+    exp = _pay_exam_mark(session, mark, exam)
+    Engagement.on_exam_graded(session, student_id, score_pct)
+    return exp
+
+
+def _pay_exam_mark(session: Session, mark: StudentMarkForExam, exam: Exam) -> int:
+    """Give what the best score earns minus what was given before. Nothing while
+    an admin has not set the exam's exp (exp_set_at is null)."""
+    if exam.exp_set_at is None:
+        return 0
     exp = ExpRules.exam_exp_due(exam.max_exp, mark.best_score_pct, mark.exp_earned)
     xexp = ExpRules.xexp_due(exam.max_exp, mark.best_score_pct, mark.xexp_earned or Decimal(0))
     mark.exp_earned += exp
     mark.xexp_earned = Decimal(mark.xexp_earned or 0) + xexp
-    award_exp(session, student_id, "exam", exam.id, exp, xexp)
-    refresh_rank(session, student_id)
-    Engagement.on_exam_graded(session, student_id, score_pct)
+    award_exp(session, mark.student_id, "exam", exam.id, exp, xexp)
+    refresh_rank(session, mark.student_id)
     return exp
 
 
@@ -217,6 +227,46 @@ class ProgressService:
                 .order_by(StudentMarkForExam.best_score_pct.desc(), StudentMarkForExam.student_id)
             ).all()
             return [StudentMarkForExamRead.model_validate(r) for r in rows]
+
+    # ------------------------------------------------ exam exp (admins only)
+    def set_exam_exp(self, exam_id: int, max_exp: int) -> int:
+        """Set an exam's exp (the routes let only admins call this). Everyone who
+        already took it gets what their best score earns now; a higher value later
+        adds the difference, a lower one takes nothing back. Returns how many
+        students received exp or Xexp."""
+        if max_exp < 0:
+            raise ValueError("exp cannot be negative")
+        with self._db.session() as session:
+            exam = session.get(Exam, exam_id, with_for_update=True)
+            if exam is None:
+                raise ExamNotFoundError(exam_id)
+            exam.max_exp, exam.exp_set_at = max_exp, datetime.now(UTC)
+            marks = session.scalars(
+                sa.select(StudentMarkForExam).where(StudentMarkForExam.exam_id == exam_id)
+                .order_by(StudentMarkForExam.student_id).with_for_update()
+            ).all()
+            paid = 0
+            for mark in marks:
+                before = (mark.exp_earned, mark.xexp_earned)
+                _pay_exam_mark(session, mark, exam)
+                paid += (mark.exp_earned, mark.xexp_earned) != before
+            return paid
+
+    def exams_awaiting_exp(self) -> list[dict]:
+        """Exams whose exp no admin has set yet, oldest first, with how many
+        students took each (they get their exp when it is set)."""
+        with self._db.session() as session:
+            rows = session.execute(sa.text("""
+                select x.id, x.title, x.kind::text as kind, x.published,
+                       c.code as course_code, u.name as author,
+                       (select count(*) from student_mark_for_exams m where m.exam_id = x.id) as takers
+                  from exams x
+                  left join courses c on c.id = x.course_id
+                  left join users u on u.id = x.created_by
+                 where x.exp_set_at is null
+                 order by x.id
+            """)).mappings().all()
+            return [dict(r) for r in rows]
 
     # ------------------------------------------------------------- ledger
     def ledger(self, student_id: int, limit: int = DEFAULT_PAGE_SIZE, offset: int = 0) -> list[ExpLedgerRead]:

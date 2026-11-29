@@ -7,7 +7,7 @@
 <p class="crumbs"><a href="{{ url_for('studio.index') }}">{{ _('STUDIO') }}</a> / {% if course %}<a href="{{ url_for('studio.course', course_id=course.id) }}#exams">{{ course.code }}</a> {{ _('/ EXAMS') }}{% else %}<a href="{{ url_for('studio.index') }}#my-exams">{{ _('EXAMS WITHOUT A COURSE') }}</a>{% endif %} / {{ _('EDIT') if exam else _('CREATE') }}</p>
 <div class="row justify-between items-end">
 <div><h1 class="pagetitle">{{ (exam.title if exam else _('NEW EXAM'))|upper }}</h1>
-{% if exam %}<p class="row"><span class="tag g">{{ exam.kind.value|upper }}</span>{{ review_tag(exam) }}<span class="muted">{{ _('%(pool)s question%(value)s in the pool · %(max_exp)s exp', pool=pool, value='s' if pool != 1, max_exp=exam.max_exp) }}</span></p>
+{% if exam %}<p class="row"><span class="tag g">{{ exam.kind.value|upper }}</span>{{ review_tag(exam) }}<span class="muted">{% if exam.exp_set_at %}{{ _('%(pool)s question%(value)s in the pool · %(max_exp)s exp', pool=pool, value='s' if pool != 1, max_exp=exam.max_exp) }}{% else %}{{ _('%(pool)s question%(value)s in the pool · exp not set yet', pool=pool, value='s' if pool != 1) }}{% endif %}</span></p>
 {% if exam.review_status == 'rejected' and exam.review_comment %}<p class="alert" role="status"><strong>{{ _('Sent back:') }}</strong> {{ exam.review_comment }}</p>{% endif %}{% endif %}</div>
 {% if exam %}<div class="row"><a class="btn o s" href="{{ url_for('tests.exam', exam_id=exam.id) }}">{{ _('VIEW AS STUDENT') }}</a><a class="btn o s" href="{{ url_for('studio_tests.exam_results', exam_id=exam.id) }}">{{ _('RESULTS') }}</a>
 {% set direct = acting_as('admin') or exam.kind.value == 'scheduled' %}
@@ -30,8 +30,10 @@
 {% endif %}
 <div class="row"><label class="lab" for="d">{{ _('MINUTES') }}</label><input class="input w-[90px]" id="d" type="number" min="1" name="duration_minutes" value="{{ f.get('duration_minutes', exam.duration_minutes if exam and exam.duration_minutes else '') }}" placeholder="{{ _('none') }}">
 <label class="lab" for="n">{{ _('QUESTIONS EACH') }}</label><input class="input w-[90px]" id="n" type="number" min="1" name="questions_per_attempt" value="{{ f.get('questions_per_attempt', exam.questions_per_attempt if exam and exam.questions_per_attempt else '') }}" placeholder="{{ _('all') }}"></div>
-<div class="row">{% if acting_as('admin') %}<label class="lab" for="x">{{ _('EXP') }}</label><input class="input w-[100px]" id="x" type="number" min="0" name="max_exp" value="{{ f.get('max_exp', exam.max_exp if exam else 100) }}">{% endif %}
+<div class="row">{% if acting_as('admin') %}<label class="lab" for="x">{{ _('EXP') }}</label><input class="input w-[100px]" id="x" type="number" min="0" name="max_exp" value="{{ f.get('max_exp', (exam.max_exp if exam.exp_set_at else '') if exam else 100) }}" placeholder="{{ _('not set') }}">{% endif %}
 {% if kind.value == 'system' and not exam %}<label class="lab" for="m">{{ _('ATTEMPTS') }}</label><input class="input w-[90px]" id="m" type="number" min="1" name="max_attempts" value="{{ f.get('max_attempts', '') }}" placeholder="{{ _('unlimited') }}">{% endif %}</div>
+{% if acting_as('admin') %}<p class="muted text-[1rem] m-0">{{ _('Students who already took the exam get their exp and Xexp when you set it.') }}</p>
+{% else %}<p class="muted text-[1rem] m-0">{{ _('An admin sets the exp and Xexp this exam gives. Students who take it before then receive them once it is set.') }}</p>{% endif %}
 <label class="check text-[1.125rem]"><input type="checkbox" name="shuffle_questions"{% if (f.get('shuffle_questions') if f else (exam.shuffle_questions if exam else True)) %} checked{% endif %}>{{ _('Shuffle questions') }}</label>
 <label class="check text-[1.125rem]"><input type="checkbox" name="shuffle_options"{% if (f.get('shuffle_options') if f else (exam.shuffle_options if exam else True)) %} checked{% endif %}>{{ _('Shuffle answers') }}</label>
 <button class="btn btn-block" type="submit" name="action" value="save">{{ _('SAVE') if exam else _('CREATE DRAFT') }} »</button>

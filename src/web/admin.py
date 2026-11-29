@@ -10,6 +10,7 @@ from __future__ import annotations
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 from flask_babel import gettext as _
 
+from src.progress.service.ExpRules import DEFAULT_EXP
 from src.user.dto.UserDto import UserRolesUpdate
 from src.user.models.LecturerApplication import LecturerApplicationStatus
 from src.user.models.User import UserRole
@@ -35,7 +36,24 @@ def index():
     found = deps.users().search(query, limit=50) if query else deps.users().list(limit=50)
     return render_template("admin/index.html", pending=pending, people=people, query=query, found=found,
                            user_count=deps.users().count(), course_count=deps.courses().count(),
-                           queue=deps.review().pending())
+                           queue=deps.review().pending(), exam_exp=deps.progress().exams_awaiting_exp(),
+                           default_exam_exp={"scheduled": DEFAULT_EXP["scheduled_exam"], "system": DEFAULT_EXP["system_exam"]})
+
+
+@bp.post("/exams/<int:exam_id>/exp")
+def set_exam_exp(exam_id: int):
+    """Set an exam's exp; students who already took it receive theirs now."""
+    from src.base.ServiceErrors import ServiceError
+
+    try:
+        paid = deps.progress().set_exam_exp(exam_id, int(request.form.get("max_exp") or 0))
+    except ValueError:
+        flash(_("Exp must be a whole number of 0 or more."))
+    except ServiceError:
+        abort(404)
+    else:
+        flash(_("Exp set. %(n)s student(s) who took the exam received theirs.", n=paid))
+    return redirect(url_for("admin.index") + "#exam-exp")
 
 
 # ------------------------------------------------------------------ review
@@ -53,7 +71,11 @@ def review_item(kind: str, item_id: int):
         try:
             exp = int(request.form.get("max_exp") or 0)
             if decision == "approve":
-                rv.approve(kind, item_id, reviewer_id=g.user.id, max_exp=exp)
+                if kind == "exam":   # set_exam_exp also pays students who already took it
+                    rv.approve(kind, item_id, reviewer_id=g.user.id)
+                    deps.progress().set_exam_exp(item_id, max(0, exp))
+                else:
+                    rv.approve(kind, item_id, reviewer_id=g.user.id, max_exp=exp)
                 flash(_("Approved and published."))
             elif decision == "reject":
                 rv.reject(kind, item_id, reviewer_id=g.user.id, comment=request.form.get("comment", ""))
@@ -92,7 +114,7 @@ def review_item(kind: str, item_id: int):
         abort(404)
     rendered = {q.id: (render(q.body_md).html, render(q.explanation_md or "").html) for q in questions}
     return render_template("admin/review.html", kind=kind, item=item, course=course, body=body, questions=questions,
-                           rendered=rendered, error=error)
+                           rendered=rendered, error=error, default_exp=DEFAULT_EXP)
 
 
 @bp.post("/applications/<int:application_id>")

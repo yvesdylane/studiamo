@@ -12,6 +12,13 @@
 <a class="btn xs" href="{{ url_for('admin.review_item', kind=r.kind, item_id=r.id) }}">{{ _('REVIEW »') }}</a></li>{% endfor %}
 </ul></div>{% else %}<p class="empty mb-[32px]">{{ _('Nothing waiting for review.') }}</p>{% endif %}
 
+<h2 id="exam-exp">{{ _('EXAMS WAITING FOR THEIR EXP') }}</h2>
+<p class="muted mb-[12px]">{{ _('Lecturers cannot set the exp of their exams. Until you set it, an exam gives no exp or Xexp; when you set it, every student who already took it gets what their best score earns.') }}</p>
+{% if exam_exp %}<div class="card mb-[32px]"><ul class="list">
+{% for x in exam_exp %}<li><span class="flex-1 min-w-[280px]"><span class="tag g">{{ _('SCHEDULED') if x.kind == 'scheduled' else _('PRACTICE') }}</span>{% if not x.published %} <span class="tag draft">{{ _('DRAFT') }}</span>{% endif %} <a class="underline text-[1.1875rem] font-bold" href="{{ url_for('studio_tests.edit_exam', exam_id=x.id) }}">{{ x.title }}</a><br><span class="muted">{{ x.course_code or _('No course') }} · {{ x.author or '–' }} · {{ _('%(n)s student(s) took it', n=x.takers) }}</span></span>
+<form class="inline-form" method="post" action="{{ url_for('admin.set_exam_exp', exam_id=x.id) }}">{{ csrf_field() }}<label class="sr-only" for="xe{{ x.id }}">{{ _('Exp for %(title)s', title=x.title) }}</label><input class="input w-[110px]" id="xe{{ x.id }}" name="max_exp" type="number" min="0" required value="{{ default_exam_exp[x.kind] }}"><button class="btn xs" type="submit">{{ _('SET EXP') }}</button></form></li>{% endfor %}
+</ul></div>{% else %}<p class="empty mb-[32px]">{{ _('Every exam has its exp.') }}</p>{% endif %}
+
 <h2>{{ _('LECTURER REQUESTS') }}</h2>
 {% if pending %}<div class="card mb-[32px]"><ul class="list">
 {% for a in pending %}{% set u = people[a.user_id] %}<li><span class="flex-1 min-w-[280px]"><strong class="text-[1.25rem]">{{ u.name }}</strong> · {{ u.email }}{% if not u.email_verified %} <span class="tag draft">{{ _('EMAIL NOT VERIFIED') }}</span>{% endif %}<br><span class="muted">{{ _('%(institution)s · teaches: %(courses_taught)s · asked %(value)s', institution=a.institution, courses_taught=a.courses_taught, value=(a.created_at|datetimeformat('d MMM y'))) }}</span></span>

@@ -27,7 +27,7 @@
 {{ csrf_field() }}
 <h2 class="text-[1.5rem] text-accent m-0">{{ _('DECISION') }}</h2>
 {% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
-<div class="field"><label class="lab" for="exp">{{ _('EXP IT GIVES') }}</label><input class="input w-[140px]" id="exp" name="max_exp" type="number" min="0" value="{{ request.form.get('max_exp', item.max_exp) }}"></div>
+<div class="field"><label class="lab" for="exp">{{ _('EXP IT GIVES') }}</label><input class="input w-[140px]" id="exp" name="max_exp" type="number" min="0" value="{{ request.form.get('max_exp', item.max_exp if kind != 'exam' or item.exp_set_at else default_exp['system_exam']) }}"></div>
 <p class="muted text-[0.9375rem]">{{ _('Students get it in full for a note, and by score for exercises and exams. 75%% or more also gives Xexp.') }}</p>
 <button class="btn btn-block" name="decision" value="approve" type="submit">{{ _('APPROVE AND PUBLISH »') }}</button>
 <div class="field"><label class="lab" for="cm">{{ _('OR SEND IT BACK WITH A COMMENT') }}</label><textarea id="cm" name="comment" rows="4" class="input w-full">{{ request.form.get('comment', '') }}</textarea></div>

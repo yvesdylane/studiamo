@@ -168,6 +168,7 @@ def main() -> int:
                                         duration_minutes=30, question_ids=[q_mcq.id, q_code.id]), created_by=lecturer)
         exams.set_questions(sched.id, [ExamQuestionBase(question_id=q_mcq.id, points=3), ExamQuestionBase(question_id=q_code.id)])
         exams.publish(sched.id)
+        progress.set_exam_exp(sched.id, 100)   # an admin sets it (exams give nothing before)
         es = attempts.start_exam(student, sched.id)
         t.check("both pool questions drawn", {q.id for q in es.questions} == {q_mcq.id, q_code.id})
         t.check("points override shown", next(q.points for q in es.questions if q.id == q_mcq.id) == 3)
@@ -194,6 +195,7 @@ def main() -> int:
         system = exams.create(ExamCreate(course_id=course.id, title="Practice", kind=ExamKind.SYSTEM,
                                          topic_ids=[topic.id], questions_per_attempt=1, max_exp=40))
         exams.publish(system.id)
+        progress.set_exam_exp(system.id, 40)
         s1 = attempts.start_exam(student, system.id)
         t.check("one question drawn from the topic", len(s1.questions) == 1 and s1.questions[0].id in {q_mcq.id, q_mcq2.id})
         r1 = attempts.submit_exam(s1.attempt.id, student, AttemptSubmit(answers=[pick(s1.questions[0], False)]))

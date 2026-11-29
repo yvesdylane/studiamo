@@ -227,7 +227,7 @@ def main() -> int:
         t.check("strip lists the course and links to its start", f"/courses/{course_id}/start" in text(guest, "/courses"))
         r = guest.get(f"/courses/{course_id}/start")
         t.check("strip link -> first note", r.status_code == 302 and r.headers["Location"].endswith(f"/notes/{note_id}"))
-        t.check("header has the main links for guests", all(f'href="/{p}"' in gnote for p in ("courses", "exercises", "exams")) and "SIGN UP" in gnote)
+        t.check("header has the main links for guests", all(f'href="/{p}"' in gnote for p in ("courses", "exercises", "exams")) and "LOG IN" in gnote)
 
         t.section("AI assistant over MCP")
         page = text(lec, "/settings?tab=ai")

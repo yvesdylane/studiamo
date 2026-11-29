@@ -53,6 +53,8 @@ class Exam(Base):
     shuffle_options: Mapped[bool] = mapped_column(server_default=sa.true())
     max_attempts: Mapped[int | None]  # null = unlimited
     max_exp: Mapped[int] = mapped_column(server_default="0")
+    # when an admin set max_exp; null = not yet, the exam gives nothing (0021)
+    exp_set_at: Mapped[datetime | None] = mapped_column(sa.DateTime(timezone=True))
     published: Mapped[bool] = mapped_column(server_default=sa.false())
     # joining with a code (migration 0018, src/web/join.py)
     join_code: Mapped[str | None] = mapped_column(sa.String(12), unique=True)

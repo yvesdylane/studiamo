@@ -13,7 +13,7 @@
 <article class="card{% if not open %} dim{% endif %} relative">
 <p class="row gap-[8px] mb-[8px]"><span class="tag">{{ _('SCHEDULED') if x.kind.value == 'scheduled' else _('PRACTICE') }}</span>{% if open %}<span class="tag ok">{{ _('OPEN') }}</span>{% else %}<span class="tag g">{{ _('CLOSED') }}</span>{% endif %}{% if x.id in best %}<span class="tag ok">{{ _('BEST %(value)s%%', value='%g' % best[x.id].best_score_pct) }}</span>{% endif %}</p>
 <h3 class="text-[1.5rem]"><a class="stretch" href="{{ url_for('tests.exam', exam_id=x.id) }}">{{ x.title }}</a></h3>
-<p class="muted text-[1rem] mt-[6px]">{% if x.duration_minutes %}{{ _('%(duration_minutes)s min ·', duration_minutes=x.duration_minutes) }} {% endif %}{{ _('%(max_exp)s exp', max_exp=x.max_exp) }}{% if x.opens_at %} {{ _('· %(value)s – %(value2)s UTC', value=(x.opens_at|datetimeformat('d MMM, HH:mm')), value2=(x.closes_at|datetimeformat('d MMM, HH:mm'))) }}{% endif %}</p>
+<p class="muted text-[1rem] mt-[6px]">{% if x.duration_minutes %}{{ _('%(duration_minutes)s min ·', duration_minutes=x.duration_minutes) }} {% endif %}{% if x.exp_set_at %}{{ _('%(max_exp)s exp', max_exp=x.max_exp) }}{% else %}{{ _('exp to be set') }}{% endif %}{% if x.opens_at %} {{ _('· %(value)s – %(value2)s UTC', value=(x.opens_at|datetimeformat('d MMM, HH:mm')), value2=(x.closes_at|datetimeformat('d MMM, HH:mm'))) }}{% endif %}</p>
 </article>
 {% endfor %}
 </div>

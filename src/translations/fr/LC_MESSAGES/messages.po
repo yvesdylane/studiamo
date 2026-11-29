@@ -1,4 +1,4 @@
-# Translations template for PROJECT.
+# French translations for PROJECT.
 # Copyright (C) 2026 ORGANIZATION
 # This file is distributed under the same license as the PROJECT project.
 # FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
@@ -7,10 +7,12 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-28 12:53+0100\n"
+"POT-Creation-Date: 2026-11-29 10:51+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: fr\n"
+"Language-Team: fr <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -697,6 +699,35 @@ msgstr "RELIRE »"
 msgid "Nothing waiting for review."
 msgstr "Rien en attente de relecture."
 
+msgid "EXAMS WAITING FOR THEIR EXP"
+msgstr "EXAMENS EN ATTENTE DE LEUR EXP"
+
+msgid "Lecturers cannot set the exp of their exams. Until you set it, an exam gives no exp or Xexp; when you set it, every student who already took it gets what their best score earns."
+msgstr "Les enseignants ne peuvent pas fixer l’exp de leurs examens. Tant que vous ne l’avez pas fixée, un examen ne donne ni exp ni Xexp ; dès que vous la fixez, chaque étudiant qui l’a déjà passé reçoit ce que vaut son meilleur score."
+
+msgid "SCHEDULED"
+msgstr "PROGRAMMÉ"
+
+msgid "DRAFT"
+msgstr "BROUILLON"
+
+msgid "No course"
+msgstr "Sans cours"
+
+#, python-format
+msgid "%(n)s student(s) took it"
+msgstr "%(n)s étudiant(s) l’ont passé"
+
+#, python-format
+msgid "Exp for %(title)s"
+msgstr "Exp pour %(title)s"
+
+msgid "SET EXP"
+msgstr "FIXER L’EXP"
+
+msgid "Every exam has its exp."
+msgstr "Tous les examens ont leur exp."
+
 msgid "LECTURER REQUESTS"
 msgstr "DEMANDES D’ENSEIGNANT"
 
@@ -1232,9 +1263,6 @@ msgstr "exercices faits"
 msgid "exp earned here"
 msgstr "exp gagnée ici"
 
-msgid "DRAFT"
-msgstr "BROUILLON"
-
 msgid "READ ✓"
 msgstr "LU ✓"
 
@@ -1276,9 +1304,6 @@ msgstr "Les examens montrent ce que vous savez vraiment et font évoluer votre r
 msgid "to take them."
 msgstr "pour les passer."
 
-msgid "SCHEDULED"
-msgstr "PROGRAMMÉ"
-
 msgid "CLOSED"
 msgstr "FERMÉ"
 
@@ -1289,6 +1314,9 @@ msgstr "MEILLEUR %(value)s %%"
 #, python-format
 msgid "%(duration_minutes)s min ·"
 msgstr "%(duration_minutes)s min ·"
+
+msgid "exp to be set"
+msgstr "exp à fixer"
 
 #, python-format
 msgid "· %(value)s – %(value2)s UTC"
@@ -1966,6 +1994,10 @@ msgstr "NOUVEL EXAMEN"
 msgid "%(pool)s question%(value)s in the pool · %(max_exp)s exp"
 msgstr "%(pool)s question%(value)s dans la banque · %(max_exp)s exp"
 
+#, python-format
+msgid "%(pool)s question%(value)s in the pool · exp not set yet"
+msgstr "%(pool)s question%(value)s dans la banque · exp pas encore fixée"
+
 msgid "Sent back:"
 msgstr "Renvoyé :"
 
@@ -2011,11 +2043,20 @@ msgstr "QUESTIONS PAR TENTATIVE"
 msgid "all"
 msgstr "toutes"
 
+msgid "not set"
+msgstr "non fixée"
+
 msgid "ATTEMPTS"
 msgstr "TENTATIVES"
 
 msgid "unlimited"
 msgstr "illimitées"
+
+msgid "Students who already took the exam get their exp and Xexp when you set it."
+msgstr "Les étudiants qui ont déjà passé l’examen reçoivent leur exp et leur Xexp dès que vous la fixez."
+
+msgid "An admin sets the exp and Xexp this exam gives. Students who take it before then receive them once it is set."
+msgstr "Un administrateur fixe l’exp et la Xexp de cet examen. Les étudiants qui le passent avant les reçoivent dès qu’elle est fixée."
 
 msgid "Shuffle questions"
 msgstr "Mélanger les questions"
@@ -2613,6 +2654,9 @@ msgstr "· tentatives illimitées"
 msgid "Up to %(max_exp)s exp for your best score; 75%% or more also earns Xexp."
 msgstr "Jusqu’à %(max_exp)s exp pour votre meilleur score ; 75 %% ou plus rapporte aussi des Xexp."
 
+msgid "An admin has not set the exp and Xexp for this exam yet. You get them from your best score once they are set."
+msgstr "Un administrateur n’a pas encore fixé l’exp et la Xexp de cet examen. Vous les recevrez selon votre meilleur score dès qu’elles seront fixées."
+
 msgid "BEFORE YOU START"
 msgstr "AVANT DE COMMENCER"
 
@@ -2640,6 +2684,9 @@ msgstr "VOTRE MEILLEUR SCORE"
 #, python-format
 msgid "%(exp_earned)s exp · %(value)s Xexp"
 msgstr "%(exp_earned)s exp · %(value)s Xexp"
+
+msgid "Exp and Xexp: waiting for an admin"
+msgstr "Exp et Xexp : en attente d’un administrateur"
 
 #, python-format
 msgid "%(left)s attempt%(value)s left"
@@ -2702,6 +2749,9 @@ msgstr "En attente de la correction de certaines réponses par votre enseignant.
 #, python-format
 msgid "%(value)s min %(value2)s s"
 msgstr "%(value)s min %(value2)s s"
+
+msgid "An admin sets this exam's exp and Xexp. You get them from your best score once they are set."
+msgstr "Un administrateur fixe l’exp et la Xexp de cet examen. Vous les recevrez selon votre meilleur score dès qu’elles seront fixées."
 
 msgid "This score earns Xexp for your rank."
 msgstr "Ce score rapporte des Xexp pour votre rang."
@@ -2917,6 +2967,13 @@ msgstr "Vous avez rédigé des cours, des questions ou des examens. Demandez à 
 
 msgid "Your account was deleted."
 msgstr "Votre compte a été supprimé."
+
+msgid "Exp must be a whole number of 0 or more."
+msgstr "L’exp doit être un nombre entier, 0 ou plus."
+
+#, python-format
+msgid "Exp set. %(n)s student(s) who took the exam received theirs."
+msgstr "Exp fixée. %(n)s étudiant(s) ayant passé l’examen ont reçu la leur."
 
 msgid "Approved and published."
 msgstr "Approuvé et publié."
@@ -3298,6 +3355,10 @@ msgstr "Examen créé en brouillon. Publiez-le quand il est prêt."
 
 msgid "Exam saved."
 msgstr "Examen enregistré."
+
+#, python-format
+msgid "%(n)s student(s) who took it received their exp."
+msgstr "%(n)s étudiant(s) l’ayant passé ont reçu leur exp."
 
 msgid "Published: your students can see this exam."
 msgstr "Publié : vos étudiants peuvent voir cet examen."

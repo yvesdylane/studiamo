@@ -375,11 +375,21 @@ def _exam_form(kind: ExamKind) -> dict:
         "shuffle_questions": request.form.get("shuffle_questions") == "on",
         "shuffle_options": request.form.get("shuffle_options") == "on",
     }
-    if deps.is_admin():          # only admins set exp
-        data["max_exp"] = _int("max_exp", 0)
     if kind == ExamKind.SYSTEM:
         data["opens_at"] = data["closes_at"] = None
     return data
+
+
+def _admin_sets_exp(exam) -> int:
+    """Only admins set an exam's exp. A lecturer's exam gives none until they do;
+    then everyone who took it is paid (ProgressService.set_exam_exp). Returns
+    how many students received exp."""
+    if not deps.is_admin() or not (request.form.get("max_exp") or "").strip():
+        return 0    # left empty: not set yet
+    exp = max(0, _int("max_exp", 0))
+    if exam.exp_set_at is not None and exp == exam.max_exp:
+        return 0
+    return deps.progress().set_exam_exp(exam.id, exp)
 
 
 def _picked_questions() -> list[ExamQuestionBase]:
@@ -410,14 +420,14 @@ def new_exam(course_id: int | None):
             picked = _picked_questions()
             topic_ids = [int(t) for t in request.form.getlist("topic_ids") if t.isdigit()]
             max_attempts = 1 if kind == ExamKind.SCHEDULED else _int("max_attempts")
-            data.setdefault("max_exp", DEFAULT_EXP["scheduled_exam" if kind == ExamKind.SCHEDULED else "system_exam"])
             exam = deps.exams().create(ExamCreate(
-                course_id=course_id, kind=kind, max_attempts=max_attempts, **data,
+                course_id=course_id, kind=kind, max_attempts=max_attempts, max_exp=0, **data,
                 question_ids=[p.question_id for p in picked] if kind == ExamKind.SCHEDULED else [],
                 topic_ids=topic_ids if kind == ExamKind.SYSTEM else [],
             ), created_by=g.user.id)
             if kind == ExamKind.SCHEDULED and any(p.points for p in picked):
                 deps.exams().set_questions(exam.id, picked)
+            _admin_sets_exp(exam)
         except (ValidationError, ServiceError, ValueError) as exc:
             error = _error_text(exc)
         else:
@@ -441,6 +451,9 @@ def edit_exam(exam_id: int):
                 else:
                     deps.exams().set_topics(exam_id, [int(t) for t in request.form.getlist("topic_ids") if t.isdigit()])
                 msg = _("Exam saved.")
+                paid = _admin_sets_exp(exam)
+                if paid:
+                    msg += " " + _("%(n)s student(s) who took it received their exp.", n=paid)
                 if exam.kind == ExamKind.SYSTEM and not deps.is_admin() and deps.review().reopen_after_edit("exam", exam_id):
                     msg += " It was approved, so it is hidden again until an admin checks your changes."
                 flash(msg)

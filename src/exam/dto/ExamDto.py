@@ -95,6 +95,7 @@ class ExamRead(ExamBase):  # lecturer view, includes the pool
     join_mode: str = "anyone"
     guest_results: str = "graded"
     created_by: int | None = None
+    exp_set_at: datetime | None = None  # null: an admin has not set the exp yet
     review_status: str = "draft"        # draft | pending | approved | rejected
     review_comment: str | None = None
     submitted_at: datetime | None = None
@@ -113,4 +114,5 @@ class ExamPublic(DTO):  # student view, no pool
     questions_per_attempt: int | None = None
     max_attempts: int | None = None
     max_exp: int
+    exp_set_at: datetime | None = None
     published: bool
