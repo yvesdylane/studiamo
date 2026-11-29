@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Assistant') }}{% endblock %}
+{% block content %}
+<section class="wrap">
+<p class="crumbs"><a href="{{ url_for('studio.index') }}">{{ _('STUDIO') }}</a> / {{ _('ASSISTANT') }}</p>
+<h1 class="pagetitle">{{ _('YOUR AI ASSISTANT') }}</h1>
+<p class="lead2">{{ _('Ask it to work on your courses: make an exam from a note, write questions, draft a note. It reads your notes and creates things as you; exams are made as drafts unless you ask to publish them.') }}</p>
+</section>
+<section class="section pt-[8px]">
+{% if ai.connected %}
+{% set first = ai.default if ai.default in ai.connected else (ai.connected|list)[0] %}
+<div class="card max-w-[900px]" id="assistant" data-url="{{ url_for('studio.assistant_send') }}" data-csrf="{{ csrf_token() }}">
+<div id="chat" class="grid gap-[14px] mb-[18px]" aria-live="polite">
+<div class="muted text-[1.05rem]">
+<p class="m-0 mb-[6px]">{{ _('For example:') }}</p>
+<ul class="m-0 pl-[22px]">
+<li><button type="button" class="example underline text-left bg-transparent border-0 p-0 cursor-pointer text-[inherit] font-[inherit]">{{ _('Make a 10-question exam from my note on recursion, for next Monday at 9:00, 45 minutes.') }}</button></li>
+<li><button type="button" class="example underline text-left bg-transparent border-0 p-0 cursor-pointer text-[inherit] font-[inherit]">{{ _('Which notes do I have in my courses?') }}</button></li>
+<li><button type="button" class="example underline text-left bg-transparent border-0 p-0 cursor-pointer text-[inherit] font-[inherit]">{{ _('Write 5 harder questions on the last note I wrote and make them an exam open all week.') }}</button></li>
+</ul>
+</div>
+</div>
+<form id="ask" class="form" autocomplete="off">
+<label class="sr-only" for="ask-text">{{ _('Your message') }}</label>
+<textarea id="ask-text" rows="3" class="input w-full" placeholder="{{ _('Ask your assistant… (Enter to send, Shift+Enter for a new line)') }}"></textarea>
+<div class="row justify-between items-center">
+<div class="row items-center"><label class="lab" for="ask-provider">{{ _('AI') }}</label>
+<select class="input" id="ask-provider">{% for pid, p in ai_providers.items() if pid in ai.connected %}<option value="{{ pid }}"{% if pid == first %} selected{% endif %}>{{ p.name }} · {{ p.label(ai.connected[pid].model) }}</option>{% endfor %}</select>
+<a href="{{ url_for('account.settings', tab='ai') }}" class="muted underline text-[0.95rem]">{{ _('change models') }}</a></div>
+<div class="row"><button type="button" class="btn ghost s" id="ask-clear">{{ _('NEW CHAT') }}</button><button type="submit" class="btn s" id="ask-send">{{ _('SEND »') }}</button></div>
+</div>
+<p id="ask-status" role="status" class="muted m-0"></p>
+</form>
+<p class="muted text-[0.95rem] mt-[14px] mb-0">{{ _('Billed to your own account with that AI. Check what it makes before you publish it.') }}</p>
+</div>
+<script src="{{ url_for('static', filename='js/assistant.js') }}"></script>
+{% else %}
+<div class="card max-w-[900px]">
+<p class="notice">{{ _('The assistant uses your own AI. Add an API key (Claude, Gemini or OpenAI) in your settings first.') }}</p>
+<a class="btn" href="{{ url_for('account.settings', tab='ai') }}">{{ _('ADD AN API KEY »') }}</a>
+</div>
+{% endif %}
+</section>
+{% endblock %}

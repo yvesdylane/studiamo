@@ -12,6 +12,7 @@ a live preview; the text is saved as an .md file (NoteService + MarkdownStore).
 
 from __future__ import annotations
 
+import json
 import uuid
 
 from flask import Blueprint, abort, flash, g, jsonify, redirect, render_template, request, url_for
@@ -387,3 +388,68 @@ def guide():
 
     text = (Path(__file__).resolve().parents[2] / "docs" / "studiamo-markdown.md").read_text(encoding="utf-8")
     return render_template("studio/guide.html", page=render(text), source=text)
+
+
+# ---------------------------------------------------------------- assistant
+ASSISTANT_TOOLS = ("list_courses", "read_note", "check_markdown", "get_markdown_guide", "create_topic", "save_note",
+                   "submit_note_for_review", "create_exam", "list_exams")
+
+
+@bp.get("/assistant")
+def assistant():
+    """A chat with the lecturer's own AI (src/ai/assistant.py), with the MCP tools."""
+    return render_template("studio/assistant.html", ai=deps.converter().settings(g.user.id), ai_providers=_ai_providers())
+
+
+@bp.post("/assistant")
+def assistant_send():
+    from src.ai.assistant import Message, assistant_chat
+    from src.ai.providers import AiKeyError
+    from src.web import mcp
+
+    data = request.get_json(silent=True) or {}
+    message = str(data.get("message") or "").strip()[:20_000]
+    if not message:
+        return jsonify(error=_("Write a message first.")), 400
+    history = [Message(str(m.get("role")), str(m.get("text") or "")) for m in data.get("history") or [] if isinstance(m, dict)]
+    user = deps.users().get(g.user.id)
+    actions: list[dict] = []
+
+    def run_tool(name: str, args: dict) -> tuple[str, bool]:
+        if name not in ASSISTANT_TOOLS:
+            return f"Unknown tool {name!r}", True
+        try:
+            text = mcp.call_tool(user, name, args)["content"][0]["text"]
+        except mcp.McpError as exc:
+            return str(exc), True
+        except (ServiceError, ValueError, KeyError, TypeError) as exc:
+            return f"Could not do that: {exc}", True
+        actions.extend(_assistant_action(name, args, text))
+        return text, False
+
+    try:
+        reply = assistant_chat(deps.converter(), user.id, user.name, history, message,
+                               [t for t in mcp.TOOLS if t["name"] in ASSISTANT_TOOLS], run_tool,
+                               provider=data.get("provider") or None)
+    except AiKeyError as exc:
+        return jsonify(error=str(exc), actions=actions), 400
+    return jsonify(reply=reply.text, actions=actions, provider=reply.provider, model=reply.model)
+
+
+def _assistant_action(name: str, args: dict, text: str) -> list[dict]:
+    """Links to what the assistant created or changed, shown under its answer."""
+    try:
+        out = json.loads(text)
+    except ValueError:
+        return []
+    if name == "create_exam":
+        code = f" · {_('code')} {out['join_code']}" if out.get("join_code") else ""
+        state = _("published") if out.get("published") else _("draft")
+        return [{"label": _("Exam “%(title)s” (%(state)s%(code)s)", title=out.get("title", ""), state=state, code=code),
+                 "url": url_for("studio_tests.edit_exam", exam_id=out["exam_id"])}]
+    if name == "save_note":
+        return [{"label": _("Note “%(title)s” (draft)", title=str(args.get("title", ""))),
+                 "url": url_for("studio.edit_note", note_id=out["note_id"])}]
+    if name == "submit_note_for_review":
+        return [{"label": _("Note sent for review"), "url": url_for("studio.edit_note", note_id=out["note_id"])}]
+    return []

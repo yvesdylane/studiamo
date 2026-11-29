@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-29 10:51+0100\n"
+"POT-Creation-Date: 2026-11-29 14:00+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -1811,6 +1811,54 @@ msgstr "100 %% signifie"
 msgid "← BACK TO HOME"
 msgstr "← RETOUR À L’ACCUEIL"
 
+msgid "Assistant"
+msgstr "Assistant"
+
+msgid "ASSISTANT"
+msgstr "ASSISTANT"
+
+msgid "Ask it to work on your courses: make an exam from a note, write questions, draft a note. It reads your notes and creates things as you; exams are made as drafts unless you ask to publish them."
+msgstr "Demandez-lui de travailler sur vos cours : créer un examen à partir d’une note, écrire des questions, rédiger une note. Il lit vos notes et crée les choses en votre nom ; les examens sont créés en brouillon, sauf si vous demandez de les publier."
+
+msgid "For example:"
+msgstr "Par exemple :"
+
+msgid "Make a 10-question exam from my note on recursion, for next Monday at 9:00, 45 minutes."
+msgstr "Fais un examen de 10 questions à partir de ma note sur la récursivité, pour lundi prochain à 9 h 00, 45 minutes."
+
+msgid "Which notes do I have in my courses?"
+msgstr "Quelles notes ai-je dans mes cours ?"
+
+msgid "Write 5 harder questions on the last note I wrote and make them an exam open all week."
+msgstr "Écris 5 questions plus difficiles sur la dernière note que j’ai écrite et fais-en un examen ouvert toute la semaine."
+
+msgid "Your message"
+msgstr "Votre message"
+
+msgid "Ask your assistant… (Enter to send, Shift+Enter for a new line)"
+msgstr "Demandez à votre assistant… (Entrée pour envoyer, Maj+Entrée pour aller à la ligne)"
+
+msgid "AI"
+msgstr "IA"
+
+msgid "change models"
+msgstr "changer de modèle"
+
+msgid "NEW CHAT"
+msgstr "NOUVELLE CONVERSATION"
+
+msgid "SEND »"
+msgstr "ENVOYER »"
+
+msgid "Billed to your own account with that AI. Check what it makes before you publish it."
+msgstr "Facturé sur votre propre compte chez cette IA. Vérifiez ce qu’il crée avant de le publier."
+
+msgid "The assistant uses your own AI. Add an API key (Claude, Gemini or OpenAI) in your settings first."
+msgstr "L’assistant utilise votre propre IA. Ajoutez d’abord une clé API (Claude, Gemini ou OpenAI) dans vos paramètres."
+
+msgid "ADD AN API KEY »"
+msgstr "AJOUTER UNE CLÉ API »"
+
 #, python-format
 msgid "Question bank · %(code)s"
 msgstr "Banque de questions · %(code)s"
@@ -2388,6 +2436,12 @@ msgstr "Vous pouvez modifier les cours que vous avez créés."
 msgid "How to write notes »"
 msgstr "Comment rédiger des notes »"
 
+msgid "✦ ASK YOUR AI ASSISTANT"
+msgstr "✦ DEMANDER À VOTRE ASSISTANT IA"
+
+msgid "Make exams from your notes, write questions, draft notes."
+msgstr "Créez des examens à partir de vos notes, écrivez des questions, rédigez des notes."
+
 msgid "EDIT »"
 msgstr "MODIFIER »"
 
@@ -2460,12 +2514,6 @@ msgstr "Le convertir avec mon IA : blocs de code, diagrammes, arborescences."
 
 msgid "Takes up to a minute or two; billed to your own account with that AI."
 msgstr "Prend jusqu’à une ou deux minutes ; facturé sur votre propre compte chez cette IA."
-
-msgid "AI"
-msgstr "IA"
-
-msgid "change models"
-msgstr "changer de modèle"
 
 msgid "Without AI, headings, lists, tables and code are kept, but nothing is made interactive, and PDFs cannot be read."
 msgstr "Sans IA, les titres, listes, tableaux et le code sont conservés, mais rien n’est rendu interactif, et les PDF ne peuvent pas être lus."
@@ -2994,15 +3042,6 @@ msgstr "Demande refusée."
 msgid "%(name)s is now: %(value)s."
 msgstr "%(name)s est maintenant : %(value)s."
 
-msgid "You need to accept the terms to create an account."
-msgstr "Vous devez accepter les conditions pour créer un compte."
-
-msgid "An account with this email already exists. Log in instead."
-msgstr "Un compte existe déjà avec cet e-mail. Connectez-vous plutôt."
-
-msgid "Your lecturer request was sent. Until it is approved, your account works as a student account."
-msgstr "Votre demande de compte enseignant a été envoyée. En attendant son approbation, votre compte fonctionne comme un compte étudiant."
-
 msgid "Enter your email and password."
 msgstr "Entrez votre e-mail et votre mot de passe."
 
@@ -3037,12 +3076,6 @@ msgstr "Bienvenue sur Studiamo, %(name)s. Votre compte est prêt."
 
 msgid "Pick your class."
 msgstr "Choisissez votre classe."
-
-msgid "This field is required."
-msgstr "Ce champ est obligatoire."
-
-msgid "Enter a valid email address."
-msgstr "Entrez une adresse e-mail valide."
 
 #, python-format
 msgid "Too long: at most %(value)s characters."
@@ -3245,6 +3278,18 @@ msgstr "Exécution…"
 msgid "%(n)s question(s) have no answer. Submit anyway?"
 msgstr "%(n)s question(s) sans réponse. Envoyer quand même ?"
 
+msgid "You"
+msgstr "Vous"
+
+msgid "Thinking… (it can take a minute)"
+msgstr "Réflexion… (cela peut prendre une minute)"
+
+msgid "Something went wrong. Try again."
+msgstr "Un problème est survenu. Réessayez."
+
+msgid "Could not reach the server. Check your connection."
+msgstr "Impossible de joindre le serveur. Vérifiez votre connexion."
+
 #, python-format
 msgid "Marked as read: +%(exp_awarded)s exp, +%(xexp_awarded)s Xexp."
 msgstr "Marqué comme lu : +%(exp_awarded)s exp, +%(xexp_awarded)s Xexp."
@@ -3329,6 +3374,23 @@ msgstr "Note « %(title)s » supprimée."
 msgid "PDF files need the AI: add an API key (Claude, Gemini or OpenAI) in Settings > AI assistant, or copy the text out of the PDF and paste it."
 msgstr "Les fichiers PDF nécessitent l’IA : ajoutez une clé API (Claude, Gemini ou OpenAI) dans Paramètres > Assistant IA, ou copiez le texte du PDF et collez-le."
 
+msgid "Write a message first."
+msgstr "Écrivez d’abord un message."
+
+msgid "published"
+msgstr "publié"
+
+#, python-format
+msgid "Exam “%(title)s” (%(state)s%(code)s)"
+msgstr "Examen « %(title)s » (%(state)s%(code)s)"
+
+#, python-format
+msgid "Note “%(title)s” (draft)"
+msgstr "Note « %(title)s » (brouillon)"
+
+msgid "Note sent for review"
+msgstr "Note envoyée en relecture"
+
 msgid "Question saved."
 msgstr "Question enregistrée."
 
@@ -3404,12 +3466,6 @@ msgstr "Envoyé : %(score_pct)s %% · +%(exp_awarded)s exp."
 msgid "This exam needs its code: use Join an exam."
 msgstr "Cet examen nécessite son code : utilisez Rejoindre un examen."
 
-msgid "Your exam was submitted automatically because you left it again after the warning."
-msgstr "Votre examen a été envoyé automatiquement parce que vous l’avez quitté à nouveau après l’avertissement."
-
-msgid "Your exam was submitted because you chose to leave it."
-msgstr "Votre examen a été envoyé parce que vous avez choisi de le quitter."
-
 msgid "Confirm your email for Studiamo"
 msgstr "Confirmez votre e-mail pour Studiamo"
 
@@ -3442,4 +3498,25 @@ msgstr "Si cet e-mail a un compte en attente de vérification, un nouveau lien e
 
 #~ msgid "SIGN UP"
 #~ msgstr "INSCRIPTION"
+
+#~ msgid "You need to accept the terms to create an account."
+#~ msgstr "Vous devez accepter les conditions pour créer un compte."
+
+#~ msgid "An account with this email already exists. Log in instead."
+#~ msgstr "Un compte existe déjà avec cet e-mail. Connectez-vous plutôt."
+
+#~ msgid "Your lecturer request was sent. Until it is approved, your account works as a student account."
+#~ msgstr "Votre demande de compte enseignant a été envoyée. En attendant son approbation, votre compte fonctionne comme un compte étudiant."
+
+#~ msgid "This field is required."
+#~ msgstr "Ce champ est obligatoire."
+
+#~ msgid "Enter a valid email address."
+#~ msgstr "Entrez une adresse e-mail valide."
+
+#~ msgid "Your exam was submitted automatically because you left it again after the warning."
+#~ msgstr "Votre examen a été envoyé automatiquement parce que vous l’avez quitté à nouveau après l’avertissement."
+
+#~ msgid "Your exam was submitted because you chose to leave it."
+#~ msgstr "Votre examen a été envoyé parce que vous avez choisi de le quitter."
 

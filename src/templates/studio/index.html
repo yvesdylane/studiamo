@@ -5,6 +5,7 @@
 <p class="crumbs">{{ _('STUDIO') }}</p>
 <h1 class="pagetitle">{{ _('YOUR COURSES') }}</h1>
 <p class="lead2">{{ _('Write notes, build exercises and exams.') }} {% if acting_as('admin') %}{{ _('As an admin you can edit every course.') }}{% else %}{{ _('You can edit the courses you created.') }}{% endif %} <a class="underline text-accent" href="{{ url_for('studio.guide') }}">{{ _('How to write notes »') }}</a></p>
+<p class="mt-[10px] mb-0"><a class="btn s" href="{{ url_for('studio.assistant') }}">{{ _('✦ ASK YOUR AI ASSISTANT') }}</a> <span class="muted">{{ _('Make exams from your notes, write questions, draft notes.') }}</span></p>
 </section>
 <section class="section pt-[8px]">
 <div class="split grid max-[1000px]:grid-cols-1 grid-cols-[2fr_1fr] gap-[28px] items-start">

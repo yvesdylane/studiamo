@@ -52,6 +52,12 @@ JS_STRINGS = [
     N_("Running…"),
     # tests/take.html
     N_("%(n)s question(s) have no answer. Submit anyway?"),
+    # assistant.js
+    N_("You"),
+    N_("Assistant"),
+    N_("Thinking… (it can take a minute)"),
+    N_("Something went wrong. Try again."),
+    N_("Could not reach the server. Check your connection."),
 ]
 
 
