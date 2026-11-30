@@ -135,17 +135,25 @@ def exam(exam_id: int):
         open_attempt = next((a for a in attempts if a.status == AttemptStatus.IN_PROGRESS), None)
     now = datetime.now(UTC)
     left = None if exam.max_attempts is None else max(0, exam.max_attempts - len(attempts))
+    check = deps.entry_checks().get_for(exam_id, student_id=g.user.id) if full.entry_check and g.user and "student" in g.roles else None
     return render_template("tests/exam.html", exam=exam, course=course, editor=editor, attempts=attempts, mark=mark,
                            open_attempt=open_attempt, left=left, is_open=is_open(full, now), now=now,
+                           entry_check=full.entry_check, check=check,
                            pool=deps.exams().pool_size(exam_id))
 
 
 @bp.post("/exams/<int:exam_id>/start")
 @roles_required("student")
 def start_exam(exam_id: int):
-    if not _may_take(deps.exams().get(exam_id)):
+    from src.web.entry_check import needs_check
+
+    exam = deps.exams().get(exam_id)
+    if not _may_take(exam):
         flash(_("This exam needs its code: use Join an exam."))
         return redirect(url_for("join.join"))
+    if needs_check(exam, student_id=g.user.id):
+        flash(_("Your lecturer checks everyone before this exam. Do the check first."))
+        return redirect(url_for("entry_check.student_check", exam_id=exam_id))
     try:
         started = deps.attempts().start_exam(g.user.id, exam_id)
     except (ExamNotOpenError, ExamNotPublishedError, ExamAttemptsExhaustedError, NoQuestionsError) as exc:

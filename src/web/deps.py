@@ -18,6 +18,7 @@ from src.course.service.CourseService import CourseService
 from src.course.service.NoteService import NoteService
 from src.course.service.TopicService import TopicService
 from src.db.DB import Db
+from src.exam.service.EntryCheckService import EntryCheckService
 from src.exam.service.ExamService import ExamService
 from src.exercise.service.ExerciseService import ExerciseService
 from src.player.service.PlayerService import PlayerService
@@ -44,6 +45,7 @@ def notes() -> NoteService: return NoteService(db(), store())
 def questions() -> QuestionService: return QuestionService(db())
 def exercises() -> ExerciseService: return ExerciseService(db())
 def exams() -> ExamService: return ExamService(db())
+def entry_checks() -> EntryCheckService: return EntryCheckService(db())
 def attempts() -> AttemptService: return AttemptService(db(), store(), current_app.extensions.get("code_runner"))
 def progress() -> ProgressService: return ProgressService(db())
 def players() -> PlayerService: return PlayerService(db())

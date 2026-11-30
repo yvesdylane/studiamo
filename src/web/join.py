@@ -1,15 +1,18 @@
 """Joining an exam with its code: logged-in students, and guests without an account.
 
     /join                 the code (guests also give their name and email)
-    /join/verify          guests: the 6-digit code emailed to them
-    /join/exam            guests: the exam's start page
+    /join/sent            guests: "we emailed you the exam link" (and send it again)
+    /join/link/<token>    guests: the emailed link, opens the exam's start page
+    /join/exam            guests: the exam's start page (or the entry check first)
     /join/attempt/<id>    guests: the exam itself (timer, reload-safe)
     /join/done            guests: "your result will be emailed to you"
 
 A lecturer switches the code on in the exam's settings (Studio), for anyone
 with the code or only for a class list of emails. Logged-in students go to the
-normal exam page. Guests are known only by their name and checked email; the
-verified guest is kept in the signed session cookie. They earn no exp or rank,
+normal exam page. Guests are known only by their name and email, checked by
+opening the link we email them (signed with SECRET_KEY, valid LINK_MAX_AGE);
+the verified guest is then kept in the signed session cookie. When the exam
+has an entry check, everyone is checked first (src/web/entry_check.py). They earn no exp or rank,
 and get their result by email: as soon as it is graded, or when the lecturer
 presses "Email results to guests" (the exam's guest_results setting).
 """
@@ -20,6 +23,7 @@ from datetime import UTC, datetime
 
 from flask import Blueprint, abort, current_app, flash, g, redirect, render_template, request, session, url_for
 from flask_babel import gettext as _
+from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 from pydantic import ValidationError
 
 from src.attempt.AttemptStatus import AttemptStatus
@@ -39,8 +43,10 @@ from src.web import deps
 
 bp = Blueprint("join", __name__)
 
-PENDING_KEY = "join_pending"   # {exam_id, email, name}: waiting for the emailed code
+PENDING_KEY = "join_pending"   # {exam_id, email, name}: waiting for them to open the emailed link
 GUEST_KEY = "join_guest"       # {exam_id, guest_id}: a verified guest
+LINK_MAX_AGE = 24 * 60 * 60    # seconds an emailed exam link works
+LINK_SALT = "studiamo-exam-link"
 
 
 def _guests() -> GuestService:
@@ -54,6 +60,22 @@ def _send(to: str, subject: str, text: str, html: str) -> bool:
     except mail.MailError:
         current_app.logger.exception("could not email %s", to)
         return False
+
+
+def _links() -> URLSafeTimedSerializer:
+    return URLSafeTimedSerializer(current_app.config["SECRET_KEY"], salt=LINK_SALT)
+
+
+def send_link(guest, exam) -> bool:
+    """Email the guest their link to the exam. False if sending failed (logged)."""
+    link = url_for("join.link", token=_links().dumps({"gid": guest.id, "email": guest.email}), _external=True)
+    hours = LINK_MAX_AGE // 3600
+    text = _("Hello %(name)s,\n\nHere is your link to the exam “%(title)s” on Studiamo:\n\n%(link)s\n\n"
+             "Open it on the device you will take the exam on. It works for %(hours)s hours. "
+             "If you did not ask for it, ignore this email.\n",
+             name=guest.name, title=exam.title, link=link, hours=hours)
+    html = render_template("email/join_link.html", name=guest.name, link=link, exam=exam, hours=hours)
+    return _send(guest.email, _("Your link to the exam “%(title)s”", title=exam.title), text, html)
 
 
 def _guest_exam():
@@ -98,38 +120,23 @@ def join():
             error = _("This exam has closed.")
         else:
             try:
-                guest, code = _guests().request_code(exam.id, values["name"], values["email"])
+                guest = _guests().request_link(exam.id, values["name"], values["email"])
             except GuestError as exc:
                 error = str(exc)
             else:
-                html = render_template("email/join_code.html", name=guest.name, code=code, exam=exam)
-                sent = _send(guest.email, _("Your code for the exam “%(title)s”", title=exam.title),
-                             _("Hello %(name)s,\n\nYour code to join “%(title)s” on Studiamo: %(code)s\n\n"
-                               "It works for 15 minutes. If you did not ask for it, ignore this email.\n",
-                               name=guest.name, title=exam.title, code=code), html)
                 session[PENDING_KEY] = {"exam_id": exam.id, "email": guest.email, "name": guest.name}
-                if not sent:
-                    flash(_("We could not send the email just now. Ask for a new code in a minute."))
-                return redirect(url_for("join.verify"))
+                if not send_link(guest, exam):
+                    flash(_("We could not send the email just now. Ask for the link again in a minute."))
+                return redirect(url_for("join.sent"))
     return render_template("join/join.html", values=values, error=error), (400 if error else 200)
 
 
-@bp.route("/join/verify", methods=["GET", "POST"])
-def verify():
+@bp.get("/join/sent")
+def sent():
     pending = session.get(PENDING_KEY)
     if not pending:
         return redirect(url_for("join.join"))
-    error = None
-    if request.method == "POST":
-        try:
-            guest = _guests().verify(pending["exam_id"], pending["email"], request.form.get("code", ""))
-        except GuestError as exc:
-            error = str(exc)
-        else:
-            session.pop(PENDING_KEY, None)
-            session[GUEST_KEY] = {"exam_id": guest.exam_id, "guest_id": guest.id}
-            return redirect(url_for("join.guest_exam"))
-    return render_template("join/verify.html", email=pending["email"], error=error), (400 if error else 200)
+    return render_template("join/sent.html", email=pending["email"], hours=LINK_MAX_AGE // 3600)
 
 
 @bp.post("/join/resend")
@@ -139,23 +146,41 @@ def resend():
         return redirect(url_for("join.join"))
     exam = deps.exams().get(pending["exam_id"])
     try:
-        guest, code = _guests().request_code(exam.id, pending["name"], pending["email"])
+        guest = _guests().request_link(exam.id, pending["name"], pending["email"])
     except GuestError as exc:
         flash(str(exc))
     else:
-        _send(guest.email, _("Your code for the exam “%(title)s”", title=exam.title),
-              _("Hello %(name)s,\n\nYour new code to join “%(title)s”: %(code)s\n", name=guest.name, title=exam.title, code=code),
-              render_template("email/join_code.html", name=guest.name, code=code, exam=exam))
-        flash(_("A new code was sent."))
-    return redirect(url_for("join.verify"))
+        send_link(guest, exam)
+        flash(_("A new link was sent."))
+    return redirect(url_for("join.sent"))
+
+
+@bp.get("/join/link/<token>")
+def link(token: str):
+    try:
+        data = _links().loads(token, max_age=LINK_MAX_AGE)
+        guest = _guests().confirm(int(data["gid"]), str(data["email"]))
+    except SignatureExpired:
+        flash(_("This link has expired. Enter the exam code again to get a new one."))
+        return redirect(url_for("join.join"))
+    except (BadSignature, GuestError, KeyError, TypeError, ValueError):
+        flash(_("This link does not work. Enter the exam code again to get a new one."))
+        return redirect(url_for("join.join"))
+    session.pop(PENDING_KEY, None)
+    session[GUEST_KEY] = {"exam_id": guest.exam_id, "guest_id": guest.id}
+    return redirect(url_for("join.guest_exam"))
 
 
 # ------------------------------------------------------------- the exam
 @bp.get("/join/exam")
 def guest_exam():
+    from src.web.entry_check import needs_check
+
     guest, exam = _guest_exam()
     if guest is None:
         return redirect(url_for("join.join"))
+    if needs_check(exam, guest_id=guest.id):
+        return redirect(url_for("entry_check.guest_check"))
     attempts = [a for a in deps.attempts().list_attempts_for_exam(exam.id) if a.guest_id == guest.id]
     open_attempt = next((a for a in attempts if a.status == AttemptStatus.IN_PROGRESS), None)
     left = None if exam.max_attempts is None else max(0, exam.max_attempts - len(attempts))
@@ -171,6 +196,10 @@ def guest_start():
     if not exam.join_enabled:
         flash(_("The lecturer switched this exam's code off."))
         return redirect(url_for("join.guest_exam"))
+    from src.web.entry_check import needs_check
+
+    if needs_check(exam, guest_id=guest.id):
+        return redirect(url_for("entry_check.guest_check"))
     try:
         started = deps.attempts().start_exam(None, exam.id, guest_id=guest.id)
     except (ExamNotOpenError, ExamNotPublishedError, ExamAttemptsExhaustedError, NoQuestionsError) as exc:

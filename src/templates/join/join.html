@@ -4,21 +4,64 @@
 <section class="grid-bg auth center">
 <div class="panel"><p class="d text-[1.25rem]">{{ _('HAVE AN EXAM CODE?') }}</p><h1>{{ _('JOIN YOUR EXAM') }}</h1>
 <ul class="mt-0"><li>{{ _('Your lecturer gives you the code, like') }} <strong>{{ _('K7P-4QX') }}</strong>.</li>
-{% if not g.user %}<li>{{ _('No account needed: give your name and email, and we send you a 6-digit code to check it is yours.') }}</li><li>{{ _('Your result is emailed to you.') }}</li>
+{% if not g.user %}<li>{{ _('No account needed: give your name and email, and we email you the link to your exam.') }}</li><li>{{ _('Your result is emailed to you.') }}</li>
 <li>{{ _('Have an account?') }} <a class="underline text-white" href="{{ url_for('auth.login', next=request.path) }}">{{ _('Log in') }}</a> {{ _('first: your result then counts for your exp and rank.') }}</li>
 {% else %}<li>{{ _('You are logged in: the exam counts for your exp and rank.') }}</li>{% endif %}</ul></div>
 <div class="card formcard">
 <h2 class="mt-0">{{ _('ENTER THE CODE') }}</h2>
 <form class="form" method="post" novalidate>{{ csrf_field() }}
 {% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
-<div class="field"><label for="f-code" class="lab">{{ _('EXAM CODE') }}</label><input class="[font:1.6rem_ui-monospace,Menlo,monospace] tracking-[.15em] uppercase" id="f-code" name="code" value="{{ values.code }}" placeholder="{{ _('K7P-4QX') }}" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" required></div>
+<div class="field"><label for="f-code" class="lab">{{ _('EXAM CODE') }}</label><input class="[font:1.6rem_ui-monospace,Menlo,monospace] tracking-[.15em] uppercase" id="f-code" name="code" value="{{ values.code }}" placeholder="{{ _('K7P-4QX') }}" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" required>
+<div class="code-boxes" id="code-boxes" hidden></div></div>
 {% if not g.user %}
 {% with name="name", label=_("YOUR FULL NAME"), placeholder=_("Amina Tchoua"), autocomplete="name", maxlength=100, errors=None %}{% include "auth/_field.html" %}{% endwith %}
 {% with name="email", label=_("YOUR EMAIL"), type="email", placeholder="you@example.com", autocomplete="email", maxlength=255, errors=None %}{% include "auth/_field.html" %}{% endwith %}
 <p class="muted text-[0.95rem]">{{ _('Use the email your lecturer has: some exams only accept the class list.') }}</p>
 {% endif %}
-<button class="btn btn-block" type="submit">{{ 'JOIN »' if g.user else 'SEND ME THE CODE »' }}</button>
+<button class="btn btn-block" type="submit">{{ _('JOIN »') if g.user else _('EMAIL ME THE EXAM LINK »') }}</button>
 </form>
+<script>
+/* the code as 6 boxes, 3 - 3 (the real field stays in the form, hidden) */
+(function () {
+  var input = document.getElementById("f-code"), wrap = document.getElementById("code-boxes");
+  var ok = /[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]/, boxes = [];
+  var clean = function (v) { return (v || "").toUpperCase().split("").filter(function (c) { return ok.test(c); }).join(""); };
+  function sync() {
+    var code = boxes.map(function (b) { return b.value; }).join("");
+    input.value = code.length > 3 ? code.slice(0, 3) + "-" + code.slice(3) : code;
+  }
+  function fill(from, text) {
+    var chars = clean(text).split(""), i = from;
+    while (chars.length && i < boxes.length) boxes[i++].value = chars.shift();
+    sync();
+    boxes[Math.min(i, boxes.length - 1)].focus();
+  }
+  for (var i = 0; i < 6; i++) {
+    if (i === 3) { var dash = document.createElement("span"); dash.className = "code-dash"; dash.textContent = "–"; dash.setAttribute("aria-hidden", "true"); wrap.appendChild(dash); }
+    var b = document.createElement("input");
+    b.className = "code-box"; b.autocomplete = "off"; b.spellcheck = false;
+    b.setAttribute("autocapitalize", "characters");
+    b.setAttribute("aria-label", tr("Character %(n)s of 6", { n: i + 1 }));
+    (function (n) {
+      b.addEventListener("input", function () { var v = this.value; this.value = ""; fill(n, v); if (!clean(v)) sync(); });
+      b.addEventListener("keydown", function (e) {
+        if (e.key === "Backspace" && !this.value && n > 0) { boxes[n - 1].value = ""; boxes[n - 1].focus(); sync(); e.preventDefault(); }
+        else if (e.key === "ArrowLeft" && n > 0) boxes[n - 1].focus();
+        else if (e.key === "ArrowRight" && n < 5) boxes[n + 1].focus();
+      });
+      b.addEventListener("paste", function (e) { e.preventDefault(); fill(n, (e.clipboardData || window.clipboardData).getData("text")); });
+      b.addEventListener("focus", function () { this.select(); });
+    })(i);
+    boxes.push(b);
+    wrap.appendChild(b);
+  }
+  input.hidden = true;
+  wrap.hidden = false;
+  document.querySelector('label[for="f-code"]').addEventListener("click", function (e) { e.preventDefault(); boxes[0].focus(); });
+  var start = clean(input.value);
+  if (start) fill(0, start); else if (!input.form.querySelector(".alert")) boxes[0].focus();
+})();
+</script>
 </div>
 </section>
 {% endblock %}

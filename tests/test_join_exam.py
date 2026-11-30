@@ -1,5 +1,5 @@
 """Exams on their own, joined with a code: by logged-in students and by guests
-(name + email checked with an emailed 6-digit code), with results emailed to
+(name + email checked with an emailed link to the exam), with results emailed to
 guests as soon as they are graded or when the lecturer sends them.
 
     uv run python -m tests.test_join_exam
@@ -23,7 +23,7 @@ import sqlalchemy as sa
 from tests.harness import Checks
 from tests.test_web_auth import DOMAIN, FakeMailer, token
 
-CODE_RE = re.compile(r"\b(\d{6})\b")
+LINK_RE = re.compile(r"https?://[^/\s]+(/join/link/\S+)")
 
 
 def text(client, path: str) -> str:
@@ -70,7 +70,7 @@ def main() -> int:
         if r.status_code != 302:
             return c, r
         mail = mailer.to(email)[-1]
-        r = c.post("/join/verify", data={"csrf_token": token(c, "/join/verify"), "code": CODE_RE.search(mail.text).group(1)})
+        r = c.get(LINK_RE.search(mail.text).group(1))
         return c, r
 
     def take(c, qid: int, right: bool = True):
@@ -136,17 +136,22 @@ def main() -> int:
         r = c.post("/join", data={"csrf_token": token(c, "/join"), "code": shown.lower(), "name": "", "email": g1})
         t.check("missing name -> 400", r.status_code == 400 and "name" in r.get_data(as_text=True))
         r = c.post("/join", data={"csrf_token": token(c, "/join"), "code": shown.lower(), "name": "Gil Guest", "email": g1})
-        t.check("right code (any case, with dash) -> check your email", r.status_code == 302 and r.headers["Location"].endswith("/join/verify"))
-        t.check("a 6-digit code was emailed", len(mailer.to(g1)) == 1 and CODE_RE.search(mailer.to(g1)[0].text))
-        sent_code = CODE_RE.search(mailer.to(g1)[0].text).group(1)
-        r = c.post("/join/resend", data={"csrf_token": token(c, "/join/verify")})
+        t.check("right code (any case, with dash) -> check your email", r.status_code == 302 and r.headers["Location"].endswith("/join/sent"))
+        t.check("a link to the exam was emailed", len(mailer.to(g1)) == 1 and LINK_RE.search(mailer.to(g1)[0].text)
+                and LINK_RE.search(mailer.to(g1)[0].html or ""))
+        t.check("the check-your-email page names the address", g1 in text(c, "/join/sent"))
+        link = LINK_RE.search(mailer.to(g1)[0].text).group(1)
+        r = c.post("/join/resend", data={"csrf_token": token(c, "/join/sent")})
         t.check("asking again within a minute sends nothing", len(mailer.to(g1)) == 1)
-        wrong = "000000" if sent_code != "000000" else "111111"
-        r = c.post("/join/verify", data={"csrf_token": token(c, "/join/verify"), "code": wrong})
-        t.check("wrong 6-digit code -> 400, tries left", r.status_code == 400 and "4 tries left" in r.get_data(as_text=True))
-        t.check("the exam is not open before the check", c.get("/join/exam").headers.get("Location", "").endswith("/join"))
-        r = c.post("/join/verify", data={"csrf_token": token(c, "/join/verify"), "code": sent_code})
-        t.check("right code -> the exam's page", r.status_code == 302 and r.headers["Location"].endswith("/join/exam"))
+        t.check("the exam is not open before the link", c.get("/join/exam").headers.get("Location", "").endswith("/join"))
+        r = c.get(link[:-3] + "xyz")
+        t.check("a broken link -> back to Join", r.status_code == 302 and r.headers["Location"].endswith("/join"))
+        t.check("still not in", c.get("/join/exam").headers.get("Location", "").endswith("/join"))
+        r = c.get(link)
+        t.check("the link -> the exam's page", r.status_code == 302 and r.headers["Location"].endswith("/join/exam"))
+        other_browser = app.test_client()
+        r = other_browser.get(link)
+        t.check("the link also works on another device", r.status_code == 302 and r.headers["Location"].endswith("/join/exam"))
         t.check("guest page greets them", "Gil Guest" in text(c, "/join/exam"))
         attempt_id, r = take(c, qid, right=True)
         t.check("submitted -> done page", r.status_code == 302 and r.headers["Location"].endswith("/join/done"))

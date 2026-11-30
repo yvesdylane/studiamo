@@ -123,6 +123,8 @@ TOOLS = [
          "join": {"type": "string", "enum": ["anyone", "list", "off"], "default": "anyone"},
          "allowed_emails": {"type": "array", "items": {"type": "string"}},
          "guest_results": {"type": "string", "enum": ["graded", "manual"], "default": "graded"},
+         "entry_check": {"type": "boolean", "default": False,
+                         "description": "The lecturer checks each person first (camera, microphone, a video of their room) and lets them in"},
          "shuffle": {"type": "boolean", "default": True},
          "publish": {"type": "boolean", "default": True}}, ["title", "questions"])},
     {"name": "list_exams", "title": "My exams",
@@ -211,6 +213,7 @@ def _exam_info(exam) -> dict:
             "duration_minutes": exam.duration_minutes, "published": exam.published,
             "join_code": ExamService.display_code(exam.join_code) if exam.join_enabled and exam.join_code else None,
             "join_mode": exam.join_mode if exam.join_enabled else "off",
+            "entry_check": exam.entry_check,
             "exp": exam.max_exp if exam.exp_set_at else "set later by an admin (students who took it get it then)",
             "studio_url": url_for("studio_tests.edit_exam", exam_id=exam.id, _external=True)}
 
@@ -245,8 +248,9 @@ def _create_exam(user, args: dict) -> dict:
                            max_attempts=1, max_exp=0, question_ids=[0])   # an admin sets the exp
     ids = [deps.questions().create(q, author_id=user.id).id for q in questions]
     exam = deps.exams().create(exam_data.model_copy(update={"question_ids": ids}), created_by=user.id)
-    if join != "off":
-        exam = deps.exams().set_join(exam.id, enabled=True, mode=join, guest_results=guest_results, emails=emails)
+    if join != "off" or args.get("entry_check"):
+        exam = deps.exams().set_join(exam.id, enabled=join != "off", mode=join if join != "off" else "anyone",
+                                     guest_results=guest_results, emails=emails, entry_check=bool(args.get("entry_check")))
     if args.get("publish", True) is not False:
         deps.review().publish_direct("exam", exam.id, published=True)
     info = _exam_info(deps.exams().get(exam.id))

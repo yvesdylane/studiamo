@@ -22,7 +22,7 @@ import sqlalchemy as sa
 from tests.harness import Checks
 from tests.test_web_auth import DOMAIN, FakeMailer, token
 
-CODE_RE = re.compile(r"\b(\d{6})\b")
+LINK_RE = re.compile(r"https?://[^/\s]+(/join/link/\S+)")
 
 
 def main() -> int:
@@ -116,7 +116,7 @@ def main() -> int:
         g = app.test_client()
         gmail = f"gina-{run}@{DOMAIN}"
         g.post("/join", data={"csrf_token": token(g, "/join"), "code": code, "name": "Gina Guest", "email": gmail})
-        g.post("/join/verify", data={"csrf_token": token(g, "/join/verify"), "code": CODE_RE.search(mailer.to(gmail)[-1].text).group(1)})
+        g.get(LINK_RE.search(mailer.to(gmail)[-1].text).group(1))
         r = g.post("/join/start", data={"csrf_token": token(g, "/join/exam")})
         ga = int(re.search(r"/join/attempt/(\d+)", r.headers["Location"]).group(1))
         page = g.get(f"/join/attempt/{ga}").get_data(as_text=True)

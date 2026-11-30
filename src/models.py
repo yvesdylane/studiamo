@@ -13,7 +13,7 @@ from src.course.modles.Course import Course
 from src.course.modles.Note import Note
 from src.course.modles.Topic import Topic
 from src.exam.models.Exam import Exam
-from src.exam.models.ExamGuest import ExamAllowedEmail, ExamGuest
+from src.exam.models.ExamGuest import ExamAllowedEmail, ExamEntryCheck, ExamGuest
 from src.exam.models.ExamQuestion import ExamQuestion
 from src.exam.models.ExamTopic import ExamTopic
 from src.exercise.models.Exercise import Exercise
@@ -44,6 +44,7 @@ __all__ = [
     "Topic",
     "Exam",
     "ExamAllowedEmail",
+    "ExamEntryCheck",
     "ExamGuest",
     "ExamQuestion",
     "ExamTopic",

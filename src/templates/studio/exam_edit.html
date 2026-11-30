@@ -62,7 +62,7 @@
 <section class="section pt-0" id="join">
 <form method="post" class="card form max-w-[980px]" novalidate>{{ csrf_field() }}
 <h2 class="text-[1.5rem] text-accent m-0">{{ _('JOIN WITH A CODE') }}</h2>
-<p class="muted text-[1rem] m-0">{{ _('Students type the code in') }} <strong>{{ _('Join an exam') }}</strong>{{ _('. Without an account they give their name and email, confirm it with a 6-digit code we email them, and get their result by email. They earn no exp.') }}</p>
+<p class="muted text-[1rem] m-0">{{ _('Students type the code in') }} <strong>{{ _('Join an exam') }}</strong>{{ _('. Without an account they give their name and email, and we email them the link to the exam; they get their result by email and earn no exp.') }}</p>
 {% if exam.join_code %}<div class="row gap-[18px] items-center"><span class="[font:700_2.2rem_ui-monospace,Menlo,monospace] tracking-[.12em] text-accent">{{ join_code }}</span>
 {% if exam.join_enabled %}<span class="tag ok">{{ _('ON') }}</span>{% else %}<span class="tag g">{{ _('OFF') }}</span>{% endif %}
 <button class="btn xs ghost" type="submit" name="action" value="new_code" onclick="return confirm('{{ _("Make a new code? The old one stops working.") }}')">{{ _('NEW CODE') }}</button></div>
@@ -77,6 +77,9 @@
 <fieldset class="[border:0] p-0 m-0"><legend class="lab">{{ _("GUESTS' RESULTS BY EMAIL") }}</legend>
 <label class="check"><input type="radio" name="guest_results" value="graded"{% if exam.guest_results != 'manual' %} checked{% endif %}>{{ _('Send each result as soon as it is graded') }}</label>
 <label class="check"><input type="radio" name="guest_results" value="manual"{% if exam.guest_results == 'manual' %} checked{% endif %}>{{ _('I send them myself (button on the Results page)') }}</label></fieldset>
+<fieldset class="[border:0] p-0 m-0"><legend class="lab">{{ _('BEFORE THEY START') }}</legend>
+<label class="check"><input type="checkbox" name="entry_check"{% if exam.entry_check %} checked{% endif %}>{{ _('I check each person first: they test their camera and microphone and film their room, and start only when I let them in') }}</label>
+{% if exam.entry_check %}<p class="m-0"><a class="underline text-accent" href="{{ url_for('entry_check.waiting_room', exam_id=exam.id) }}">{{ _('Open the waiting room »') }}</a></p>{% endif %}</fieldset>
 <button class="btn self-start" type="submit" name="action" value="join">{{ _('SAVE JOIN SETTINGS »') }}</button>
 </form>
 </section>

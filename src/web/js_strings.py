@@ -58,6 +58,21 @@ JS_STRINGS = [
     N_("Thinking… (it can take a minute)"),
     N_("Something went wrong. Try again."),
     N_("Could not reach the server. Check your connection."),
+    # entry-check.js
+    N_("This browser cannot use a camera here. Use a recent Chrome, Firefox, Edge or Safari, on a secure (https) address."),
+    N_("working"),
+    N_("no picture"),
+    N_("not working"),
+    N_("say something…"),
+    N_("TURN IT ON AGAIN"),
+    N_("The camera or microphone was not allowed. Allow them for this site (the icon next to the address), then press the button again."),
+    N_("No camera or microphone was found, or another app is using it."),
+    N_("This browser cannot record video. Use a recent Chrome, Firefox, Edge or Safari."),
+    N_("Sending… %(n)s%"),
+    N_("Sending failed. Try again."),
+    N_("Sending failed. Check your connection and try again."),
+    # join/join.html
+    N_("Character %(n)s of 6"),
 ]
 
 

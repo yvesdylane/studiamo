@@ -472,7 +472,8 @@ def edit_exam(exam_id: int):
                 emails = [e for e in request.form.get("allowed_emails", "").replace(",", "\n").replace(";", "\n").split("\n")]
                 deps.exams().set_join(exam_id, enabled=request.form.get("join_enabled") == "on",
                                       mode=request.form.get("join_mode", "anyone"),
-                                      guest_results=request.form.get("guest_results", "graded"), emails=emails)
+                                      guest_results=request.form.get("guest_results", "graded"), emails=emails,
+                                      entry_check=request.form.get("entry_check") == "on")
                 flash(_("Join settings saved."))
             elif action == "new_code":
                 deps.exams().new_code(exam_id)

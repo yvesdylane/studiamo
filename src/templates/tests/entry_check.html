@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Before your exam') }}{% endblock %}
+{% block content %}
+<section class="wrap">
+<p class="crumbs"><a href="{{ back_url }}">{{ _('EXAM') }}</a> {{ _('/ CHECK') }}</p>
+<h1 class="pagetitle">{{ _('BEFORE YOUR EXAM') }}</h1>
+<p class="lead2">{{ exam.title }}. {{ _('Your lecturer checks everyone before they start: test your camera and microphone, film your room, then wait until your lecturer lets you in.') }}</p>
+</section>
+<section class="section pt-[8px]">
+<div id="entry-check" class="max-w-[860px] grid gap-[22px]" data-upload="{{ upload_url }}" data-status="{{ status_url }}" data-next="{{ next_url }}" data-seconds="{{ seconds }}" data-state="{{ check.status if check else 'none' }}">
+{{ csrf_field() }}
+
+<div class="card" id="ec-wait"{% if not check or check.status != 'pending' %} hidden{% endif %}>
+<p class="row gap-[10px] m-0"><span class="tag draft">{{ _('WAITING') }}</span></p>
+<h2 class="text-[1.5rem] text-accent">{{ _('WAITING FOR YOUR LECTURER') }}</h2>
+<p class="text-[1.125rem]">{{ _('Your video was sent. Keep this page open: it changes by itself when your lecturer has looked at it.') }}</p>
+</div>
+
+<div class="card" id="ec-in"{% if not check or check.status != 'approved' %} hidden{% endif %}>
+<p class="row gap-[10px] m-0"><span class="tag ok">{{ _('LET IN') }}</span></p>
+<h2 class="text-[1.5rem] text-accent">{{ _('YOUR LECTURER LET YOU IN') }}</h2>
+<p class="text-[1.125rem]">{{ _('You can start the exam when it is open.') }}</p>
+<a class="btn" href="{{ next_url }}">{{ _('GO TO THE EXAM »') }}</a>
+</div>
+
+<div class="card" id="ec-refused"{% if not check or check.status != 'refused' %} hidden{% endif %}>
+<p class="row gap-[10px] m-0"><span class="tag g">{{ _('NOT YET') }}</span></p>
+<h2 class="text-[1.5rem] text-accent">{{ _('YOUR LECTURER ASKS YOU TO DO IT AGAIN') }}</h2>
+<p class="text-[1.125rem]">{{ _('Their reason:') }} <strong id="ec-note">{{ check.note if check else '' }}</strong></p>
+<button class="btn" type="button" id="ec-again">{{ _('DO THE CHECK AGAIN »') }}</button>
+</div>
+
+<div id="ec-steps" class="grid gap-[22px]"{% if check %} hidden{% endif %}>
+<div class="card">
+<h2 class="text-[1.5rem] text-accent mt-0">{{ _('1. CAMERA AND MICROPHONE') }}</h2>
+<p class="muted m-0">{{ _('Your browser asks to use them: press Allow. Nothing is recorded yet.') }}</p>
+<p class="alert" role="alert" id="ec-error" hidden></p>
+<div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] max-[700px]:grid-cols-1 gap-[18px] items-start mt-[14px]">
+<div class="bg-[#111] aspect-[4/3] w-full overflow-hidden relative"><video id="ec-video" class="w-full h-full object-cover" autoplay muted playsinline></video>
+<span id="ec-rec" class="absolute top-[10px] left-[10px] bg-[#c62828] text-white px-[10px] py-[2px] font-bold" hidden></span></div>
+<div class="grid gap-[12px]">
+<p class="m-0 text-[1.125rem]">{{ _('Camera:') }} <strong id="ec-cam">{{ _('not on') }}</strong></p>
+<p class="m-0 text-[1.125rem]">{{ _('Microphone:') }} <strong id="ec-mic">{{ _('not on') }}</strong></p>
+<div class="h-[14px] bg-line w-full" aria-hidden="true"><div id="ec-level" class="h-full bg-purple w-0 transition-[width] duration-100"></div></div>
+<p class="muted m-0 text-[0.95rem]">{{ _('Say a few words: the bar moves when the microphone hears you.') }}</p>
+<div class="row gap-[10px]"><button class="btn" type="button" id="ec-start">{{ _('TURN ON CAMERA AND MIC') }}</button>
+<button class="btn o s" type="button" id="ec-flip" hidden>{{ _('SWITCH CAMERA') }}</button></div>
+</div>
+</div>
+</div>
+
+<div class="card" id="ec-room" aria-disabled="true">
+<h2 class="text-[1.5rem] text-accent mt-0">{{ _('2. FILM YOUR ROOM') }}</h2>
+<ul class="text-[1.125rem] leading-[1.6] pl-[22px] mt-0">
+<li>{{ _('Start with your face, so your lecturer sees it is you.') }}</li>
+<li>{{ _('Then turn the camera slowly all around the room, then your desk and under it.') }}</li>
+<li>{{ _('The video lasts %(seconds)s seconds and is only seen by your lecturer.', seconds=seconds) }}</li></ul>
+<div class="row gap-[10px]"><button class="btn" type="button" id="ec-record" disabled>{{ _('RECORD MY ROOM') }}</button></div>
+<div id="ec-review" class="mt-[16px]" hidden>
+<video id="ec-playback" class="w-full max-w-[520px] bg-[#111]" controls playsinline></video>
+<div class="row gap-[10px] mt-[12px]"><button class="btn" type="button" id="ec-send">{{ _('SEND TO MY LECTURER »') }}</button>
+<button class="btn o" type="button" id="ec-retake">{{ _('RECORD AGAIN') }}</button>
+<span class="muted" id="ec-progress"></span></div>
+</div>
+</div>
+</div>
+
+</div>
+</section>
+<script src="{{ url_for('static', filename='js/entry-check.js') }}"></script>
+{% endblock %}

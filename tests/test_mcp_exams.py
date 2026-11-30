@@ -9,7 +9,6 @@ are deleted at the end. Do not run it at the same time as another web test.
 from __future__ import annotations
 
 import os
-import re
 import sys
 import tempfile
 import uuid
@@ -20,7 +19,6 @@ import sqlalchemy as sa
 from tests.harness import Checks
 from tests.test_web_auth import DOMAIN, FakeMailer, token
 
-CODE_RE = re.compile(r"\b(\d{6})\b")
 
 
 def main() -> int:
@@ -116,7 +114,7 @@ def main() -> int:
         t.check("the code finds the exam", found is not None and found.id == exam_id)
         g = app.test_client()
         r = g.post("/join", data={"csrf_token": token(g, "/join"), "code": info["join_code"], "name": "Gil Guest", "email": f"gil-{run}@{DOMAIN}"})
-        t.check("a guest gets an email code", r.status_code == 302 and CODE_RE.search(mailer.to(f"gil-{run}@{DOMAIN}")[-1].text))
+        t.check("a guest gets the exam link by email", r.status_code == 302 and "/join/link/" in mailer.to(f"gil-{run}@{DOMAIN}")[-1].text)
 
         t.section("more options")
         err, text = call(key, "create_exam", {"title": f"Listed {run}", "questions": [mcq(1, (0, 1))],

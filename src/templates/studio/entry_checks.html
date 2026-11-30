@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Waiting room · %(title)s', title=exam.title) }}{% endblock %}
+{% block content %}
+<section class="wrap">
+<p class="crumbs"><a href="{{ url_for('studio.index') }}">{{ _('STUDIO') }}</a> / {% if course %}<a href="{{ url_for('studio.course', course_id=course.id) }}#exams">{{ course.code }}</a>{% else %}<a href="{{ url_for('studio.index') }}#my-exams">{{ _('EXAMS WITHOUT A COURSE') }}</a>{% endif %} / <a href="{{ url_for('studio_tests.edit_exam', exam_id=exam.id) }}">{{ exam.title|upper }}</a> {{ _('/ WAITING ROOM') }}</p>
+<h1 class="pagetitle">{{ _('WAITING ROOM') }}</h1>
+<p class="lead2">{{ _('Watch each video: their face, then their room and desk. Let them in, or say what to fix and they can send a new video.') }}</p>
+{% if not exam.entry_check %}<p class="notice">{{ _('The entry check is off for this exam: people start without it. Switch it on in the join settings.') }}</p>{% endif %}
+<p class="notice" id="wr-new" hidden>{{ _('Someone new is waiting.') }} <a class="underline" href="{{ request.path }}">{{ _('Show them »') }}</a></p>
+</section>
+<section class="section pt-[8px]" id="waiting-room" data-count-url="{{ request.path }}?count=1" data-latest="{{ (checks|map(attribute='submitted_at')|max).isoformat() if checks else '' }}">
+<h2 class="text-[1.5rem] text-accent">{{ _('WAITING (%(n)s)', n=waiting|length) }}</h2>
+{% for c in waiting %}
+<div class="card grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] max-[900px]:grid-cols-1 gap-[22px] items-start mb-[18px]">
+{% if c.video_name %}<video class="w-full bg-[#111]" controls preload="metadata" playsinline src="{{ url_for('entry_check.video', exam_id=exam.id, check_id=c.id) }}"></video>{% else %}<p class="empty">{{ _('No video.') }}</p>{% endif %}
+<div class="grid gap-[10px]">
+<p class="m-0 text-[1.25rem]"><strong>{{ c.name }}</strong>{% if c.guest_id %} <span class="tag g">{{ _('GUEST') }}</span>{% endif %}</p>
+<p class="muted m-0">{{ c.email }} · {{ _('sent %(when)s', when=c.submitted_at|datetimeformat('d MMM, HH:mm')) }}</p>
+<p class="m-0">{{ _('Camera:') }} {% if c.camera_ok %}<span class="tag ok">{{ _('WORKS') }}</span>{% else %}<span class="tag bg-danger text-white">{{ _('NO PICTURE') }}</span>{% endif %}
+· {{ _('Microphone:') }} {% if c.mic_ok %}<span class="tag ok">{{ _('WORKS') }}</span>{% else %}<span class="tag bg-danger text-white">{{ _('HEARD NOTHING') }}</span>{% endif %}</p>
+<form method="post" action="{{ url_for('entry_check.decide', exam_id=exam.id, check_id=c.id) }}" class="m-0">{{ csrf_field() }}<button class="btn" type="submit" name="action" value="approve">{{ _('LET IN »') }}</button></form>
+<form method="post" action="{{ url_for('entry_check.decide', exam_id=exam.id, check_id=c.id) }}" class="form m-0">{{ csrf_field() }}
+<div class="field"><label class="lab" for="note-{{ c.id }}">{{ _('OR REFUSE: WHAT SHOULD THEY FIX?') }}</label><textarea class="input w-full" id="note-{{ c.id }}" name="note" rows="2" maxlength="500" placeholder="{{ _('Show the desk and the floor around you.') }}" required></textarea></div>
+<button class="btn o s self-start" type="submit" name="action" value="refuse">{{ _('REFUSE') }}</button></form>
+</div>
+</div>
+{% else %}<p class="empty">{{ _('Nobody is waiting. This page tells you when someone sends their video.') }}</p>{% endfor %}
+
+{% if decided %}<h2 class="text-[1.5rem] text-accent mt-[28px]">{{ _('ALREADY CHECKED') }}</h2>
+<div class="card p-0 overflow-x-auto"><table class="w-full border-collapse text-[1.0625rem]">
+<thead><tr class="bg-purple text-white font-display"><th class="text-left py-[10px] px-[16px]" scope="col">{{ _('PERSON') }}</th><th scope="col">{{ _('DECISION') }}</th><th class="text-left" scope="col">{{ _('YOUR NOTE') }}</th><th scope="col"></th></tr></thead><tbody>
+{% for c in decided %}<tr class="border-t-[2px] border-solid border-t-line border-r-0 border-b-0 border-l-0"><td class="py-[10px] px-[16px]">{{ c.name }}{% if c.guest_id %} <span class="tag g">{{ _('GUEST') }}</span>{% endif %}<br><span class="muted text-[0.9rem]">{{ c.email }}</span></td>
+<td class="text-center">{% if c.status == 'approved' %}<span class="tag ok">{{ _('LET IN') }}</span>{% else %}<span class="tag g">{{ _('REFUSED') }}</span>{% endif %}</td>
+<td class="py-[6px] px-[12px]">{{ c.note or '' }}</td>
+<td class="py-[6px] px-[12px] whitespace-nowrap">{% if c.video_name %}<a class="btn xs ghost" href="{{ url_for('entry_check.video', exam_id=exam.id, check_id=c.id) }}" target="_blank" rel="noopener">{{ _('VIDEO') }}</a>{% endif %}
+{% if c.status == 'refused' %}<form method="post" action="{{ url_for('entry_check.decide', exam_id=exam.id, check_id=c.id) }}" class="inline m-0">{{ csrf_field() }}<button class="btn xs" type="submit" name="action" value="approve">{{ _('LET IN') }}</button></form>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>{% endif %}
+</section>
+<script>
+/* tell the lecturer when someone new sends a video; reload by itself when nothing is in use */
+(function () {
+  var root = document.getElementById("waiting-room"), latest = root.dataset.latest;
+  setInterval(function () {
+    fetch(root.dataset.countUrl, { credentials: "same-origin" }).then(function (r) { return r.json(); }).then(function (b) {
+      if (!b.latest || b.latest === latest) return;
+      var busy = Array.prototype.some.call(document.querySelectorAll("video"), function (v) { return !v.paused; }) ||
+                 Array.prototype.some.call(document.querySelectorAll("textarea"), function (t) { return t.value.trim(); });
+      if (busy) document.getElementById("wr-new").hidden = false; else location.reload();
+    }).catch(function () {});
+  }, 8000);
+})();
+</script>
+{% endblock %}

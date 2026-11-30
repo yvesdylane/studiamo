@@ -61,6 +61,7 @@ class Exam(Base):
     join_enabled: Mapped[bool] = mapped_column(server_default=sa.false())
     join_mode: Mapped[str] = mapped_column(sa.String(10), server_default="anyone")        # anyone | list
     guest_results: Mapped[str] = mapped_column(sa.String(10), server_default="graded")    # graded | manual
+    entry_check: Mapped[bool] = mapped_column(server_default=sa.false())   # camera, mic and room checked first (0022)
     # admin review (migration 0008, src/review/ReviewService.py)
     review_status: Mapped[str] = mapped_column(sa.String(10), server_default="draft")
     review_comment: Mapped[str | None] = mapped_column(sa.Text)

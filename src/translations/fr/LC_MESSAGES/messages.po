@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-29 14:00+0100\n"
+"POT-Creation-Date: 2026-11-30 06:08+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -1076,22 +1076,27 @@ msgstr "%(earned)s points sur %(possible)s"
 msgid "Create a free Studiamo account with this email to keep your results and earn exp next time."
 msgstr "Créez un compte Studiamo gratuit avec cet e-mail pour garder vos résultats et gagner de l’exp la prochaine fois."
 
-#, python-format
-msgid "Your code to join the exam <strong>%(title)s</strong>:"
-msgstr "Votre code pour rejoindre l’examen <strong>%(title)s</strong> :"
+msgid "Here is your link to the exam"
+msgstr "Voici votre lien vers l’examen"
 
-msgid "It works for 15 minutes. If you did not ask for it, ignore this email."
-msgstr "Il est valable 15 minutes. Si vous ne l’avez pas demandé, ignorez cet e-mail."
+msgid "Open it on the device you will take the exam on."
+msgstr "Ouvrez-le sur l’appareil avec lequel vous passerez l’examen."
+
+msgid "GO TO MY EXAM"
+msgstr "ALLER À MON EXAMEN"
+
+#, python-format
+msgid "The link works for %(hours)s hours. If the button does not work, copy this address into your browser:"
+msgstr "Le lien est valable %(hours)s heures. Si le bouton ne fonctionne pas, copiez cette adresse dans votre navigateur :"
+
+msgid "Did not ask for it? Ignore this email."
+msgstr "Vous ne l’avez pas demandé ? Ignorez cet e-mail."
 
 msgid "Confirm your email address to finish creating your Studiamo account."
 msgstr "Confirmez votre adresse e-mail pour terminer la création de votre compte Studiamo."
 
 msgid "VERIFY MY EMAIL"
 msgstr "VÉRIFIER MON E-MAIL"
-
-#, python-format
-msgid "The link works for %(hours)s hours. If the button does not work, copy this address into your browser:"
-msgstr "Le lien est valable %(hours)s heures. Si le bouton ne fonctionne pas, copiez cette adresse dans votre navigateur :"
 
 msgid "Did not sign up? Ignore this email: the account stays locked."
 msgstr "Vous ne vous êtes pas inscrit ? Ignorez cet e-mail : le compte reste verrouillé."
@@ -1187,8 +1192,8 @@ msgstr "Votre enseignant vous donne le code, par exemple"
 msgid "K7P-4QX"
 msgstr "K7P-4QX"
 
-msgid "No account needed: give your name and email, and we send you a 6-digit code to check it is yours."
-msgstr "Pas besoin de compte : donnez votre nom et votre e-mail, et nous vous envoyons un code à 6 chiffres pour vérifier qu’il est à vous."
+msgid "No account needed: give your name and email, and we email you the link to your exam."
+msgstr "Pas besoin de compte : donnez votre nom et votre e-mail, et nous vous envoyons le lien vers votre examen."
 
 msgid "Your result is emailed to you."
 msgstr "Votre résultat vous est envoyé par e-mail."
@@ -1217,29 +1222,33 @@ msgstr "VOTRE E-MAIL"
 msgid "Use the email your lecturer has: some exams only accept the class list."
 msgstr "Utilisez l’e-mail que votre enseignant connaît : certains examens n’acceptent que la liste de la classe."
 
+msgid "JOIN »"
+msgstr "REJOINDRE »"
+
+msgid "EMAIL ME THE EXAM LINK »"
+msgstr "M’ENVOYER LE LIEN DE L’EXAMEN »"
+
 msgid "Check your email"
 msgstr "Vérifiez votre e-mail"
 
 msgid "ONE STEP LEFT"
 msgstr "PLUS QU’UNE ÉTAPE"
 
-msgid "ENTER THE CODE WE EMAILED"
-msgstr "ENTREZ LE CODE REÇU PAR E-MAIL"
+msgid "OPEN THE LINK WE EMAILED"
+msgstr "OUVREZ LE LIEN REÇU PAR E-MAIL"
 
-msgid "We sent a 6-digit code to"
-msgstr "Nous avons envoyé un code à 6 chiffres à"
+msgid "We sent your link to the exam to"
+msgstr "Nous avons envoyé votre lien vers l’examen à"
 
-msgid ". It works for 15 minutes."
-msgstr ". Il est valable 15 minutes."
+#, python-format
+msgid ". Click it to get to your exam: it works for %(hours)s hours."
+msgstr ". Cliquez dessus pour arriver à votre examen : il est valable %(hours)s heures."
 
-msgid "6-DIGIT CODE"
-msgstr "CODE À 6 CHIFFRES"
+msgid "Open it on the device you will take the exam on. Not in your inbox? Look in spam, or send it again."
+msgstr "Ouvrez-le sur l’appareil avec lequel vous passerez l’examen. Pas dans votre boîte de réception ? Regardez dans les spams, ou renvoyez-le."
 
-msgid "CHECK »"
-msgstr "VÉRIFIER »"
-
-msgid "Send me a new code"
-msgstr "M’envoyer un nouveau code"
+msgid "Send me the link again"
+msgstr "Me renvoyer le lien"
 
 msgid "Wrong email? Start again"
 msgstr "Mauvais e-mail ? Recommencer"
@@ -2023,14 +2032,98 @@ msgstr "TAPEZ %(code)s POUR CONFIRMER"
 msgid "DELETE FOREVER"
 msgstr "SUPPRIMER DÉFINITIVEMENT"
 
+#, python-format
+msgid "Waiting room · %(title)s"
+msgstr "Salle d’attente · %(title)s"
+
+msgid "EXAMS WITHOUT A COURSE"
+msgstr "EXAMENS SANS COURS"
+
+msgid "/ WAITING ROOM"
+msgstr "/ SALLE D’ATTENTE"
+
+msgid "WAITING ROOM"
+msgstr "SALLE D’ATTENTE"
+
+msgid "Watch each video: their face, then their room and desk. Let them in, or say what to fix and they can send a new video."
+msgstr "Regardez chaque vidéo : le visage, puis la pièce et le bureau. Faites entrer la personne, ou dites-lui quoi corriger : elle pourra envoyer une nouvelle vidéo."
+
+msgid "The entry check is off for this exam: people start without it. Switch it on in the join settings."
+msgstr "La vérification d’entrée est désactivée pour cet examen : on commence sans elle. Activez-la dans les réglages pour rejoindre."
+
+msgid "Someone new is waiting."
+msgstr "Une nouvelle personne attend."
+
+msgid "Show them »"
+msgstr "L’afficher »"
+
+#, python-format
+msgid "WAITING (%(n)s)"
+msgstr "EN ATTENTE (%(n)s)"
+
+msgid "No video."
+msgstr "Pas de vidéo."
+
+msgid "GUEST"
+msgstr "INVITÉ"
+
+#, python-format
+msgid "sent %(when)s"
+msgstr "envoyée le %(when)s"
+
+msgid "Camera:"
+msgstr "Caméra :"
+
+msgid "WORKS"
+msgstr "FONCTIONNE"
+
+msgid "NO PICTURE"
+msgstr "PAS D’IMAGE"
+
+msgid "Microphone:"
+msgstr "Micro :"
+
+msgid "HEARD NOTHING"
+msgstr "RIEN ENTENDU"
+
+msgid "LET IN »"
+msgstr "FAIRE ENTRER »"
+
+msgid "OR REFUSE: WHAT SHOULD THEY FIX?"
+msgstr "OU REFUSER : QUE DOIT-IL CORRIGER ?"
+
+msgid "Show the desk and the floor around you."
+msgstr "Montrez le bureau et le sol autour de vous."
+
+msgid "REFUSE"
+msgstr "REFUSER"
+
+msgid "Nobody is waiting. This page tells you when someone sends their video."
+msgstr "Personne n’attend. Cette page vous prévient quand quelqu’un envoie sa vidéo."
+
+msgid "ALREADY CHECKED"
+msgstr "DÉJÀ VÉRIFIÉS"
+
+msgid "PERSON"
+msgstr "PERSONNE"
+
+msgid "YOUR NOTE"
+msgstr "VOTRE REMARQUE"
+
+msgid "LET IN"
+msgstr "ADMIS"
+
+msgid "REFUSED"
+msgstr "REFUSÉ"
+
+msgid "VIDEO"
+msgstr "VIDÉO"
+
 msgid "New exam"
 msgstr "Nouvel examen"
 
 msgid "/ EXAMS"
 msgstr "/ EXAMENS"
-
-msgid "EXAMS WITHOUT A COURSE"
-msgstr "EXAMENS SANS COURS"
 
 msgid "CREATE"
 msgstr "CRÉER"
@@ -2167,8 +2260,8 @@ msgstr "REJOINDRE AVEC UN CODE"
 msgid "Students type the code in"
 msgstr "Les étudiants tapent le code sur"
 
-msgid ". Without an account they give their name and email, confirm it with a 6-digit code we email them, and get their result by email. They earn no exp."
-msgstr ". Sans compte, ils donnent leur nom et leur e-mail, le confirment avec un code à 6 chiffres envoyé par e-mail, et reçoivent leur résultat par e-mail. Ils ne gagnent pas d’exp."
+msgid ". Without an account they give their name and email, and we email them the link to the exam; they get their result by email and earn no exp."
+msgstr ". Sans compte, ils donnent leur nom et leur e-mail, et nous leur envoyons le lien vers l’examen ; ils reçoivent leur résultat par e-mail et ne gagnent pas d’exp."
 
 msgid "ON"
 msgstr "ACTIVÉ"
@@ -2216,6 +2309,15 @@ msgstr "Envoyer chaque résultat dès qu’il est corrigé"
 msgid "I send them myself (button on the Results page)"
 msgstr "Je les envoie moi-même (bouton sur la page Résultats)"
 
+msgid "BEFORE THEY START"
+msgstr "AVANT DE COMMENCER"
+
+msgid "I check each person first: they test their camera and microphone and film their room, and start only when I let them in"
+msgstr "Je vérifie chaque personne d’abord : elle teste sa caméra et son micro, filme sa pièce, et ne commence que quand je la fais entrer"
+
+msgid "Open the waiting room »"
+msgstr "Ouvrir la salle d’attente »"
+
 msgid "SAVE JOIN SETTINGS »"
 msgstr "ENREGISTRER LES RÉGLAGES »"
 
@@ -2242,6 +2344,9 @@ msgstr "ont passé cet examen."
 
 msgid "Answers waiting for grading »"
 msgstr "Réponses en attente de correction »"
+
+msgid "Waiting room »"
+msgstr "Salle d’attente »"
 
 #, python-format
 msgid "EMAIL RESULTS TO GUESTS (%(unsent)s)"
@@ -2271,9 +2376,6 @@ msgstr "TEMPS"
 
 msgid "DURING THE EXAM"
 msgstr "PENDANT L’EXAMEN"
-
-msgid "GUEST"
-msgstr "INVITÉ"
 
 msgid "emailed"
 msgstr "envoyé"
@@ -2689,6 +2791,91 @@ msgstr "ENREGISTRER LA QUESTION »"
 msgid "Cancel"
 msgstr "Annuler"
 
+msgid "Before your exam"
+msgstr "Avant votre examen"
+
+msgid "EXAM"
+msgstr "EXAMEN"
+
+msgid "/ CHECK"
+msgstr "/ VÉRIFICATION"
+
+msgid "BEFORE YOUR EXAM"
+msgstr "AVANT VOTRE EXAMEN"
+
+msgid "Your lecturer checks everyone before they start: test your camera and microphone, film your room, then wait until your lecturer lets you in."
+msgstr "Votre enseignant vérifie chacun avant de commencer : testez votre caméra et votre micro, filmez votre pièce, puis attendez que votre enseignant vous fasse entrer."
+
+msgid "WAITING"
+msgstr "EN ATTENTE"
+
+msgid "WAITING FOR YOUR LECTURER"
+msgstr "EN ATTENTE DE VOTRE ENSEIGNANT"
+
+msgid "Your video was sent. Keep this page open: it changes by itself when your lecturer has looked at it."
+msgstr "Votre vidéo a été envoyée. Gardez cette page ouverte : elle change d’elle-même quand votre enseignant l’a regardée."
+
+msgid "YOUR LECTURER LET YOU IN"
+msgstr "VOTRE ENSEIGNANT VOUS A FAIT ENTRER"
+
+msgid "You can start the exam when it is open."
+msgstr "Vous pouvez commencer l’examen dès qu’il est ouvert."
+
+msgid "GO TO THE EXAM »"
+msgstr "ALLER À L’EXAMEN »"
+
+msgid "NOT YET"
+msgstr "PAS ENCORE"
+
+msgid "YOUR LECTURER ASKS YOU TO DO IT AGAIN"
+msgstr "VOTRE ENSEIGNANT VOUS DEMANDE DE RECOMMENCER"
+
+msgid "Their reason:"
+msgstr "Sa raison :"
+
+msgid "DO THE CHECK AGAIN »"
+msgstr "REFAIRE LA VÉRIFICATION »"
+
+msgid "1. CAMERA AND MICROPHONE"
+msgstr "1. CAMÉRA ET MICRO"
+
+msgid "Your browser asks to use them: press Allow. Nothing is recorded yet."
+msgstr "Votre navigateur demande à les utiliser : appuyez sur Autoriser. Rien n’est encore enregistré."
+
+msgid "not on"
+msgstr "non allumé"
+
+msgid "Say a few words: the bar moves when the microphone hears you."
+msgstr "Dites quelques mots : la barre bouge quand le micro vous entend."
+
+msgid "TURN ON CAMERA AND MIC"
+msgstr "ALLUMER CAMÉRA ET MICRO"
+
+msgid "SWITCH CAMERA"
+msgstr "CHANGER DE CAMÉRA"
+
+msgid "2. FILM YOUR ROOM"
+msgstr "2. FILMEZ VOTRE PIÈCE"
+
+msgid "Start with your face, so your lecturer sees it is you."
+msgstr "Commencez par votre visage, pour que votre enseignant voie que c’est vous."
+
+msgid "Then turn the camera slowly all around the room, then your desk and under it."
+msgstr "Puis tournez lentement la caméra tout autour de la pièce, puis vers votre bureau et en dessous."
+
+#, python-format
+msgid "The video lasts %(seconds)s seconds and is only seen by your lecturer."
+msgstr "La vidéo dure %(seconds)s secondes et seul votre enseignant la voit."
+
+msgid "RECORD MY ROOM"
+msgstr "FILMER MA PIÈCE"
+
+msgid "SEND TO MY LECTURER »"
+msgstr "ENVOYER À MON ENSEIGNANT »"
+
+msgid "RECORD AGAIN"
+msgstr "REFILMER"
+
 msgid "/ EXAM"
 msgstr "/ EXAMEN"
 
@@ -2708,11 +2895,20 @@ msgstr "Un administrateur n’a pas encore fixé l’exp et la Xexp de cet exame
 msgid "BEFORE YOU START"
 msgstr "AVANT DE COMMENCER"
 
+msgid "Your lecturer checks everyone first: you test your camera and microphone and film your room, then wait until they let you in."
+msgstr "Votre enseignant vérifie chacun d’abord : vous testez votre caméra et votre micro, filmez votre pièce, puis attendez qu’il vous fasse entrer."
+
 msgid "Reloading the page keeps your attempt, but answers are only saved when you submit."
 msgstr "Recharger la page conserve votre tentative, mais les réponses ne sont enregistrées qu’à l’envoi."
 
 msgid "Unanswered questions score zero. You can submit early."
 msgstr "Les questions sans réponse valent zéro. Vous pouvez envoyer avant la fin."
+
+msgid "WAITING FOR YOUR LECTURER »"
+msgstr "EN ATTENTE DE VOTRE ENSEIGNANT »"
+
+msgid "CHECK CAMERA, MIC AND ROOM »"
+msgstr "VÉRIFIER CAMÉRA, MICRO ET PIÈCE »"
 
 msgid "This exam is not open right now."
 msgstr "Cet examen n’est pas ouvert pour le moment."
@@ -3042,6 +3238,15 @@ msgstr "Demande refusée."
 msgid "%(name)s is now: %(value)s."
 msgstr "%(name)s est maintenant : %(value)s."
 
+msgid "You need to accept the terms to create an account."
+msgstr "Vous devez accepter les conditions pour créer un compte."
+
+msgid "An account with this email already exists. Log in instead."
+msgstr "Un compte existe déjà avec cet e-mail. Connectez-vous plutôt."
+
+msgid "Your lecturer request was sent. Until it is approved, your account works as a student account."
+msgstr "Votre demande d’enseignant a été envoyée. Tant qu’elle n’est pas acceptée, votre compte fonctionne comme un compte étudiant."
+
 msgid "Enter your email and password."
 msgstr "Entrez votre e-mail et votre mot de passe."
 
@@ -3077,6 +3282,29 @@ msgstr "Bienvenue sur Studiamo, %(name)s. Votre compte est prêt."
 msgid "Pick your class."
 msgstr "Choisissez votre classe."
 
+msgid "No video was sent."
+msgstr "Aucune vidéo n’a été envoyée."
+
+msgid "The video is too big. Record it again, a little shorter."
+msgstr "La vidéo est trop lourde. Refilmez-la, un peu plus courte."
+
+msgid "This video could not be read. Try another browser."
+msgstr "Cette vidéo n’a pas pu être lue. Essayez un autre navigateur."
+
+#, python-format
+msgid "%(name)s can start the exam."
+msgstr "%(name)s peut commencer l’examen."
+
+#, python-format
+msgid "%(name)s was refused."
+msgstr "%(name)s a été refusé(e)."
+
+msgid "This field is required."
+msgstr "Ce champ est obligatoire."
+
+msgid "Enter a valid email address."
+msgstr "Entrez une adresse e-mail valide."
+
 #, python-format
 msgid "Too long: at most %(value)s characters."
 msgstr "Trop long : %(value)s caractères maximum."
@@ -3104,6 +3332,28 @@ msgstr "Vous avez déjà un compte avec %(email)s, vous êtes donc maintenant co
 msgid "No account uses %(email)s yet. Choose student or lecturer to create one."
 msgstr "Aucun compte n’utilise encore %(email)s. Choisissez étudiant ou enseignant pour en créer un."
 
+#, python-format
+msgid ""
+"Hello %(name)s,\n"
+"\n"
+"Here is your link to the exam “%(title)s” on Studiamo:\n"
+"\n"
+"%(link)s\n"
+"\n"
+"Open it on the device you will take the exam on. It works for %(hours)s hours. If you did not ask for it, ignore this email.\n"
+msgstr ""
+"Bonjour %(name)s,\n"
+"\n"
+"Voici votre lien vers l’examen « %(title)s » sur Studiamo :\n"
+"\n"
+"%(link)s\n"
+"\n"
+"Ouvrez-le sur l’appareil avec lequel vous passerez l’examen. Il est valable %(hours)s heures. Si vous ne l’avez pas demandé, ignorez cet e-mail.\n"
+
+#, python-format
+msgid "Your link to the exam “%(title)s”"
+msgstr "Votre lien vers l’examen « %(title)s »"
+
 msgid "This code does not work. Check it with your lecturer: it may be wrong or switched off."
 msgstr "Ce code ne fonctionne pas. Vérifiez-le avec votre enseignant : il est peut-être faux ou désactivé."
 
@@ -3119,39 +3369,17 @@ msgstr "Cet e-mail n’est pas dans la liste de classe de l’examen. Utilisez l
 msgid "This exam has closed."
 msgstr "Cet examen est fermé."
 
-#, python-format
-msgid "Your code for the exam “%(title)s”"
-msgstr "Votre code pour l’examen « %(title)s »"
+msgid "We could not send the email just now. Ask for the link again in a minute."
+msgstr "Nous n’avons pas pu envoyer l’e-mail pour le moment. Redemandez le lien dans une minute."
 
-#, python-format
-msgid ""
-"Hello %(name)s,\n"
-"\n"
-"Your code to join “%(title)s” on Studiamo: %(code)s\n"
-"\n"
-"It works for 15 minutes. If you did not ask for it, ignore this email.\n"
-msgstr ""
-"Bonjour %(name)s,\n"
-"\n"
-"Votre code pour rejoindre « %(title)s » sur Studiamo : %(code)s\n"
-"\n"
-"Il est valable 15 minutes. Si vous ne l’avez pas demandé, ignorez cet e-mail.\n"
+msgid "A new link was sent."
+msgstr "Un nouveau lien a été envoyé."
 
-msgid "We could not send the email just now. Ask for a new code in a minute."
-msgstr "Nous n’avons pas pu envoyer l’e-mail pour le moment. Demandez un nouveau code dans une minute."
+msgid "This link has expired. Enter the exam code again to get a new one."
+msgstr "Ce lien a expiré. Entrez de nouveau le code de l’examen pour en recevoir un autre."
 
-#, python-format
-msgid ""
-"Hello %(name)s,\n"
-"\n"
-"Your new code to join “%(title)s”: %(code)s\n"
-msgstr ""
-"Bonjour %(name)s,\n"
-"\n"
-"Votre nouveau code pour rejoindre « %(title)s » : %(code)s\n"
-
-msgid "A new code was sent."
-msgstr "Un nouveau code a été envoyé."
+msgid "This link does not work. Enter the exam code again to get a new one."
+msgstr "Ce lien ne fonctionne pas. Entrez de nouveau le code de l’examen pour en recevoir un autre."
 
 msgid "The lecturer switched this exam's code off."
 msgstr "L’enseignant a désactivé le code de cet examen."
@@ -3289,6 +3517,47 @@ msgstr "Un problème est survenu. Réessayez."
 
 msgid "Could not reach the server. Check your connection."
 msgstr "Impossible de joindre le serveur. Vérifiez votre connexion."
+
+msgid "This browser cannot use a camera here. Use a recent Chrome, Firefox, Edge or Safari, on a secure (https) address."
+msgstr "Ce navigateur ne peut pas utiliser de caméra ici. Utilisez un Chrome, Firefox, Edge ou Safari récent, sur une adresse sécurisée (https)."
+
+msgid "working"
+msgstr "fonctionne"
+
+msgid "no picture"
+msgstr "pas d’image"
+
+msgid "not working"
+msgstr "ne fonctionne pas"
+
+msgid "say something…"
+msgstr "dites quelque chose…"
+
+msgid "TURN IT ON AGAIN"
+msgstr "RALLUMER"
+
+msgid "The camera or microphone was not allowed. Allow them for this site (the icon next to the address), then press the button again."
+msgstr "La caméra ou le micro n’a pas été autorisé. Autorisez-les pour ce site (l’icône à côté de l’adresse), puis appuyez de nouveau sur le bouton."
+
+msgid "No camera or microphone was found, or another app is using it."
+msgstr "Aucune caméra ou aucun micro n’a été trouvé, ou une autre application l’utilise."
+
+msgid "This browser cannot record video. Use a recent Chrome, Firefox, Edge or Safari."
+msgstr "Ce navigateur ne peut pas filmer. Utilisez un Chrome, Firefox, Edge ou Safari récent."
+
+#, python-format
+msgid "Sending… %(n)s%"
+msgstr "Envoi… %(n)s %"
+
+msgid "Sending failed. Try again."
+msgstr "L’envoi a échoué. Réessayez."
+
+msgid "Sending failed. Check your connection and try again."
+msgstr "L’envoi a échoué. Vérifiez votre connexion et réessayez."
+
+#, python-format
+msgid "Character %(n)s of 6"
+msgstr "Caractère %(n)s sur 6"
 
 #, python-format
 msgid "Marked as read: +%(exp_awarded)s exp, +%(xexp_awarded)s Xexp."
@@ -3466,6 +3735,15 @@ msgstr "Envoyé : %(score_pct)s %% · +%(exp_awarded)s exp."
 msgid "This exam needs its code: use Join an exam."
 msgstr "Cet examen nécessite son code : utilisez Rejoindre un examen."
 
+msgid "Your lecturer checks everyone before this exam. Do the check first."
+msgstr "Votre enseignant vérifie chacun avant cet examen. Faites d’abord la vérification."
+
+msgid "Your exam was submitted automatically because you left it again after the warning."
+msgstr "Votre examen a été envoyé automatiquement, car vous l’avez de nouveau quitté après l’avertissement."
+
+msgid "Your exam was submitted because you chose to leave it."
+msgstr "Votre examen a été envoyé, car vous avez choisi de le quitter."
+
 msgid "Confirm your email for Studiamo"
 msgstr "Confirmez votre e-mail pour Studiamo"
 
@@ -3519,4 +3797,31 @@ msgstr "Si cet e-mail a un compte en attente de vérification, un nouveau lien e
 
 #~ msgid "Your exam was submitted because you chose to leave it."
 #~ msgstr "Votre examen a été envoyé parce que vous avez choisi de le quitter."
+
+#~ msgid "Your code to join the exam <strong>%(title)s</strong>:"
+#~ msgstr "Votre code pour rejoindre l’examen <strong>%(title)s</strong> :"
+
+#~ msgid "We sent a 6-digit code to"
+#~ msgstr "Nous avons envoyé un code à 6 chiffres à"
+
+#~ msgid ". It works for 15 minutes."
+#~ msgstr ". Il est valable 15 minutes."
+
+#~ msgid "6-DIGIT CODE"
+#~ msgstr "CODE À 6 CHIFFRES"
+
+#~ msgid "CHECK »"
+#~ msgstr "VÉRIFIER »"
+
+#~ msgid "Send me a new code"
+#~ msgstr "M’envoyer un nouveau code"
+
+#~ msgid ""
+#~ "Hello %(name)s,\n"
+#~ "\n"
+#~ "Your new code to join “%(title)s”: %(code)s\n"
+#~ msgstr ""
+#~ "Bonjour %(name)s,\n"
+#~ "\n"
+#~ "Votre nouveau code pour rejoindre « %(title)s » : %(code)s\n"
 
