@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-30 20:43+0100\n"
+"POT-Creation-Date: 2026-11-30 21:12+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -669,11 +669,161 @@ msgstr "TAPEZ VOTRE E-MAIL POUR CONFIRMER"
 msgid "DELETE MY ACCOUNT"
 msgstr "SUPPRIMER MON COMPTE"
 
-msgid "Admin"
-msgstr "Admin"
+msgid "Questions to review"
+msgstr "Questions à vérifier"
 
 msgid "ADMIN"
 msgstr "ADMIN"
+
+msgid "OFFICIAL EXAMS"
+msgstr "EXAMENS OFFICIELS"
+
+msgid "/ QUESTIONS TO REVIEW"
+msgstr "/ QUESTIONS À VÉRIFIER"
+
+msgid "QUESTIONS TO REVIEW"
+msgstr "QUESTIONS À VÉRIFIER"
+
+msgid "Questions taken from past papers or drafted by AI wait here before mock papers can use them. Check the question, its answers and its tags."
+msgstr "Les questions tirées d’anciens sujets ou rédigées par l’IA attendent ici avant que les examens blancs puissent les utiliser. Vérifiez la question, ses réponses et ses étiquettes."
+
+msgid "PAST PAPER"
+msgstr "ANCIEN SUJET"
+
+msgid "AI DRAFT"
+msgstr "BROUILLON IA"
+
+#, python-format
+msgid "by %(name)s · %(value)s pt"
+msgstr "par %(name)s · %(value)s pt"
+
+msgid "Explanation:"
+msgstr "Explication :"
+
+msgid "APPROVE"
+msgstr "APPROUVER"
+
+msgid "What to fix"
+msgstr "À corriger"
+
+msgid "What to fix (needed to send it back)"
+msgstr "À corriger (obligatoire pour la renvoyer)"
+
+msgid "SEND BACK"
+msgstr "RENVOYER"
+
+msgid "Edit"
+msgstr "Modifier"
+
+msgid "Nothing waiting for review."
+msgstr "Rien en attente de relecture."
+
+msgid "Official exams"
+msgstr "Examens officiels"
+
+msgid "/ OFFICIAL EXAMS"
+msgstr "/ EXAMENS OFFICIELS"
+
+msgid "+ EXAM"
+msgstr "+ EXAMEN"
+
+msgid "Each exam has levels or specialties, each level has subjects, each subject has papers. Lecturers tag their questions with a subject and a paper; mock papers are built from them. Give each paper its real time, number of questions and sections from the official regulations."
+msgstr "Chaque examen a des niveaux ou spécialités, chaque niveau des matières, chaque matière des épreuves. Les enseignants étiquettent leurs questions avec une matière et une épreuve ; les examens blancs sont construits à partir d’elles. Donnez à chaque épreuve sa vraie durée, son nombre de questions et ses parties selon les textes officiels."
+
+msgid "English"
+msgstr "Anglais"
+
+msgid "French"
+msgstr "Français"
+
+msgid "English and French"
+msgstr "Anglais et français"
+
+msgid "Edit exam"
+msgstr "Modifier l’examen"
+
+msgid "+ level or specialty"
+msgstr "+ niveau ou spécialité"
+
+msgid "+ subject"
+msgstr "+ matière"
+
+#, python-format
+msgid "%(num)s question"
+msgid_plural "%(num)s questions"
+msgstr[0] "%(num)s question"
+msgstr[1] "%(num)s questions"
+msgstr[2] ""
+
+#, python-format
+msgid "%(num)s question tagged"
+msgid_plural "%(num)s questions tagged"
+msgstr[0] "%(num)s question étiquetée"
+msgstr[1] "%(num)s questions étiquetées"
+msgstr[2] ""
+
+msgid "+ PAPER"
+msgstr "+ ÉPREUVE"
+
+msgid "No subjects yet."
+msgstr "Pas encore de matière."
+
+msgid "No exams yet."
+msgstr "Pas encore d’examens."
+
+#, python-format
+msgid "New %(kind)s"
+msgstr "Nouveau : %(kind)s"
+
+#, python-format
+msgid "NEW %(kind)s"
+msgstr "NOUVEAU : %(kind)s"
+
+msgid "NAME"
+msgstr "NOM"
+
+msgid "SHORT CODE"
+msgstr "CODE COURT"
+
+msgid "LANGUAGE"
+msgstr "LANGAGE"
+
+msgid "TIME (MINUTES)"
+msgstr "DURÉE (MINUTES)"
+
+msgid "QUESTIONS"
+msgstr "QUESTIONS"
+
+msgid "OPTIONS PER MCQ"
+msgstr "OPTIONS PAR QCM"
+
+msgid "SECTIONS, ONE PER LINE: NAME | TYPE | QUESTIONS"
+msgstr "PARTIES, UNE PAR LIGNE : NOM | TYPE | QUESTIONS"
+
+#, python-format
+msgid "Types: %(types)s. Leave empty for a paper without sections."
+msgstr "Types : %(types)s. Laissez vide pour une épreuve sans parties."
+
+msgid "INSTRUCTIONS SHOWN BEFORE THE PAPER (OPTIONAL)"
+msgstr "CONSIGNES AFFICHÉES AVANT L’ÉPREUVE (FACULTATIF)"
+
+msgid "Answer ALL questions in Section A and any TWO in Section B."
+msgstr "Répondez à TOUTES les questions de la partie A et à DEUX questions de la partie B."
+
+msgid "SAVE »"
+msgstr "ENREGISTRER »"
+
+msgid "Cancel"
+msgstr "Annuler"
+
+msgid "Delete this and everything under it? Tagged questions stay in the bank without the tag."
+msgstr "Supprimer ceci et tout ce qu’il contient ? Les questions étiquetées restent dans la banque, sans l’étiquette."
+
+msgid "DELETE"
+msgstr "SUPPRIMER"
+
+msgid "Admin"
+msgstr "Admin"
 
 #, python-format
 msgid "%(user_count)s accounts · %(course_count)s courses. You are acting as an admin: no student or lecturer rights in this session."
@@ -681,6 +831,10 @@ msgstr "%(user_count)s comptes · %(course_count)s cours. Vous agissez en tant q
 
 msgid "Every course is editable in the studio »"
 msgstr "Tous les cours sont modifiables dans le studio »"
+
+#, python-format
+msgid "QUESTIONS TO REVIEW (%(n)s)"
+msgstr "QUESTIONS À VÉRIFIER (%(n)s)"
 
 msgid "WAITING FOR REVIEW"
 msgstr "EN ATTENTE DE RELECTURE"
@@ -695,9 +849,6 @@ msgstr "· envoyé le %(value)s"
 
 msgid "REVIEW »"
 msgstr "RELIRE »"
-
-msgid "Nothing waiting for review."
-msgstr "Rien en attente de relecture."
 
 msgid "EXAMS WAITING FOR THEIR EXP"
 msgstr "EXAMENS EN ATTENTE DE LEUR EXP"
@@ -738,9 +889,6 @@ msgstr "E-MAIL NON VÉRIFIÉ"
 msgid "%(institution)s · teaches: %(courses_taught)s · asked %(value)s"
 msgstr "%(institution)s · enseigne : %(courses_taught)s · demandé le %(value)s"
 
-msgid "APPROVE"
-msgstr "APPROUVER"
-
 msgid "Reject this request?"
 msgstr "Refuser cette demande ?"
 
@@ -761,9 +909,6 @@ msgstr "Nom ou e-mail"
 
 msgid "SEARCH"
 msgstr "RECHERCHER"
-
-msgid "NAME"
-msgstr "NOM"
 
 msgid "VERIFIED"
 msgstr "VÉRIFIÉ"
@@ -832,9 +977,6 @@ msgstr "APPROUVER ET PUBLIER »"
 
 msgid "OR SEND IT BACK WITH A COMMENT"
 msgstr "OU LE RENVOYER AVEC UN COMMENTAIRE"
-
-msgid "SEND BACK"
-msgstr "RENVOYER"
 
 msgid "Log in"
 msgstr "Connexion"
@@ -1293,9 +1435,6 @@ msgstr "Pas encore de notes."
 
 msgid "No exercises yet."
 msgstr "Pas encore d’exercices."
-
-msgid "No exams yet."
-msgstr "Pas encore d’examens."
 
 msgid "Courses"
 msgstr "Cours"
@@ -1927,6 +2066,87 @@ msgstr "Supprimer la question"
 msgid "No questions yet."
 msgstr "Pas encore de questions."
 
+msgid "Question bank"
+msgstr "Banque de questions"
+
+msgid "Every question on Studiamo."
+msgstr "Toutes les questions de Studiamo."
+
+msgid "Every question you wrote, in all your courses and exams."
+msgstr "Toutes les questions que vous avez écrites, dans tous vos cours et examens."
+
+msgid "Tag questions with an official exam paper so mock papers can use them."
+msgstr "Étiquetez les questions avec une épreuve d’examen officiel pour que les examens blancs puissent les utiliser."
+
+msgid "EXAM"
+msgstr "EXAMEN"
+
+msgid "All"
+msgstr "Toutes"
+
+msgid "SUBJECT"
+msgstr "MATIÈRE"
+
+msgid "PAPER"
+msgstr "ÉPREUVE"
+
+msgid "YEAR"
+msgstr "ANNÉE"
+
+msgid "TYPE"
+msgstr "TYPE"
+
+msgid "SOURCE"
+msgstr "SOURCE"
+
+msgid "own question"
+msgstr "question personnelle"
+
+msgid "past paper"
+msgstr "ancien sujet"
+
+msgid "AI draft"
+msgstr "brouillon IA"
+
+msgid "REVIEW"
+msgstr "VÉRIFICATION"
+
+msgid "approved"
+msgstr "approuvée"
+
+msgid "waiting"
+msgstr "en attente"
+
+msgid "sent back"
+msgstr "renvoyée"
+
+msgid "FILTER"
+msgstr "FILTRER"
+
+msgid "Clear"
+msgstr "Effacer"
+
+msgid "(the first 200; filter to see others)"
+msgstr "(les 200 premières ; filtrez pour voir les autres)"
+
+msgid "MCQ"
+msgstr "QCM"
+
+msgid "SHORT"
+msgstr "COURTE"
+
+msgid "CODE"
+msgstr "CODE"
+
+msgid "HIDDEN"
+msgstr "MASQUÉE"
+
+msgid "EDIT »"
+msgstr "MODIFIER »"
+
+msgid "No questions match."
+msgstr "Aucune question ne correspond."
+
 #, python-format
 msgid "%(title)s · Studio"
 msgstr "%(title)s · Studio"
@@ -1955,9 +2175,6 @@ msgstr "Descendre le thème"
 
 msgid "Delete this topic, its notes and its exercises?"
 msgstr "Supprimer ce thème, ses notes et ses exercices ?"
-
-msgid "DELETE"
-msgstr "SUPPRIMER"
 
 msgid "Move note up"
 msgstr "Monter la note"
@@ -2015,9 +2232,6 @@ msgstr "+ NOUVEL EXAMEN"
 
 msgid "DETAILS"
 msgstr "DÉTAILS"
-
-msgid "CODE"
-msgstr "CODE"
 
 msgid "TITLE"
 msgstr "TITRE"
@@ -2222,9 +2436,6 @@ msgstr "Supprimer cet examen et toutes ses tentatives ?"
 
 msgid "DELETE EXAM"
 msgstr "SUPPRIMER L’EXAMEN"
-
-msgid "QUESTIONS"
-msgstr "QUESTIONS"
 
 msgid "Tick the questions of the exam. Leave points empty to use the question's own."
 msgstr "Cochez les questions de l’examen. Laissez les points vides pour utiliser ceux de la question."
@@ -2460,9 +2671,6 @@ msgstr "AFFICHER SOUS CES NOTES"
 msgid "No notes in this course yet."
 msgstr "Pas encore de notes dans ce cours."
 
-msgid "SAVE »"
-msgstr "ENREGISTRER »"
-
 msgid "HIDE FROM STUDENTS"
 msgstr "MASQUER AUX ÉTUDIANTS"
 
@@ -2558,9 +2766,6 @@ msgstr "✦ DEMANDER À VOTRE ASSISTANT IA"
 
 msgid "Make exams from your notes, write questions, draft notes."
 msgstr "Créez des examens à partir de vos notes, écrivez des questions, rédigez des notes."
-
-msgid "EDIT »"
-msgstr "MODIFIER »"
 
 msgid "No courses yet. Create the first one."
 msgstr "Pas encore de cours. Créez le premier."
@@ -2761,9 +2966,6 @@ msgstr "+ AJOUTER UNE RÉPONSE"
 msgid "Several ticks make it a \"choose every correct answer\" question. Scoring is all or nothing."
 msgstr "Plusieurs cases cochées en font une question « choisissez toutes les bonnes réponses ». La notation est tout ou rien."
 
-msgid "LANGUAGE"
-msgstr "LANGAGE"
-
 msgid "STARTER CODE (OPTIONAL)"
 msgstr "CODE DE DÉPART (FACULTATIF)"
 
@@ -2794,6 +2996,33 @@ msgstr "DIFFICULTÉ"
 msgid "TOPIC"
 msgstr "THÈME"
 
+msgid "OFFICIAL EXAM (OPTIONAL)"
+msgstr "EXAMEN OFFICIEL (FACULTATIF)"
+
+msgid "Tag the question with the exam paper it belongs to, so mock papers can use it."
+msgstr "Étiquetez la question avec l’épreuve dont elle fait partie, pour que les examens blancs puissent l’utiliser."
+
+msgid "– none –"
+msgstr "– aucune –"
+
+msgid "SECTION"
+msgstr "PARTIE"
+
+msgid "WHERE IT COMES FROM"
+msgstr "PROVENANCE"
+
+msgid "My own question"
+msgstr "Ma propre question"
+
+msgid "A past paper"
+msgstr "Un ancien sujet"
+
+msgid "Drafted by AI"
+msgstr "Rédigée par l’IA"
+
+msgid "Questions from past papers or drafted by AI are checked by an admin before mock papers use them."
+msgstr "Les questions d’anciens sujets ou rédigées par l’IA sont vérifiées par un administrateur avant que les examens blancs les utilisent."
+
 msgid "EXPLANATION, SHOWN AFTER ANSWERING (OPTIONAL)"
 msgstr "EXPLICATION, AFFICHÉE APRÈS LA RÉPONSE (FACULTATIVE)"
 
@@ -2803,14 +3032,8 @@ msgstr "Active (peut être utilisée dans de nouveaux exercices et examens)"
 msgid "SAVE QUESTION »"
 msgstr "ENREGISTRER LA QUESTION »"
 
-msgid "Cancel"
-msgstr "Annuler"
-
 msgid "Before your exam"
 msgstr "Avant votre examen"
-
-msgid "EXAM"
-msgstr "EXAMEN"
 
 msgid "/ CHECK"
 msgstr "/ VÉRIFICATION"
@@ -3274,6 +3497,22 @@ msgstr "Demande refusée."
 msgid "%(name)s is now: %(value)s."
 msgstr "%(name)s est maintenant : %(value)s."
 
+#, python-format
+msgid "%(field)s must be a whole number."
+msgstr "%(field)s doit être un nombre entier."
+
+msgid "Deleted. Questions tagged with it stay in the bank, without the tag."
+msgstr "Supprimé. Les questions étiquetées restent dans la banque, sans l’étiquette."
+
+msgid "Saved."
+msgstr "Enregistré."
+
+msgid "Approved: mock papers can use it."
+msgstr "Approuvée : les examens blancs peuvent l’utiliser."
+
+msgid "Sent back to its author with your comment."
+msgstr "Renvoyée à son auteur avec votre commentaire."
+
 msgid "You need to accept the terms to create an account."
 msgstr "Vous devez accepter les conditions pour créer un compte."
 
@@ -3496,9 +3735,6 @@ msgstr "La fenêtre de l’examen est plus petite que l’écran (écran partag�
 msgid "IT FILLS THE SCREEN NOW"
 msgstr "IL REMPLIT L’ÉCRAN MAINTENANT"
 
-msgid "Edit"
-msgstr "Modifier"
-
 msgid "Delete block"
 msgstr "Supprimer le bloc"
 
@@ -3679,9 +3915,6 @@ msgstr "La note est trop longue (%(MAX_NOTE_CHARS)s caractères maximum)."
 
 msgid "Enter a whole number."
 msgstr "Entrez un nombre entier."
-
-msgid "Saved."
-msgstr "Enregistré."
 
 #, python-format
 msgid "“%(title)s” is now hidden."

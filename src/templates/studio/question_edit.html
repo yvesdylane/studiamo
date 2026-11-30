@@ -40,6 +40,46 @@
 <label class="lab" for="difficulty">{{ _('DIFFICULTY') }}</label><select class="input" id="difficulty" name="difficulty"><option value="">–</option>{% for d in range(1, 6) %}<option{% if form.difficulty == d %} selected{% endif %}>{{ d }}</option>{% endfor %}</select>
 {% if course %}<label class="lab" for="topic">{{ _('TOPIC') }}</label><select class="input" id="topic" name="topic_id" required>{% for t in topics %}<option value="{{ t.id }}"{% if form.topic_id == t.id %} selected{% endif %}>{{ t.title }}</option>{% endfor %}</select>{% endif %}
 </div>
+<fieldset class="card p-[16px] min-w-0" id="tags">
+<legend class="lab">{{ _('OFFICIAL EXAM (OPTIONAL)') }}</legend>
+<p class="muted text-[0.95rem] mt-0">{{ _('Tag the question with the exam paper it belongs to, so mock papers can use it.') }}</p>
+<div class="row">
+<div class="field flex-1 min-w-[220px]"><label class="lab" for="subject">{{ _('SUBJECT') }}</label><select class="input w-full" id="subject" name="subject_id"><option value="">{{ _('– none –') }}</option>
+{% for group, items in subject_groups %}<optgroup label="{{ group }}">{% for c in items %}<option value="{{ c.id }}"{% if form.subject_id == c.id %} selected{% endif %}>{{ c.label }}</option>{% endfor %}</optgroup>{% endfor %}</select></div>
+<div class="field flex-1 min-w-[200px]"><label class="lab" for="paper">{{ _('PAPER') }}</label><select class="input w-full" id="paper" name="paper_id"><option value="">{{ _('– none –') }}</option>
+{% for p in papers %}<option value="{{ p.id }}" data-subject="{{ p.subject_id }}" data-sections="{{ p.sections|join('|') }}"{% if form.paper_id == p.id %} selected{% endif %}>{{ p.label }}</option>{% endfor %}</select></div>
+</div>
+<div class="row">
+<div class="field"><label class="lab" for="section">{{ _('SECTION') }}</label><input class="input w-[180px]" id="section" name="section" list="section-list" maxlength="60" value="{{ form.section or '' }}" placeholder="Section A"><datalist id="section-list"></datalist></div>
+<div class="field"><label class="lab" for="exam-year">{{ _('YEAR') }}</label><input class="input w-[110px]" id="exam-year" name="exam_year" inputmode="numeric" value="{{ form.exam_year or '' }}" placeholder="2024"></div>
+<div class="field"><label class="lab" for="source">{{ _('WHERE IT COMES FROM') }}</label><select class="input" id="source" name="source">
+{% for src in sources %}<option value="{{ src }}"{% if (form.source or 'lecturer') == src %} selected{% endif %}>{{ {'lecturer': _('My own question'), 'past_paper': _('A past paper'), 'ai_draft': _('Drafted by AI')}[src] }}</option>{% endfor %}</select></div>
+</div>
+<p class="muted text-[0.95rem] m-0">{{ _('Questions from past papers or drafted by AI are checked by an admin before mock papers use them.') }}{% if question and question.bank_status == 'pending' %} <span class="tag draft">{{ _('WAITING FOR REVIEW') }}</span>{% elif question and question.bank_status == 'rejected' %} <span class="tag bg-danger text-white">{{ _('SENT BACK') }}</span> {{ question.bank_comment }}{% endif %}</p>
+{% for problem in problems %}<p class="notice mt-[8px] mb-0">{{ problem }}</p>{% endfor %}
+</fieldset>
+<script>
+(function () {
+  var subject = document.getElementById("subject"), paper = document.getElementById("paper"), list = document.getElementById("section-list");
+  function sync() {
+    var s = subject.value;
+    Array.prototype.forEach.call(paper.options, function (o) { if (o.value) o.hidden = !!s && o.dataset.subject !== s; });
+    var chosen = paper.options[paper.selectedIndex];
+    if (chosen && chosen.hidden) { paper.value = ""; chosen = null; }
+    list.innerHTML = "";
+    ((chosen && chosen.dataset.sections) || "").split("|").forEach(function (name) {
+      if (name) { var o = document.createElement("option"); o.value = name; list.appendChild(o); }
+    });
+  }
+  paper.addEventListener("change", function () {
+    var chosen = paper.options[paper.selectedIndex];
+    if (chosen && chosen.dataset.subject) subject.value = chosen.dataset.subject;
+    sync();
+  });
+  subject.addEventListener("change", sync);
+  sync();
+})();
+</script>
 <div class="field"><label class="lab" for="expl">{{ _('EXPLANATION, SHOWN AFTER ANSWERING (OPTIONAL)') }}</label><textarea id="expl" name="explanation_md" class="src min-h-[100px]">{{ form.explanation_md or '' }}</textarea></div>
 <label class="check text-[1.125rem]"><input type="checkbox" name="is_active"{% if form.is_active is not defined or form.is_active %} checked{% endif %}>{{ _('Active (can be used in new exercises and exams)') }}</label>
 <input type="hidden" name="is_active_sent" value="1">

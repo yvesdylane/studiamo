@@ -37,6 +37,7 @@ def index():
     return render_template("admin/index.html", pending=pending, people=people, query=query, found=found,
                            user_count=deps.users().count(), course_count=deps.courses().count(),
                            queue=deps.review().pending(), exam_exp=deps.progress().exams_awaiting_exp(),
+                           bank_pending=len(deps.catalog().pending_questions()),
                            default_exam_exp={"scheduled": DEFAULT_EXP["scheduled_exam"], "system": DEFAULT_EXP["system_exam"]})
 
 

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ node.name if node else _('New %(kind)s', kind=_(kind_name)) }}{% endblock %}
+{% block content %}
+<section class="wrap">
+<p class="crumbs"><a href="{{ url_for('admin.index') }}">{{ _('ADMIN') }}</a> / <a href="{{ url_for('admin_catalog.catalogue') }}">{{ _('OFFICIAL EXAMS') }}</a>{% for p in path %} / {{ p|upper }}{% endfor %}</p>
+<h1 class="pagetitle">{{ (node.name if node else _('NEW %(kind)s', kind=_(kind_name)))|upper }}</h1>
+</section>
+<section class="section pt-[8px]">
+<form class="card form max-w-[760px]" method="post" novalidate>
+{{ csrf_field() }}{% if parent_id %}<input type="hidden" name="parent" value="{{ parent_id }}">{% endif %}
+{% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+<div class="field"><label class="lab" for="name">{{ _('NAME') }}</label><input class="input" id="name" name="name" value="{{ form.name }}" required maxlength="{{ 80 if kind == 'paper' else 120 }}"
+ placeholder="{{ {'exam': 'GCE Advanced Level', 'level': 'Software Engineering', 'subject': 'Chemistry', 'paper': 'Paper 1'}[kind] }}"></div>
+{% if kind == 'exam' %}
+<div class="row">
+<div class="field"><label class="lab" for="code">{{ _('SHORT CODE') }}</label><input class="input w-[160px] font-mono" id="code" name="code" value="{{ form.code }}" maxlength="20" placeholder="GCE-AL"></div>
+<div class="field"><label class="lab" for="language">{{ _('LANGUAGE') }}</label><select class="input" id="language" name="language">
+{% for l in languages %}<option value="{{ l }}"{% if form.language == l %} selected{% endif %}>{{ {'en': _('English'), 'fr': _('French'), 'both': _('English and French')}[l] }}</option>{% endfor %}</select></div>
+</div>
+{% elif kind == 'paper' %}
+<div class="row">
+<div class="field"><label class="lab" for="duration">{{ _('TIME (MINUTES)') }}</label><input class="input w-[120px]" id="duration" name="duration_minutes" inputmode="numeric" value="{{ form.duration_minutes }}" placeholder="90"></div>
+<div class="field"><label class="lab" for="count">{{ _('QUESTIONS') }}</label><input class="input w-[120px]" id="count" name="question_count" inputmode="numeric" value="{{ form.question_count }}" placeholder="50"></div>
+<div class="field"><label class="lab" for="options">{{ _('OPTIONS PER MCQ') }}</label><input class="input w-[120px]" id="options" name="mcq_options" inputmode="numeric" value="{{ form.mcq_options }}" placeholder="4"></div>
+</div>
+<div class="field"><label class="lab" for="sections">{{ _('SECTIONS, ONE PER LINE: NAME | TYPE | QUESTIONS') }}</label>
+<textarea class="input font-mono min-h-[110px]" id="sections" name="sections" placeholder="Section A | mcq | 50&#10;Section B | short_answer | 6&#10;Section C | essay | 4">{{ form.sections }}</textarea>
+<p class="muted text-[0.95rem] mt-[4px]">{{ _('Types: %(types)s. Leave empty for a paper without sections.', types=section_types|join(', ')) }}</p></div>
+<div class="field"><label class="lab" for="instructions">{{ _('INSTRUCTIONS SHOWN BEFORE THE PAPER (OPTIONAL)') }}</label><textarea class="input min-h-[90px]" id="instructions" name="instructions" placeholder="{{ _('Answer ALL questions in Section A and any TWO in Section B.') }}">{{ form.instructions }}</textarea></div>
+{% endif %}
+<div class="row"><button class="btn" type="submit">{{ _('SAVE »') }}</button><a class="underline" href="{{ url_for('admin_catalog.catalogue') }}">{{ _('Cancel') }}</a>
+{% if node %}<button class="btn s danger ml-auto" type="submit" name="action" value="delete" formnovalidate onclick="return confirm('{{ _('Delete this and everything under it? Tagged questions stay in the bank without the tag.') }}')">{{ _('DELETE') }}</button>{% endif %}</div>
+</form>
+</section>
+{% endblock %}
