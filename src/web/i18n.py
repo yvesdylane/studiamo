@@ -15,6 +15,7 @@ The compiled .mo is committed, so the server needs no build step.
 
 from __future__ import annotations
 
+import os
 from urllib.parse import urlsplit
 
 from flask import Blueprint, Flask, abort, redirect, request
@@ -51,12 +52,25 @@ def switch(code: str):
     return resp
 
 
+def zone_name() -> str:
+    """The platform's time zone in the reader's language: "Cameroon Time", "heure : Cameroun"."""
+    from babel.dates import get_timezone, get_timezone_location
+
+    zone = os.getenv("APP_TIMEZONE", "UTC")
+    if zone in ("UTC", "Etc/UTC"):
+        return "UTC"
+    return get_timezone_location(get_timezone(zone), locale=str(get_locale() or "en"))
+
+
 def init_app(app: Flask) -> None:
     app.config.setdefault("BABEL_TRANSLATION_DIRECTORIES", "translations")  # relative to src/
+    # dates on pages (|datetimeformat, |dateformat…) are shown in the platform's time zone, not UTC
+    app.config.setdefault("BABEL_DEFAULT_TIMEZONE", os.getenv("APP_TIMEZONE", "UTC"))
     Babel(app, locale_selector=select_locale)
     app.register_blueprint(bp)
     app.jinja_env.globals.update(
         current_lang=lambda: str(get_locale() or "en"),
+        zone_name=zone_name,
         languages=LANGUAGES,
         js_strings=js_strings.table,
     )
