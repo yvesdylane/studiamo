@@ -8,6 +8,11 @@
    - the questions stay hidden until the exam is in full screen (when the device
      cannot do full screen, e.g. an iPhone, the exam starts without it);
    - the screen is kept awake (Wake Lock) so the device does not go to sleep;
+   - devices that cannot do full screen (an iPhone) cannot take the exam
+     (static/js/exam-lobby.js already hides Start on them);
+   - a smaller exam window (split screen, a pop-up or floating window) hides
+     the questions and counts as leaving the exam; another app in a floating
+     window on top is noticed when it takes the focus (the window blurs);
    - leaving full screen asks first: submit the exam, or go back to it. Where the
      browser allows it (Keyboard Lock: Chrome, Edge on computers), Esc and F11
      are caught before full screen ends; otherwise the question comes right
@@ -158,22 +163,55 @@
   });
 
   /* ------------------------------------------------- leaving the window */
-  function strike() {
+  function strike(event) {
     if (!armed || submitting || paused) return;
     var now = Date.now();
     if (now - lastStrike < 1500) return;      // one switch fires blur and hidden: count it once
     lastStrike = now;
     strikes += 1;
-    report("left_window");
+    report(event || "left_window");
     if (strikes >= maxStrikes) { autoSubmit("left"); return; }
     var left = maxStrikes - strikes;
     show(tr("YOU LEFT THE EXAM"),
       tr("Leaving the exam (another tab, another app, or minimising) is recorded and your lecturer sees it.") + " " +
       (left === 1 ? tr("If you leave once more, your exam is submitted automatically.")
                   : tr("After %(n)s more times, your exam is submitted automatically.", {n: left})),
-      [{ label: tr("BACK TO THE EXAM"), run: enterFullscreen }]);
+      [{ label: tr("BACK TO THE EXAM"), run: backToExam }]);
   }
+  function backToExam() { enterFullscreen().then(function () { if (tooSmall()) askFullSize(); }); }
   document.addEventListener("visibilitychange", function () { if (document.hidden) strike(); });
+
+  /* ----------------------------- split screen, pop-up and floating windows */
+  function tooSmall() {
+    // outer sizes: page zoom does not change them. The on-screen keyboard can make the window
+    // shorter while typing an answer, so only the width counts then.
+    var a = document.activeElement;
+    var typing = a && (a.tagName === "TEXTAREA" || (a.tagName === "INPUT" && !/^(radio|checkbox|button|submit)$/.test(a.type)));
+    var w = window.outerWidth || window.innerWidth, h = window.outerHeight || window.innerHeight;
+    return w < screen.width * 0.9 || (!typing && h < screen.height * 0.7);
+  }
+  function askFullSize() {
+    show(tr("MAKE THE EXAM FULL SIZE"),
+      tr("The exam window is smaller than the screen (split screen, or a pop-up or floating window). The questions stay hidden until the exam fills the whole screen again."),
+      [{ label: tr("IT FILLS THE SCREEN NOW"), run: backToExam }]);
+  }
+  var small = false, settle = null;
+  window.addEventListener("resize", function () {
+    clearTimeout(settle);
+    settle = setTimeout(checkSize, 800);      // turning a phone resizes in steps: judge once it settles
+  });
+  function checkSize() {
+    if (!armed || submitting || !canFullscreen) return;
+    var now = tooSmall();
+    if (now && !small) {
+      small = true;
+      strike("small_window");
+      if (!submitting) askFullSize();
+    } else if (!now && small) {
+      small = false;
+      if (!modal.hidden && document.fullscreenElement) hide();
+    }
+  }
   window.addEventListener("blur", function () {
     // clicking into a code runner (an iframe inside a question) also blurs the window: not leaving
     setTimeout(function () {
@@ -212,10 +250,11 @@
   document.addEventListener("contextmenu", function (e) { if (armed) { e.preventDefault(); reportOnce("context_menu"); } });
 
   /* ---------------------------------------------------------------- start */
-  if (!canFullscreen) {
-    gate.querySelector("[data-gate-start]").textContent = tr("START THE EXAM »");
+  if (!canFullscreen) {      // the exam cannot be taken here: no Start button
+    gate.querySelector("[data-gate-start]").hidden = true;
     gate.querySelector("[data-gate-note]").textContent =
-      tr("This device cannot show the exam in full screen. Stay on this page: leaving it is still detected.");
+      tr("This device cannot show the exam in full screen, so the exam cannot be taken on it. Continue on a computer, or on an Android phone or tablet in Chrome: your timer keeps running.");
+    report("no_fullscreen");
   }
   lockGate(gate.querySelector("[data-gate-text]").textContent);
 })();

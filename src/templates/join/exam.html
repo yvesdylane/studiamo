@@ -19,9 +19,9 @@
 {% elif not is_open and opens_in %}<p class="muted" data-opens-in="{{ opens_in }}">{{ _('This exam opens in') }} <strong class="text-accent" data-countdown></strong>. {{ _('Keep this page open: the Start button appears by itself.') }}</p>
 {% elif not is_open %}<p class="muted">{{ _('This exam is not open right now. Come back when it opens.') }}</p>
 {% elif left is not none and left == 0 %}<p class="muted">{{ _('You have already taken this exam. Your result is emailed to you.') }}</p>
-{% else %}<form class="m-0" method="post" action="{{ url_for('join.guest_start') }}">{{ csrf_field() }}<button class="btn" type="submit">{{ _('START EXAM »') }}</button></form>{% endif %}
+{% else %}<form class="m-0" method="post" action="{{ url_for('join.guest_start') }}" data-needs-fullscreen>{{ csrf_field() }}<button class="btn" type="submit">{{ _('START EXAM »') }}</button></form><p class="alert" role="alert" data-no-fullscreen hidden>{{ _('This device cannot show the exam in full screen, so the exam cannot be taken on it. Open this page on a computer, or on an Android phone or tablet in Chrome.') }}</p>{% endif %}
 </div>
 </div>
 </section>
-<script src="{{ url_for('static', filename='js/opens-soon.js') }}"></script>
+<script src="{{ url_for('static', filename='js/exam-lobby.js') }}"></script>
 {% endblock %}

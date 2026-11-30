@@ -21,7 +21,7 @@
 {% if acting_as('student') %}
 {% if open_attempt %}<a class="btn" href="{{ url_for('tests.take_exam', attempt_id=open_attempt.id) }}">{{ _('CONTINUE YOUR ATTEMPT »') }}</a>
 {% elif entry_check and not (check and check.status == 'approved') and (left is none or left > 0) and (exam.closes_at is none or exam.closes_at > now) %}<a class="btn" href="{{ url_for('entry_check.student_check', exam_id=exam.id) }}">{% if check and check.status == 'pending' %}{{ _('WAITING FOR YOUR LECTURER »') }}{% elif check and check.status == 'refused' %}{{ _('DO THE CHECK AGAIN »') }}{% else %}{{ _('CHECK CAMERA, MIC AND ROOM »') }}{% endif %}</a>
-{% elif is_open and (left is none or left > 0) %}<form class="m-0" method="post" action="{{ url_for('tests.start_exam', exam_id=exam.id) }}">{{ csrf_field() }}<button class="btn" type="submit">{{ _('START EXAM »') }}</button></form>
+{% elif is_open and (left is none or left > 0) %}<form class="m-0" method="post" action="{{ url_for('tests.start_exam', exam_id=exam.id) }}" data-needs-fullscreen>{{ csrf_field() }}<button class="btn" type="submit">{{ _('START EXAM »') }}</button></form><p class="alert" role="alert" data-no-fullscreen hidden>{{ _('This device cannot show the exam in full screen, so the exam cannot be taken on it. Open this page on a computer, or on an Android phone or tablet in Chrome.') }}</p>
 {% elif not is_open and opens_in %}<p class="muted" data-opens-in="{{ opens_in }}">{{ _('This exam opens in') }} <strong class="text-accent" data-countdown></strong>. {{ _('Keep this page open: the Start button appears by itself.') }}</p>
 {% elif not is_open %}<p class="muted">{{ _('This exam is not open right now.') }}</p>
 {% else %}<p class="muted">{{ _('You have used every attempt.') }}</p>{% endif %}
@@ -38,5 +38,5 @@
 </div>
 </div>
 </section>
-<script src="{{ url_for('static', filename='js/opens-soon.js') }}"></script>
+<script src="{{ url_for('static', filename='js/exam-lobby.js') }}"></script>
 {% endblock %}

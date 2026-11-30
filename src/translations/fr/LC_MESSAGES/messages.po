@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-30 15:42+0100\n"
+"POT-Creation-Date: 2026-11-30 15:56+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -1182,6 +1182,9 @@ msgstr "Vous avez déjà passé cet examen. Votre résultat vous est envoyé par
 
 msgid "START EXAM »"
 msgstr "COMMENCER L’EXAMEN »"
+
+msgid "This device cannot show the exam in full screen, so the exam cannot be taken on it. Open this page on a computer, or on an Android phone or tablet in Chrome."
+msgstr "Cet appareil ne peut pas afficher l’examen en plein écran : l’examen ne peut donc pas y être passé. Ouvrez cette page sur un ordinateur, ou sur un téléphone ou une tablette Android avec Chrome."
 
 msgid "Join an exam"
 msgstr "Rejoindre un examen"
@@ -3047,6 +3050,9 @@ msgstr "Quitter le plein écran"
 msgid "(Esc, F11, another tab) submits your exam: you are asked first, and can choose to continue instead."
 msgstr "(Échap, F11, un autre onglet) envoie votre examen : on vous le demande d’abord, et vous pouvez choisir de continuer."
 
+msgid "Split screen, pop-up and floating windows hide the questions and count as leaving the exam."
+msgstr "L’écran partagé et les fenêtres contextuelles ou flottantes cachent les questions et comptent comme une sortie de l’examen."
+
 msgid "Your screen stays on during the exam."
 msgstr "Votre écran reste allumé pendant l’examen."
 
@@ -3478,11 +3484,17 @@ msgstr "Après %(n)s départs de plus, votre examen est envoyé automatiquement.
 msgid "BACK TO THE EXAM"
 msgstr "RETOUR À L’EXAMEN"
 
-msgid "START THE EXAM »"
-msgstr "COMMENCER L’EXAMEN »"
+msgid "This device cannot show the exam in full screen, so the exam cannot be taken on it. Continue on a computer, or on an Android phone or tablet in Chrome: your timer keeps running."
+msgstr "Cet appareil ne peut pas afficher l’examen en plein écran : l’examen ne peut donc pas y être passé. Continuez sur un ordinateur, ou sur un téléphone ou une tablette Android avec Chrome : votre minuteur continue de tourner."
 
-msgid "This device cannot show the exam in full screen. Stay on this page: leaving it is still detected."
-msgstr "Cet appareil ne peut pas afficher l’examen en plein écran. Restez sur cette page : la quitter est quand même détecté."
+msgid "MAKE THE EXAM FULL SIZE"
+msgstr "METTEZ L’EXAMEN EN TAILLE RÉELLE"
+
+msgid "The exam window is smaller than the screen (split screen, or a pop-up or floating window). The questions stay hidden until the exam fills the whole screen again."
+msgstr "La fenêtre de l’examen est plus petite que l’écran (écran partagé, ou fenêtre contextuelle ou flottante). Les questions restent cachées jusqu’à ce que l’examen remplisse de nouveau tout l’écran."
+
+msgid "IT FILLS THE SCREEN NOW"
+msgstr "IL REMPLIT L’ÉCRAN MAINTENANT"
 
 msgid "Edit"
 msgstr "Modifier"
@@ -3924,4 +3936,10 @@ msgstr "Si cet e-mail a un compte en attente de vérification, un nouveau lien e
 
 #~ msgid "You left full screen. The questions are hidden until you go back to full screen."
 #~ msgstr "Vous avez quitté le plein écran. Les questions sont masquées jusqu’à ce que vous y reveniez."
+
+#~ msgid "START THE EXAM »"
+#~ msgstr "COMMENCER L’EXAMEN »"
+
+#~ msgid "This device cannot show the exam in full screen. Stay on this page: leaving it is still detected."
+#~ msgstr "Cet appareil ne peut pas afficher l’examen en plein écran. Restez sur cette page : la quitter est quand même détecté."
 

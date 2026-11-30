@@ -93,13 +93,13 @@ def main() -> int:
         r = s1.post(ev, data={"csrf_token": token(s1, f"/exams/attempts/{a1}"), "event": "started_fullscreen"})
         t.check("event recorded", r.status_code == 200 and r.get_json()["events"] == 1)
         ctok = token(s1, f"/exams/attempts/{a1}")
-        for e in ("left_fullscreen", "left_window", "copy"):
+        for e in ("left_fullscreen", "left_window", "copy", "small_window"):
             s1.post(ev, data={"csrf_token": ctok, "event": e})
         t.check("unknown event -> 400", s1.post(ev, data={"csrf_token": ctok, "event": "hack"}).status_code == 400)
         t.check("without the CSRF token -> refused", s1.post(ev, data={"event": "left_window"}).status_code in (400, 403))
         t.check("another student cannot write to it (404)", s2.post(ev, data={"csrf_token": token(s2, "/courses"), "event": "left_window"}).status_code == 404)
         types = [e["type"] for e in attempt_row(a1)["integrity_events"]]
-        t.check("events kept in order with a time", types == ["started_fullscreen", "left_fullscreen", "left_window", "copy"]
+        t.check("events kept in order with a time", types == ["started_fullscreen", "left_fullscreen", "left_window", "copy", "small_window"]
                 and all("at" in e for e in attempt_row(a1)["integrity_events"]))
 
         t.section("submitted by the guard")
@@ -191,13 +191,19 @@ def main() -> int:
         db.execute(sa.text("update exams set opens_at = now() + interval '20 minutes' where id = :x"), {"x": exam_id})
         page = s4.get(f"/exams/{exam_id}").get_data(as_text=True)
         m = re.search(r'data-opens-in="(\d+)"', page)
-        t.check("student page counts down and reloads itself", m and 1100 < int(m.group(1)) <= 1201 and "opens-soon.js" in page)
+        t.check("student page counts down and reloads itself", m and 1100 < int(m.group(1)) <= 1201 and "exam-lobby.js" in page)
         page = g.get("/join/exam").get_data(as_text=True)
-        t.check("so does the guest page", 'data-opens-in="' in page and "opens-soon.js" in page)
+        t.check("so does the guest page", 'data-opens-in="' in page and "exam-lobby.js" in page)
 
         t.section("only the exam itself is guarded")
         page = s1.get(f"/exams/{exam_id}").get_data(as_text=True)
         t.check("exam lobby has no gate (only the exam itself)", 'id="guard-gate"' not in page)
+        db.execute(sa.text("update exams set opens_at = now() - interval '1 minute' where id = :x"), {"x": exam_id})
+        f6 = login(account("Fay Six"))
+        f6.post("/join", data={"csrf_token": token(f6, "/join"), "code": code})
+        page = f6.get(f"/exams/{exam_id}").get_data(as_text=True)
+        t.check("Start is marked as needing full screen, with the message for other devices",
+                "data-needs-fullscreen" in page and "data-no-fullscreen" in page and "exam-lobby.js" in page)
     finally:
         d = {"d": f"%@{DOMAIN}"}
         db.execute(sa.text("delete from exams where created_by in (select id from users where email like :d)"), d)

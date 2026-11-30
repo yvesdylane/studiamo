@@ -28,8 +28,10 @@ JS_STRINGS = [
     N_("If you leave once more, your exam is submitted automatically."),
     N_("After %(n)s more times, your exam is submitted automatically."),
     N_("BACK TO THE EXAM"),
-    N_("START THE EXAM »"),
-    N_("This device cannot show the exam in full screen. Stay on this page: leaving it is still detected."),
+    N_("This device cannot show the exam in full screen, so the exam cannot be taken on it. Continue on a computer, or on an Android phone or tablet in Chrome: your timer keeps running."),
+    N_("MAKE THE EXAM FULL SIZE"),
+    N_("The exam window is smaller than the screen (split screen, or a pop-up or floating window). The questions stay hidden until the exam fills the whole screen again."),
+    N_("IT FILLS THE SCREEN NOW"),
     # note-editor.js
     N_("Edit"),
     N_("Move up"),

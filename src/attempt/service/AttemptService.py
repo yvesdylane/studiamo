@@ -85,7 +85,7 @@ AnyAttempt = ExerciseAttempt | ExamAttempt
 
 # what the exam page reports (src/static/js/exam-guard.js), kept on the attempt
 INTEGRITY_EVENTS = {"started_fullscreen", "no_fullscreen", "left_fullscreen", "left_window", "back", "leave_link",
-                    "copy", "paste", "context_menu", "page_closed"}
+                    "copy", "paste", "context_menu", "page_closed", "small_window"}
 INTEGRITY_AUTO = {"left", "back", "fullscreen"}
 MAX_EVENTS = 200
 
