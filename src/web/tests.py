@@ -194,6 +194,7 @@ def take_exam(attempt_id: int):
 AUTO_MESSAGES = {
     "left": _l("Your exam was submitted automatically because you left it again after the warning."),
     "back": _l("Your exam was submitted because you chose to leave it."),
+    "fullscreen": _l("Your exam was submitted automatically because you left full screen."),
 }
 
 

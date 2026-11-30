@@ -11,6 +11,7 @@
 <h1 class="text-[2.2rem] leading-[1.1] text-accent mt-[6px] mx-0 mb-[12px]" id="gate-title">{{ title|upper }}</h1>
 <p class="text-[1.15rem] leading-[1.5]" data-gate-text>{{ _('The exam opens in full screen. Before you start:') }}</p>
 <ul class="guard-rules">
+<li><strong>{{ _('Leaving full screen') }}</strong> {{ _('(Esc, F11, another tab) submits your exam at once.') }}</li>
 <li>{{ _('Stay in the exam until you submit.') }} <strong>{{ _('Leaving it') }}</strong> {{ _('(another tab, another app, minimising) is recorded: the first time you get a warning, the second time') }} <strong>{{ _('your exam is submitted automatically') }}</strong>.</li>
 <li><strong>{{ _('Going back') }}</strong> {{ _('or leaving the page submits your exam.') }}</li>
 <li>{{ _('Copy, paste and right-click are switched off.') }}</li>
@@ -24,27 +25,27 @@
 <div class="card guard-card"><h2 class="text-[1.8rem] text-accent mt-0 mx-0 mb-[10px]" id="guard-modal-title"></h2>
 <p class="text-[1.15rem] leading-[1.5]"></p><div class="row guard-buttons mt-[16px]"></div></div></div>
 {% endif %}
-<form id="take" method="post" action="{{ action }}" class="section pt-[28px]" novalidate{% if guarded %} data-guard-url="{{ event_url }}" data-guard-strikes="2"{% endif %}>
+<form id="take" method="post" action="{{ action }}" class="section pt-[28px] take max-[600px]:pt-[12px]" novalidate{% if kind == 'exam' and questions|length > 1 %} data-paged{% endif %}{% if guarded %} data-guard-url="{{ event_url }}" data-guard-strikes="2"{% endif %}>
 {{ csrf_field() }}<input type="hidden" name="attempt_id" value="{{ started.attempt.id }}">
-<div class="row justify-between sticky top-[var(--header-h)] bg-bg z-[5] py-[10px] px-0 border-b-[3px] border-solid border-b-purple mb-[24px] border-t-0 border-r-0 border-l-0">
-<div><p class="crumbs m-0">{{ _('EXAM · ATTEMPT %(attempt_no)s', attempt_no=started.attempt.attempt_no) if kind == 'exam' else _('EXERCISE · ATTEMPT %(attempt_no)s', attempt_no=started.attempt.attempt_no) }}</p><h1 class="text-[2.125rem] text-accent">{{ title|upper }}</h1></div>
+<div class="row justify-between sticky top-[var(--header-h)] bg-bg z-[5] py-[10px] px-0 border-b-[3px] border-solid border-b-purple mb-[24px] border-t-0 border-r-0 border-l-0 max-[600px]:mb-[14px] max-[600px]:py-[6px] max-[600px]:gap-[8px]">
+<div><p class="crumbs m-0">{{ _('EXAM · ATTEMPT %(attempt_no)s', attempt_no=started.attempt.attempt_no) if kind == 'exam' else _('EXERCISE · ATTEMPT %(attempt_no)s', attempt_no=started.attempt.attempt_no) }}</p><h1 class="text-[2.125rem] text-accent max-[600px]:text-[1.25rem] max-[600px]:leading-[1.2]">{{ title|upper }}</h1></div>
 <div class="row">
-{% if deadline %}<p class="d text-[1.25rem] m-0">{{ _('TIME LEFT') }} <span class="text-[1.875rem] text-accent" id="timer" data-deadline="{{ deadline.isoformat() }}" role="timer" aria-live="off">--:--</span></p>{% endif %}
+{% if deadline %}<p class="d text-[1.25rem] m-0 max-[600px]:text-[0.95rem]">{{ _('TIME LEFT') }} <span class="text-[1.875rem] text-accent max-[600px]:text-[1.375rem]" id="timer" data-deadline="{{ deadline.isoformat() }}" role="timer" aria-live="off">--:--</span></p>{% endif %}
 <button class="btn s" type="submit">{{ _('SUBMIT »') }}</button>
 </div>
 </div>
 {% if started.resumed %}<p class="notice mb-[18px]">{{ _('You are continuing an attempt you started earlier.') }}</p>{% endif %}
 <ol class="list-none p-0 m-0 max-w-[900px]">
 {% for q in questions %}
-<li class="card mb-[24px]" id="q-{{ q.id }}">
+<li class="card mb-[24px] take-q" id="q-{{ q.id }}">
 <fieldset class="[border:0] m-0 p-0">
-<legend class="d text-[1.125rem] text-accent p-0 mb-[6px]">{{ _('QUESTION %(index)s OF %(questions)s · %(value)s POINT%(value2)s', index=loop.index, questions=questions|length, value='%g' % q.points, value2='S' if q.points != 1) }}</legend>
+<legend class="d text-[1.125rem] text-accent p-0 mb-[6px] max-[600px]:text-[0.95rem]">{{ _('QUESTION %(index)s OF %(questions)s · %(value)s POINT%(value2)s', index=loop.index, questions=questions|length, value='%g' % q.points, value2='S' if q.points != 1) }}</legend>
 <div class="prose max-w-none">{{ bodies[q.id]|safe }}</div>
 {% if q.type.value == 'mcq' %}
 <p class="muted text-[1rem] mt-[6px] mx-0 mb-[10px]">{{ _('Choose every correct answer.') if q.allow_multiple else _('Choose one answer.') }}</p>
 <div class="form gap-[10px]">
 {% for o in q.options %}
-<label class="check text-[1.1875rem] border-[2px] border-solid border-ink py-[12px] px-[14px] items-center"><input type="{{ 'checkbox' if q.allow_multiple else 'radio' }}" name="q{{ q.id }}" value="{{ o.id }}"><span><span class="d text-accent">{{ 'ABCDEFGHIJ'[loop.index0] if loop.index0 < 10 else loop.index }}</span> {{ o.label }}</span></label>
+<label class="check text-[1.1875rem] border-[2px] border-solid border-ink py-[12px] px-[14px] items-center max-[600px]:text-[1rem] max-[600px]:py-[10px] max-[600px]:px-[10px]"><input type="{{ 'checkbox' if q.allow_multiple else 'radio' }}" name="q{{ q.id }}" value="{{ o.id }}"><span class="min-w-0 [overflow-wrap:anywhere]"><span class="d text-accent">{{ 'ABCDEFGHIJ'[loop.index0] if loop.index0 < 10 else loop.index }}</span> {{ o.label }}</span></label>
 {% endfor %}
 </div>
 {% elif q.type.value == 'short_answer' %}
@@ -62,18 +63,65 @@
 </li>
 {% endfor %}
 </ol>
+{% if kind == 'exam' and questions|length > 1 %}
+<nav class="take-pager max-w-[900px] mb-[24px]" id="take-pager" aria-label="{{ _('Questions') }}" hidden>
+<div class="row justify-between gap-[10px]"><button type="button" class="btn o s" data-prev>{{ _('« PREVIOUS') }}</button>
+<span class="d text-accent text-[1.125rem]" data-where aria-live="polite"></span>
+<button type="button" class="btn s" data-next>{{ _('NEXT »') }}</button></div>
+<div class="take-map" data-map></div>
+<p class="muted text-[0.9375rem] m-0">{{ _('Filled squares are answered. Press a number to go to that question; you can change any answer until you submit.') }}</p>
+</nav>
+{% endif %}
 <div class="row max-w-[900px] justify-between">{% if guarded %}<span></span>{% else %}<a class="underline text-accent" href="{{ back }}">{{ _('« Leave (the attempt stays open)') }}</a>{% endif %}<button class="btn" type="submit">{{ _('SUBMIT EXAM »') if kind == 'exam' else _('SUBMIT ANSWERS »') }}</button></div>
 </form>
 <script src="{{ url_for('static', filename='js/smd.js') }}"></script>
 <script>
 (function () {
-  var form = document.getElementById("take"), sent = false;
+  var form = document.getElementById("take"), sent = false, pager = null;
+  /* exams: one question at a time; all of them stay in the form and are sent together */
+  if (form.hasAttribute("data-paged")) pager = (function () {
+    var items = Array.prototype.slice.call(form.querySelectorAll(".take-q")), nav = document.getElementById("take-pager");
+    var map = nav.querySelector("[data-map]"), where = nav.querySelector("[data-where]");
+    var prev = nav.querySelector("[data-prev]"), next = nav.querySelector("[data-next]"), current = 0;
+    function answered(li) {
+      return !!li.querySelector("input:checked") || Array.prototype.some.call(li.querySelectorAll("textarea"), function (t) { return t.value.trim() !== ""; });
+    }
+    var dots = items.map(function (li, i) {
+      var b = document.createElement("button");
+      b.type = "button"; b.textContent = i + 1;
+      b.addEventListener("click", function () { show(i); });
+      map.appendChild(b);
+      li.addEventListener("input", mark); li.addEventListener("change", mark);
+      return b;
+    });
+    function mark() {
+      items.forEach(function (li, i) {
+        var done = answered(li);
+        dots[i].classList.toggle("done", done);
+        dots[i].setAttribute("aria-label", tr(done ? "Question %(n)s, answered" : "Question %(n)s, not answered", {n: i + 1}));
+      });
+    }
+    function show(i) {
+      current = Math.max(0, Math.min(items.length - 1, i));
+      items.forEach(function (li, k) { li.hidden = k !== current; });
+      dots.forEach(function (b, k) { if (k === current) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
+      where.textContent = tr("Question %(n)s of %(total)s", {n: current + 1, total: items.length});
+      prev.disabled = current === 0;
+      next.hidden = current === items.length - 1;
+      form.scrollIntoView({block: "start"});
+    }
+    prev.addEventListener("click", function () { show(current - 1); });
+    next.addEventListener("click", function () { show(current + 1); });
+    nav.hidden = false;
+    mark(); show(0);
+    return {firstEmpty: function () { for (var i = 0; i < items.length; i++) if (!answered(items[i])) return show(i); }};
+  })();
   form.addEventListener("submit", function (e) {
     if (sent) { e.preventDefault(); return; }
     var empty = 0;
     {% for q in questions %}if (!form.querySelector('[name="q{{ q.id }}"]:checked') && !(form.querySelector('textarea[name="q{{ q.id }}"]') || {}).value) empty++;
     {% endfor %}
-    if (empty && !window.timeUp && !confirm(tr("%(n)s question(s) have no answer. Submit anyway?", {n: empty}))) { e.preventDefault(); return; }
+    if (empty && !window.timeUp && !confirm(tr("%(n)s question(s) have no answer. Submit anyway?", {n: empty}))) { e.preventDefault(); if (pager) pager.firstEmpty(); return; }
     sent = true;
   });
   document.querySelectorAll(".code-answer").forEach(function (t) {

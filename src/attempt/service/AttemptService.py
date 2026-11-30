@@ -86,7 +86,7 @@ AnyAttempt = ExerciseAttempt | ExamAttempt
 # what the exam page reports (src/static/js/exam-guard.js), kept on the attempt
 INTEGRITY_EVENTS = {"started_fullscreen", "no_fullscreen", "left_fullscreen", "left_window", "back", "leave_link",
                     "copy", "paste", "context_menu", "page_closed"}
-INTEGRITY_AUTO = {"left", "back"}
+INTEGRITY_AUTO = {"left", "back", "fullscreen"}
 MAX_EVENTS = 200
 
 class AttemptService:
@@ -215,11 +215,12 @@ class AttemptService:
                 return self._exam_started(session, exam, attempt, resumed=True)
 
             # refusals are raised after the session commits, so an expired
-            # attempt closed above stays closed
+            # attempt closed above stays closed. Attempts count per email: a
+            # student's and a guest's with the same email are the same person's.
             used = session.scalar(
                 sa.select(sa.func.count())
                 .select_from(ExamAttempt)
-                .where(owner, ExamAttempt.exam_id == exam_id)
+                .where(self._same_email(exam_id, student_id, guest_id), ExamAttempt.exam_id == exam_id)
             )
             pool = ExamService.pool_question_ids(session, exam)
             if not is_open(exam, now):
@@ -232,6 +233,21 @@ class AttemptService:
                 return self._open_exam_attempt(session, exam, None if guest_id is not None else student_id,
                                                used + 1, pool, guest_id=guest_id)
         raise refusal
+
+    @staticmethod
+    def _same_email(exam_id: int, student_id: int | None, guest_id: int | None):
+        """Attempts at this exam by the student or guest, or by the other kind with the same email."""
+        from src.exam.models.ExamGuest import ExamGuest
+        from src.user.models.User import User
+
+        if guest_id is not None:
+            email = sa.select(ExamGuest.email).where(ExamGuest.id == guest_id).scalar_subquery()
+            return sa.or_(ExamAttempt.guest_id == guest_id,
+                          ExamAttempt.student_id.in_(sa.select(User.id).where(User.email == email)))
+        email = sa.select(User.email).where(User.id == student_id).scalar_subquery()
+        return sa.or_(ExamAttempt.student_id == student_id,
+                      ExamAttempt.guest_id.in_(sa.select(ExamGuest.id).where(ExamGuest.exam_id == exam_id,
+                                                                            ExamGuest.email == email)))
 
     def _open_exam_attempt(
         self, session: Session, exam: Exam, student_id: int | None, attempt_no: int, pool: list[int],
@@ -256,7 +272,7 @@ class AttemptService:
 
     def submit_exam(self, attempt_id: int, student_id: int | None, data: AttemptSubmit, *,
                     guest_id: int | None = None, auto_submitted: str | None = None) -> AttemptResult:
-        """auto_submitted: 'left' | 'back' when the exam page submitted it by itself."""
+        """auto_submitted: 'left' | 'back' | 'fullscreen' when the exam page submitted it by itself."""
         with self._db.session() as session:
             attempt = self._own_open_attempt(session, ExamAttempt, attempt_id, student_id, guest_id=guest_id)
             if auto_submitted in INTEGRITY_AUTO:

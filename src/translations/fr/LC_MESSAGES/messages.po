@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-30 06:08+0100\n"
+"POT-Creation-Date: 2026-11-30 10:27+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -990,7 +990,7 @@ msgid "At least 8 characters"
 msgstr "Au moins 8 caractères"
 
 msgid "NEXT »"
-msgstr "SUIVANT »"
+msgstr "SUIVANTE »"
 
 msgid "Choose your class"
 msgstr "Choisissez votre classe"
@@ -3029,6 +3029,12 @@ msgstr "EXAMEN · TENTATIVE %(attempt_no)s"
 msgid "The exam opens in full screen. Before you start:"
 msgstr "L’examen s’ouvre en plein écran. Avant de commencer :"
 
+msgid "Leaving full screen"
+msgstr "Quitter le plein écran"
+
+msgid "(Esc, F11, another tab) submits your exam at once."
+msgstr "(Échap, F11, un autre onglet) envoie votre examen immédiatement."
+
 msgid "Stay in the exam until you submit."
 msgstr "Restez dans l’examen jusqu’à l’envoi."
 
@@ -3101,6 +3107,15 @@ msgstr "Sortie attendue"
 
 msgid "Your program reads the input and prints the output. Hidden tests are also used."
 msgstr "Votre programme lit l’entrée et affiche la sortie. Des tests masqués sont aussi utilisés."
+
+msgid "Questions"
+msgstr "Questions"
+
+msgid "« PREVIOUS"
+msgstr "« PRÉCÉDENTE"
+
+msgid "Filled squares are answered. Press a number to go to that question; you can change any answer until you submit."
+msgstr "Les carrés pleins sont répondus. Appuyez sur un numéro pour aller à cette question ; vous pouvez modifier toute réponse jusqu’à l’envoi."
 
 msgid "« Leave (the attempt stays open)"
 msgstr "« Quitter (la tentative reste ouverte)"
@@ -3420,9 +3435,6 @@ msgstr "RESTER DANS L’EXAMEN"
 msgid "Your browser did not allow full screen. Press the button again, or allow full screen for this site."
 msgstr "Votre navigateur n’a pas autorisé le plein écran. Appuyez à nouveau sur le bouton, ou autorisez le plein écran pour ce site."
 
-msgid "You left full screen. The questions are hidden until you go back to full screen."
-msgstr "Vous avez quitté le plein écran. Les questions sont masquées jusqu’à ce que vous y reveniez."
-
 msgid "YOU LEFT THE EXAM"
 msgstr "VOUS AVEZ QUITTÉ L’EXAMEN"
 
@@ -3505,6 +3517,18 @@ msgstr "Exécution…"
 #, python-format
 msgid "%(n)s question(s) have no answer. Submit anyway?"
 msgstr "%(n)s question(s) sans réponse. Envoyer quand même ?"
+
+#, python-format
+msgid "Question %(n)s of %(total)s"
+msgstr "Question %(n)s sur %(total)s"
+
+#, python-format
+msgid "Question %(n)s, answered"
+msgstr "Question %(n)s, répondue"
+
+#, python-format
+msgid "Question %(n)s, not answered"
+msgstr "Question %(n)s, sans réponse"
 
 msgid "You"
 msgstr "Vous"
@@ -3744,6 +3768,9 @@ msgstr "Votre examen a été envoyé automatiquement, car vous l’avez de nouve
 msgid "Your exam was submitted because you chose to leave it."
 msgstr "Votre examen a été envoyé, car vous avez choisi de le quitter."
 
+msgid "Your exam was submitted automatically because you left full screen."
+msgstr "Votre examen a été envoyé automatiquement parce que vous avez quitté le plein écran."
+
 msgid "Confirm your email for Studiamo"
 msgstr "Confirmez votre e-mail pour Studiamo"
 
@@ -3824,4 +3851,7 @@ msgstr "Si cet e-mail a un compte en attente de vérification, un nouveau lien e
 #~ "Bonjour %(name)s,\n"
 #~ "\n"
 #~ "Votre nouveau code pour rejoindre « %(title)s » : %(code)s\n"
+
+#~ msgid "You left full screen. The questions are hidden until you go back to full screen."
+#~ msgstr "Vous avez quitté le plein écran. Les questions sont masquées jusqu’à ce que vous y reveniez."
 

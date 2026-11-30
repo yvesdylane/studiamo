@@ -19,7 +19,6 @@ JS_STRINGS = [
     N_("SUBMIT AND LEAVE"),
     N_("STAY IN THE EXAM"),
     N_("Your browser did not allow full screen. Press the button again, or allow full screen for this site."),
-    N_("You left full screen. The questions are hidden until you go back to full screen."),
     N_("YOU LEFT THE EXAM"),
     N_("Leaving the exam (another tab, another app, or minimising) is recorded and your lecturer sees it."),
     N_("If you leave once more, your exam is submitted automatically."),
@@ -52,6 +51,9 @@ JS_STRINGS = [
     N_("Running…"),
     # tests/take.html
     N_("%(n)s question(s) have no answer. Submit anyway?"),
+    N_("Question %(n)s of %(total)s"),
+    N_("Question %(n)s, answered"),
+    N_("Question %(n)s, not answered"),
     # assistant.js
     N_("You"),
     N_("Assistant"),

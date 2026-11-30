@@ -416,6 +416,27 @@ html[data-theme="dark"] img{opacity:.92}
 body.guard-blocked #take{visibility:hidden}
 body.guard-blocked{overflow:hidden}
 
+/* taking an exercise or exam (tests/take.html); exams show one question at a time */
+.take fieldset{min-width:0}                               /* a fieldset is as wide as its content otherwise */
+.take .prose{overflow-wrap:anywhere}
+.take .prose pre{max-width:100%;overflow-x:auto}
+.take .prose img,.take .prose table{max-width:100%}
+.take-pager{display:grid;gap:14px}
+.take-pager[hidden]{display:none}
+.take-pager [data-prev]:disabled{opacity:.4;cursor:default}
+.take-map{display:flex;flex-wrap:wrap;gap:6px}
+.take-map button{min-width:40px;height:40px;border:2px solid var(--purple);background:var(--bg);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.take-map button.done{background:var(--purple);color:#fff}
+.take-map button[aria-current]{outline:3px solid var(--ink);outline-offset:2px}
+@media (max-width:600px){
+  .take .card{padding:14px;box-shadow:4px 4px 0 var(--shadow)}
+  .take .prose{font-size:1rem;line-height:1.5}
+  .take .prose pre{font-size:.8125rem;white-space:pre-wrap}   /* wrap code rather than scroll sideways */
+  .take .prose pre code{white-space:inherit}
+  .take .btn.s{font-size:1rem;padding:8px 12px}
+  .take-map button{min-width:36px;height:36px}
+}
+
 /* ---------- tablets and phones ----------
    Page layouts are Tailwind classes in the templates, with their small-screen
    versions next to them (max-[1000px]:…, max-[600px]:…). These rules cover the

@@ -7,7 +7,7 @@
 
    - the questions stay hidden until the exam is in full screen (when the device
      cannot do full screen, e.g. an iPhone, the exam starts without it);
-   - leaving full screen hides the questions again until the student comes back;
+   - leaving full screen (Esc, F11, another tab…) submits the exam at once;
    - leaving the window or tab (another app, another tab, minimised): the first
      time a warning, the next time the exam is submitted automatically;
    - Back, or a link out of the page: "this submits your exam", Submit or Stay;
@@ -124,7 +124,7 @@
   document.addEventListener("fullscreenchange", function () {
     if (!armed || submitting || document.fullscreenElement) return;
     report("left_fullscreen");
-    lockGate(tr("You left full screen. The questions are hidden until you go back to full screen."));
+    autoSubmit("fullscreen");
   });
 
   /* ------------------------------------------------- leaving the window */

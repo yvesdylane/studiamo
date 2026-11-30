@@ -111,6 +111,13 @@ def main() -> int:
         a2 = start(s2)
         r = s2.post(f"/exams/attempts/{a2}", data={"csrf_token": token(s2, f"/exams/attempts/{a2}"), "auto_submit": "whatever"})
         t.check("an unknown reason is ignored (normal submit)", attempt_row(a2)["auto_submitted"] is None and attempt_row(a2)["status"] == "graded")
+        stu3 = account("Cy Three")
+        s3 = login(stu3)
+        a3 = start(s3)
+        t.check("the rules say leaving full screen submits", "submits your exam at once" in s3.get(f"/exams/attempts/{a3}").get_data(as_text=True))
+        r = s3.post(f"/exams/attempts/{a3}", data={"csrf_token": token(s3, f"/exams/attempts/{a3}"), "auto_submit": "fullscreen"})
+        t.check("auto-submit 'fullscreen' -> graded, reason kept", attempt_row(a3)["status"] == "graded" and attempt_row(a3)["auto_submitted"] == "fullscreen")
+        t.check("the student is told it was full screen", "because you left full screen" in s3.get(r.headers["Location"]).get_data(as_text=True))
 
         t.section("guest")
         g = app.test_client()
@@ -127,6 +134,26 @@ def main() -> int:
         r = g.post(f"/join/attempt/{ga}", data={"csrf_token": gtok, "auto_submit": "back"})
         t.check("guest auto-submit 'back' kept", attempt_row(ga)["auto_submitted"] == "back")
         t.check("done page says why", "because you chose to leave" in g.get("/join/done").get_data(as_text=True))
+
+        t.section("one attempt per email (max 1), guest or account")
+        g1 = app.test_client()                       # Ana already took it with her account
+        g1.post("/join", data={"csrf_token": token(g1, "/join"), "code": code, "name": "Ana Again", "email": stu1.email.upper()})
+        g1.get(LINK_RE.search(mailer.to(stu1.email)[-1].text).group(1))
+        r = g1.post("/join/start", data={"csrf_token": token(g1, "/join/exam")})
+        t.check("a guest with a student's email (any case) cannot take it again", "/join/attempt/" not in r.headers.get("Location", ""))
+        dina = account("Dina Four")                  # Dina takes it as a guest first, then logs in
+        g2 = app.test_client()
+        g2.post("/join", data={"csrf_token": token(g2, "/join"), "code": code, "name": "Dina", "email": dina.email})
+        g2.get(LINK_RE.search(mailer.to(dina.email)[-1].text).group(1))
+        r = g2.post("/join/start", data={"csrf_token": token(g2, "/join/exam")})
+        t.check("Dina starts as a guest", "/join/attempt/" in r.headers.get("Location", ""))
+        s4 = login(dina)
+        s4.post("/join", data={"csrf_token": token(s4, "/join"), "code": code})
+        r = s4.post(f"/exams/{exam_id}/start", data={"csrf_token": token(s4, f"/exams/{exam_id}")})
+        t.check("then her account cannot start it", "/exams/attempts/" not in r.headers.get("Location", ""))
+        n = db.fetch_all("select count(*) n from exam_attempts a left join exam_guests g on g.id = a.guest_id left join users u on u.id = a.student_id "
+                         "where a.exam_id = :x and coalesce(u.email, g.email) in (:a, :d)", {"x": exam_id, "a": stu1.email, "d": dina.email})[0]["n"]
+        t.check("one attempt each", n == 2, n)
 
         t.section("the lecturer sees it")
         page = lec.get(f"/studio/exams/{exam_id}/results").get_data(as_text=True)

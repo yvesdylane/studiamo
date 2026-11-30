@@ -549,6 +549,8 @@ def integrity_summary(attempt) -> dict:
     parts = [(one if n == 1 else many.format(n=n)) for t, (one, many) in EVENT_WORDS.items() if (n := counts.get(t))]
     if attempt.auto_submitted == "left":
         parts.insert(0, "submitted automatically after leaving")
+    elif attempt.auto_submitted == "fullscreen":
+        parts.insert(0, "submitted automatically after leaving full screen")
     elif attempt.auto_submitted == "back":
         parts.insert(0, "chose to leave (submitted)")
     timeline = "\n".join(f"{e.get('at', '')[11:19]}  {e.get('type', '').replace('_', ' ')}" for e in events)
