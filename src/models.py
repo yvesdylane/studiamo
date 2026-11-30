@@ -9,6 +9,7 @@ from src.attempt.ExamAttempt import ExamAttempt
 from src.attempt.ExamAttemptQuestion import ExamAttemptQuestion
 from src.attempt.ExerciseAttempt import ExerciseAttempt
 from src.base.Base import Base
+from src.catalog.models.Official import OfficialExam, OfficialLevel, OfficialPaper, OfficialSubject
 from src.course.modles.Course import Course
 from src.course.modles.Note import Note
 from src.course.modles.Topic import Topic

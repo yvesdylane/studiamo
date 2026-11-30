@@ -30,6 +30,12 @@ class QuestionBase(DTO):
     allow_multiple: bool = False  # mcq with several correct options
     code_language: CodeLanguage | None = None
     starter_code: str | None = None
+    # official exam tags (migration 0024), all optional
+    subject_id: int | None = None
+    paper_id: int | None = None           # its subject is the paper's
+    section: str | None = Field(default=None, max_length=60)
+    exam_year: int | None = Field(default=None, ge=1960, le=2100)
+    source: str = Field(default="lecturer", pattern="^(lecturer|past_paper|ai_draft)$")
 
     @model_validator(mode="after")
     def _code_needs_language(self):
@@ -64,6 +70,11 @@ class QuestionCreate(QuestionBase):  # author_id comes from the session
 
 class QuestionUpdate(DTO):  # options / test cases are edited through their own DTOs
     topic_id: int | None = None
+    subject_id: int | None = None
+    paper_id: int | None = None
+    section: str | None = Field(default=None, max_length=60)
+    exam_year: int | None = Field(default=None, ge=1960, le=2100)
+    source: str | None = Field(default=None, pattern="^(lecturer|past_paper|ai_draft)$")
     body_md: str | None = Field(default=None, min_length=1)
     difficulty: int | None = Field(default=None, ge=1, le=5)
     points: float | None = Field(default=None, gt=0)
@@ -79,6 +90,8 @@ class QuestionRead(QuestionBase):  # author view
     topic_id: int | None = None
     author_id: int
     created_at: datetime
+    bank_status: str = "approved"         # approved | pending | rejected (past papers, AI drafts)
+    bank_comment: str | None = None
     options: list[QuestionOptionRead] = Field(default_factory=list)
     test_cases: list[QuestionTestCaseRead] = Field(default_factory=list)
 

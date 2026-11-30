@@ -86,9 +86,15 @@ class QuestionService:
         self._db = db
 
     # ------------------------------------------------------------- create
-    def create(self, data: QuestionCreate, author_id: int) -> QuestionRead:
-        """author_id is the logged-in lecturer's id, never client input."""
+    def create(self, data: QuestionCreate, author_id: int, *, reviewed: bool = False) -> QuestionRead:
+        """author_id is the logged-in lecturer's id, never client input.
+
+        Past-paper and AI-drafted questions wait for an admin (bank_status 'pending')
+        unless reviewed (an admin wrote it)."""
         fields = data.model_dump(exclude={"options", "test_cases"})
+        fields["subject_id"] = self._tag_subject(fields.get("subject_id"), fields.get("paper_id"))
+        fields["section"] = (fields.get("section") or "").strip() or None
+        fields["bank_status"] = "approved" if reviewed or fields["source"] == "lecturer" else "pending"
         question = Question(**fields, author_id=author_id)
         question.options = [QuestionOption(**o.model_dump()) for o in data.options]
         question.test_cases = [QuestionTestCase(**t.model_dump()) for t in data.test_cases]
@@ -122,6 +128,12 @@ class QuestionService:
         author_id: int | None = None,
         type: QuestionType | None = None,
         active_only: bool = False,
+        exam_id: int | None = None,
+        subject_id: int | None = None,
+        paper_id: int | None = None,
+        exam_year: int | None = None,
+        source: str | None = None,
+        bank_status: str | None = None,
         limit: int = DEFAULT_PAGE_SIZE,
         offset: int = 0,
     ) -> list[QuestionRead]:
@@ -138,6 +150,22 @@ class QuestionService:
             query = query.where(Question.type == type)
         if active_only:
             query = query.where(Question.is_active)
+        if subject_id is not None:
+            query = query.where(Question.subject_id == subject_id)
+        if paper_id is not None:
+            query = query.where(Question.paper_id == paper_id)
+        if exam_id is not None:
+            from src.catalog.models.Official import OfficialLevel, OfficialSubject
+
+            query = query.where(Question.subject_id.in_(
+                sa.select(OfficialSubject.id).join(OfficialLevel, OfficialLevel.id == OfficialSubject.level_id)
+                .where(OfficialLevel.exam_id == exam_id)))
+        if exam_year is not None:
+            query = query.where(Question.exam_year == exam_year)
+        if source is not None:
+            query = query.where(Question.source == source)
+        if bank_status is not None:
+            query = query.where(Question.bank_status == bank_status)
         with self._db.session() as session:
             questions = session.scalars(
                 query.order_by(Question.id.desc()).limit(limit).offset(offset)
@@ -145,24 +173,40 @@ class QuestionService:
             return [QuestionRead.model_validate(q) for q in questions]
 
     # ------------------------------------------------------------- update
-    def update(self, question_id: int, data: QuestionUpdate) -> QuestionRead:
+    def update(self, question_id: int, data: QuestionUpdate, *, reviewed: bool = False) -> QuestionRead:
         """Partial update. The type cannot change (create a new question instead).
 
-        topic_id, difficulty, explanation_md and starter_code can be cleared by
-        sending them as None; the other fields treat None as "leave it".
+        topic_id, difficulty, explanation_md, starter_code and the exam tags can be
+        cleared by sending them as None; the other fields treat None as "leave it".
+        A past-paper or AI-drafted question whose content or tags change goes back
+        to the admin (bank_status 'pending') unless reviewed.
         """
         sent = data.model_fields_set
         with self._db.session() as session:
             q = self._find(session, question_id)
-            for field in ("topic_id", "difficulty", "explanation_md", "starter_code"):
+            for field in ("topic_id", "difficulty", "explanation_md", "starter_code", "exam_year"):
                 if field in sent:
                     setattr(q, field, getattr(data, field))
-            for field in ("body_md", "points", "is_active", "allow_multiple", "code_language"):
+            if "section" in sent:
+                q.section = (data.section or "").strip() or None
+            if {"subject_id", "paper_id"} & sent:
+                paper_id = data.paper_id if "paper_id" in sent else q.paper_id
+                subject_id = data.subject_id if "subject_id" in sent else q.subject_id
+                q.subject_id, q.paper_id = self._tag_subject(subject_id, paper_id), paper_id
+            for field in ("body_md", "points", "is_active", "allow_multiple", "code_language", "source"):
                 value = getattr(data, field)
                 if value is not None:
                     setattr(q, field, value)
             if "topic_id" in sent:
                 self._check_topic(session, data.topic_id)
+            content = {"body_md", "explanation_md", "points", "subject_id", "paper_id", "section", "exam_year", "source"}
+            if q.source == "lecturer" or reviewed:
+                if reviewed and content & sent:
+                    q.bank_status, q.bank_comment = "approved", None
+                elif q.source == "lecturer":
+                    q.bank_status = "approved"
+            elif content & sent:
+                q.bank_status, q.bank_comment = "pending", None
             check_question(q)
             session.flush()
             return QuestionRead.model_validate(q)
@@ -285,6 +329,20 @@ class QuestionService:
         if q is None:
             raise QuestionNotFoundError(question_id)
         return q
+
+    def _tag_subject(self, subject_id: int | None, paper_id: int | None) -> int | None:
+        """The subject a question is tagged with: the paper's, when it has one."""
+        from src.catalog.service.CatalogService import CatalogNotFoundError, CatalogService
+
+        catalog = CatalogService(self._db)
+        if paper_id is not None:
+            paper_subject = catalog.subject_of_paper(paper_id)
+            if subject_id is not None and subject_id != paper_subject:
+                raise QuestionInvalidError("That paper belongs to another subject.")
+            return paper_subject
+        if subject_id is not None and not catalog.subject_exists(subject_id):
+            raise CatalogNotFoundError(f"Subject {subject_id} does not exist")
+        return subject_id
 
     @staticmethod
     def _check_topic(session: Session, topic_id: int | None) -> None:

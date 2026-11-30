@@ -60,6 +60,14 @@ class Question(Base):
     code_language: Mapped[CodeLanguage | None] = mapped_column(
         pg_enum(CodeLanguage, "code_language")
     )
+    # official exam tags (migration 0024): where the question belongs in the catalogue
+    subject_id: Mapped[int | None] = mapped_column(sa.ForeignKey("official_subjects.id", ondelete="SET NULL"))
+    paper_id: Mapped[int | None] = mapped_column(sa.ForeignKey("official_papers.id", ondelete="SET NULL"))
+    section: Mapped[str | None] = mapped_column(sa.String(60))
+    exam_year: Mapped[int | None] = mapped_column(sa.SmallInteger)       # none: not from a past paper
+    source: Mapped[str] = mapped_column(sa.String(12), server_default="lecturer")   # lecturer | past_paper | ai_draft
+    bank_status: Mapped[str] = mapped_column(sa.String(10), server_default="approved")  # approved | pending | rejected
+    bank_comment: Mapped[str | None] = mapped_column(sa.Text)
     starter_code: Mapped[str | None] = mapped_column(sa.Text)
     created_at: Mapped[NowTS]
 

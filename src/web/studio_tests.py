@@ -30,6 +30,7 @@ from src.exam.dto.ExamDto import ExamCreate, ExamUpdate
 from src.exam.dto.ExamQuestionDto import ExamQuestionBase
 from src.exam.models.Exam import ExamKind
 from src.exam.service.ExamService import is_open
+from src.catalog.service.CatalogService import SOURCES, fits
 from src.exercise.dto.ExerciseDto import ExerciseCreate, ExerciseUpdate
 from src.exercise.dto.ExerciseQuestionDto import ExerciseQuestionBase
 from src.question.dto.QuestionDto import QuestionCreate, QuestionUpdate
@@ -102,6 +103,27 @@ def bank(course_id: int):
     return render_template("studio/bank.html", course=course, questions=qs, topics={t.id: t for t in _course_topics(course_id)})
 
 
+@bp.get("/questions")
+def bank_all():
+    """Every question the user wrote (an admin: everyone's), filtered by exam, subject, paper, year…"""
+    def arg(name):
+        v = request.args.get(name, "")
+        return int(v) if v.isdigit() else None
+    source = request.args.get("source") if request.args.get("source") in SOURCES else None
+    status = request.args.get("status") if request.args.get("status") in ("approved", "pending", "rejected") else None
+    qtype = request.args.get("type") if request.args.get("type") in {t.value for t in QuestionType} else None
+    catalog = deps.catalog()
+    filters = {"exam_id": arg("exam"), "subject_id": arg("subject"), "paper_id": arg("paper"), "exam_year": arg("year"),
+               "source": source, "bank_status": status, "type": QuestionType(qtype) if qtype else None}
+    questions = deps.questions().list(author_id=None if deps.is_admin() else g.user.id, limit=200, **filters)
+    subjects = catalog.subject_choices()
+    return render_template("studio/bank_all.html", questions=questions, tree=catalog.tree(), subject_groups=catalog.subject_groups(),
+                           subject_names={c.id: f"{c.group} · {c.label}" for c in subjects},
+                           paper_names={p.id: p.label.split(" · ")[0] for p in catalog.paper_choices()},
+                           papers=catalog.paper_choices(), sources=SOURCES, types=list(QuestionType),
+                           args=request.args, filtered=any(v is not None for v in filters.values()))
+
+
 def _question_form() -> dict:
     """The question editor's fields, as entered."""
     labels = request.form.getlist("opt_label")
@@ -129,6 +151,11 @@ def _question_form() -> dict:
         "code_language": request.form.get("code_language") or None,
         "starter_code": request.form.get("starter_code", "").replace("\r\n", "\n") or None,
         "is_active": request.form.get("is_active") == "on" if request.form.get("is_active_sent") else True,
+        "subject_id": _int("subject_id"),
+        "paper_id": _int("paper_id"),
+        "section": (request.form.get("section") or "").strip() or None,
+        "exam_year": _int("exam_year"),
+        "source": request.form.get("source") or "lecturer",
         "options": options,
         "test_cases": cases,
     }
@@ -180,7 +207,7 @@ def new_question(course_id: int | None):
     if request.method == "POST":
         form = _clean(_question_form())
         try:
-            q = deps.questions().create(QuestionCreate(**_topic_in(course, form)), author_id=g.user.id)
+            q = deps.questions().create(QuestionCreate(**_topic_in(course, form)), author_id=g.user.id, reviewed=deps.is_admin())
         except (ValidationError, QuestionInvalidError, ServiceError, ValueError) as exc:
             error = _error_text(exc)
         else:
@@ -216,7 +243,8 @@ def edit_question(question_id: int):
             _topic_in(course, form)
             deps.questions().update(question_id, QuestionUpdate(**{k: form[k] for k in (
                 "body_md", "explanation_md", "points", "difficulty", "topic_id", "code_language", "starter_code",
-                "is_active", "allow_multiple")}))
+                "is_active", "allow_multiple", "subject_id", "paper_id", "section", "exam_year", "source")}),
+                reviewed=deps.is_admin())
             deps.questions().replace_answers(
                 question_id,
                 [QuestionOptionCreate(**o) for o in form["options"]],
@@ -247,8 +275,11 @@ def _reopened_note(question_id: int, topic_id: int | None) -> str:
 
 
 def _question_page(course, form, question, error):
+    catalog = deps.catalog()
     return render_template(
         "studio/question_edit.html", course=course, form=form, question=question, error=error,
+        subject_groups=catalog.subject_groups(), papers=catalog.paper_choices(), sources=SOURCES,
+        problems=fits(form, catalog.paper(form.get("paper_id"))),
         topics=_course_topics(course.id) if course else [], types=list(QuestionType), languages=list(CodeLanguage), runnable=RUNNABLE,
         add_to=request.values.get("add_to", ""), preview=render(form.get("body_md") or ""),
     ), (400 if error else 200)
