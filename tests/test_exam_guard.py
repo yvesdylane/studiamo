@@ -198,6 +198,12 @@ def main() -> int:
         t.section("only the exam itself is guarded")
         page = s1.get(f"/exams/{exam_id}").get_data(as_text=True)
         t.check("exam lobby has no gate (only the exam itself)", 'id="guard-gate"' not in page)
+        zone = os.getenv("APP_TIMEZONE", "UTC")
+        opens = db.fetch_all("select opens_at from exams where id = :x", {"x": exam_id})[0]["opens_at"]
+        from zoneinfo import ZoneInfo
+        local = opens.astimezone(ZoneInfo(zone if zone not in ("UTC", "Etc/UTC") else "UTC")).strftime("%H:%M")
+        t.check("opening time shown in the platform's time zone, with its name", f"{local} to" in page
+                and ("(UTC)" in page if zone in ("UTC", "Etc/UTC") else "(UTC)" not in page and "Time)" in page))
         db.execute(sa.text("update exams set opens_at = now() - interval '1 minute' where id = :x"), {"x": exam_id})
         f6 = login(account("Fay Six"))
         f6.post("/join", data={"csrf_token": token(f6, "/join"), "code": code})

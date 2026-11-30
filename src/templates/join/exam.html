@@ -11,7 +11,7 @@
 <p class="row gap-[10px] mb-[12px]">{% if is_open %}<span class="tag ok">{{ _('OPEN') }}</span>{% else %}<span class="tag g">{{ _('NOT OPEN NOW') }}</span>{% endif %}</p>
 <ul class="text-[1.15rem] leading-[1.7] mt-0 mx-0 mb-[16px] pl-[22px]">
 <li>{{ _('%(value)s questions', value=exam.questions_per_attempt or pool) }}{% if exam.duration_minutes %} {{ _('· %(duration_minutes)s minutes', duration_minutes=exam.duration_minutes) }}{% endif %}{% if exam.max_attempts %} {{ _('· %(max_attempts)s attempt%(value)s', max_attempts=exam.max_attempts, value='s' if exam.max_attempts != 1) }}{% endif %}</li>
-{% if exam.opens_at %}<li>{{ _('Open from %(value)s to %(value2)s (UTC)', value=(exam.opens_at|datetimeformat('d MMM y, HH:mm')), value2=(exam.closes_at|datetimeformat('d MMM y, HH:mm'))) }}</li>{% endif %}
+{% if exam.opens_at %}<li>{{ _('Open from %(value)s to %(value2)s (%(zone)s)', zone=zone_name(), value=(exam.opens_at|datetimeformat('d MMM y, HH:mm')), value2=(exam.closes_at|datetimeformat('d MMM y, HH:mm'))) }}</li>{% endif %}
 {% if exam.duration_minutes %}<li>{{ _('The timer starts when you press Start and keeps running if you leave the page.') }}</li>{% endif %}
 <li>{{ _('Reloading the page keeps your attempt; answers are saved when you submit.') }}</li></ul>
 <div class="row">
