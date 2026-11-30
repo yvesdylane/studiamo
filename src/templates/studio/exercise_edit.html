@@ -18,7 +18,7 @@
 {% endfor %}</ol>{% else %}<p class="muted">{{ _('No questions yet: students cannot start it.') }}</p>{% endif %}
 <div class="row mt-[14px]">
 {% if bank %}<form class="inline-form" method="post">{{ csrf_field() }}<label class="sr-only" for="pick">{{ _('Question from the bank') }}</label><select class="input max-w-[420px]" id="pick" name="question_id">{% for q in bank %}<option value="{{ q.id }}">{{ q.body_md.split('\n')[0][:70] }} ({{ q.type.value.replace('_', ' ') }})</option>{% endfor %}</select><button class="btn xs" name="action" value="add">{{ _('+ ADD FROM BANK') }}</button></form>{% endif %}
-<span class="row">{% for t, label in [('mcq', _('MULTIPLE CHOICE')), ('short_answer', _('SHORT ANSWER')), ('code', _('CODE'))] %}<a class="btn xs ghost" href="{{ url_for('studio_tests.new_question', course_id=course.id, type=t, topic_id=topic.id, add_to='exercise:' ~ ex.id) }}">{{ _('+ NEW %(label)s', label=label) }}</a>{% endfor %}</span>
+<span class="row">{% for t, label in [('mcq', _('MULTIPLE CHOICE')), ('short_answer', _('SHORT ANSWER')), ('essay', _('ESSAY')), ('code', _('CODE'))] %}<a class="btn xs ghost" href="{{ url_for('studio_tests.new_question', course_id=course.id, type=t, topic_id=topic.id, add_to='exercise:' ~ ex.id) }}">{{ _('+ NEW %(label)s', label=label) }}</a>{% endfor %}</span>
 </div>
 </div>
 </div>

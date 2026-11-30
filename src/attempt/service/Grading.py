@@ -5,7 +5,9 @@ database access here, so the rules are easy to test and to change.
 
   mcq           all or nothing: the selected options must be exactly the
                 correct ones
-  short_answer  graded by a lecturer (the schema stores no expected answer)
+  short_answer  marked against its model answers and key words (TextMarking);
+                an unsure mark, or a question with neither, waits for a lecturer
+  essay         marked on its key points, then always confirmed by a lecturer
   code          run against every test case by a CodeRunner, points split by
                 test case weight; without a runner, graded by a lecturer
 
@@ -20,12 +22,16 @@ from datetime import datetime
 from decimal import ROUND_HALF_UP, Decimal
 
 from src.attempt.AttemptSubmitDto import AnswerSubmit
+from src.attempt.service import TextMarking
 from src.attempt.service.CodeRunner import CodeRunner, same_output
 from src.question.models.Question import Question, QuestionType
 
 CENT = Decimal("0.01")
 PENDING_MARKER = "<!-- studiamo:pending {ids} -->"
 _PENDING_RE = re.compile(r"<!-- studiamo:pending ([\d,]*) -->")
+SUGGESTED_MARKER = "<!-- studiamo:suggested {marks} -->"
+_SUGGESTED_RE = re.compile(r"<!-- studiamo:suggested ([\d.=,]*) -->")
+WRITTEN = (QuestionType.SHORT_ANSWER, QuestionType.ESSAY)
 
 
 def money(value: Decimal | float | int) -> Decimal:
@@ -50,6 +56,7 @@ class GradedAnswer:
     answer: AnswerSubmit | None
     points_earned: Decimal | None = None        # None = pending manual grading
     test_outcomes: list[TestCaseOutcome] = field(default_factory=list)
+    marking: TextMarking.Marking | None = None  # written answers with a model answer or key words
 
     @property
     def answered(self) -> bool:
@@ -98,7 +105,13 @@ def grade(
 
     elif question.type == QuestionType.MCQ or not (answer.answer_text or "").strip():
         result.points_earned = Decimal("0.00")
-    # short answer, or code without a runner: stays pending
+
+    elif question.type in WRITTEN:
+        result.marking = TextMarking.mark(question.type.value, answer.answer_text, result.points_possible,
+                                          question.model_answers or [], question.keywords or [])
+        if result.marking and result.marking.sure:
+            result.points_earned = min(result.marking.suggested, result.points_possible)
+    # unsure written answers, essays, and code without a runner: stay pending
 
     return result
 
@@ -131,8 +144,10 @@ def render_record(
     earned = sum((g.points_earned or Decimal(0) for g in graded), Decimal(0))
     possible = sum((g.points_possible for g in graded), Decimal(0))
 
+    suggested = {g.question.id: g.marking.suggested for g in graded if g.pending and g.marking}
     out = [
         PENDING_MARKER.format(ids=",".join(map(str, pending))),
+        SUGGESTED_MARKER.format(marks=",".join(f"{q}={m}" for q, m in suggested.items())),
         f"# {title} — attempt {attempt_no}",
         "",
         f"- Attempt id: {attempt_id}",
@@ -171,10 +186,47 @@ def render_record(
                     verdict = "pass" if t.passed else ("error: " + t.error.splitlines()[0] if t.error else "wrong output")
                     out.append(f"| {i} | {'yes' if t.hidden else 'no'} | {verdict.replace('|', '/')} |")
 
+        if q.type in WRITTEN and (q.model_answers or q.keywords):
+            out += _marking_lines(g)
+
         if q.explanation_md:
             out += ["", "**Explanation:**", "", q.explanation_md.rstrip()]
 
     return "\n".join(out) + "\n"
+
+
+def _marking_lines(g: GradedAnswer) -> list[str]:
+    """What the answer was marked on, for the student and the lecturer: the key
+    words found and missing, how close it is to the model answer, the model answer."""
+    q, m = g.question, g.marking
+    word = "Key points" if q.type == QuestionType.ESSAY else "Key words"
+    out = [""]
+    if m is not None:
+        if q.type == QuestionType.ESSAY:
+            out.append(f"- Words: {m.word_count}")
+        if m.found or m.missing:
+            out.append(f"- {word} found: " + (", ".join(m.found) or "none"))
+        if m.missing:
+            important = set(m.missing_important)
+            out.append(f"- {word} missing: " + ", ".join(k + (" (important)" if k in important else "") for k in m.missing))
+        if m.similarity is not None:
+            out.append(f"- Close to the model answer: {round(m.similarity * 100)} %")
+        if g.pending:
+            out.append("- Mark: checked by a lecturer")
+    elif q.keywords:
+        out.append(f"- {word}: " + ", ".join(k["label"] for k in q.keywords))
+    if q.model_answers:
+        out += ["", "**Model answer:**", "", _quote(q.model_answers[0])]
+    return out
+
+
+def suggested_marks(record: str) -> dict[int, Decimal]:
+    """The automatic suggestion for each written answer left to a lecturer."""
+    match = _SUGGESTED_RE.search(record)
+    if not match or not match.group(1):
+        return {}
+    pairs = (p.split("=") for p in match.group(1).split(",") if "=" in p)
+    return {int(q): Decimal(m) for q, m in pairs}
 
 
 def pending_ids(record: str) -> list[int]:
@@ -188,6 +240,7 @@ def pending_ids(record: str) -> list[int]:
 def append_manual_grading(record: str, points: dict[int, Decimal], grader_id: int, comment_md: str | None) -> str:
     """Record the lecturer's points and clear the pending marker."""
     record = _PENDING_RE.sub(PENDING_MARKER.format(ids=""), record, count=1)
+    record = _SUGGESTED_RE.sub(SUGGESTED_MARKER.format(marks=""), record, count=1)
     lines = ["", "## Manual grading", "", f"- Graded by user {grader_id}"]
     lines += [f"- Question {qid}: {p}" for qid, p in points.items()]
     if comment_md:

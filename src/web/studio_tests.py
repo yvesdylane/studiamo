@@ -22,7 +22,7 @@ from flask_babel import gettext as _
 from pydantic import ValidationError
 
 from src.attempt.AttemptResultDto import ManualGrade
-from src.attempt.service import Grading
+from src.attempt.service import Grading, TextMarking
 from src.attempt.service.AttemptErrors import AttemptNotAwaitingGradingError, AttemptNotFoundError, ManualGradeInvalidError
 from src.base.ServiceErrors import ServiceError
 from src.content.StudiamoMarkdown import render
@@ -156,6 +156,8 @@ def _question_form() -> dict:
         "section": (request.form.get("section") or "").strip() or None,
         "exam_year": _int("exam_year"),
         "source": request.form.get("source") or "lecturer",
+        "model_answers": TextMarking.parse_model_answers(request.form.get("model_answers", "")),
+        "keywords_text": request.form.get("keywords", "").replace("\r\n", "\n").strip(),
         "options": options,
         "test_cases": cases,
     }
@@ -163,6 +165,13 @@ def _question_form() -> dict:
 
 def _clean(f: dict) -> dict:
     """Drop what does not belong to the chosen type (the form keeps every section)."""
+    if f["type"] in ("short_answer", "essay"):
+        try:
+            f["keywords"] = TextMarking.parse_keywords(f.get("keywords_text", ""))
+        except TextMarking.MarkingError as exc:
+            f["keywords"], f["keywords_error"] = [], str(exc)
+    else:
+        f["model_answers"], f["keywords"] = [], []
     if f["type"] != "mcq":
         f["options"] = []
     if f["type"] != "code":
@@ -207,6 +216,7 @@ def new_question(course_id: int | None):
     if request.method == "POST":
         form = _clean(_question_form())
         try:
+            _keywords_ok(form)
             q = deps.questions().create(QuestionCreate(**_topic_in(course, form)), author_id=g.user.id, reviewed=deps.is_admin())
         except (ValidationError, QuestionInvalidError, ServiceError, ValueError) as exc:
             error = _error_text(exc)
@@ -240,10 +250,12 @@ def edit_question(question_id: int):
         form["type"] = q.type.value   # the type cannot change
         form = _clean(form)
         try:
+            _keywords_ok(form)
             _topic_in(course, form)
             deps.questions().update(question_id, QuestionUpdate(**{k: form[k] for k in (
                 "body_md", "explanation_md", "points", "difficulty", "topic_id", "code_language", "starter_code",
-                "is_active", "allow_multiple", "subject_id", "paper_id", "section", "exam_year", "source")}),
+                "is_active", "allow_multiple", "subject_id", "paper_id", "section", "exam_year", "source",
+                "model_answers", "keywords")}),
                 reviewed=deps.is_admin())
             deps.questions().replace_answers(
                 question_id,
@@ -256,6 +268,11 @@ def edit_question(question_id: int):
             flash(_("Question saved.") + _reopened_note(question_id, form["topic_id"]))
             return redirect(_after_save_target(question_id, course.id if course else None))
     return _question_page(course, form, q, error)
+
+
+def _keywords_ok(form: dict) -> None:
+    if form.get("keywords_error"):
+        raise ValueError(form["keywords_error"])
 
 
 def _topic_in(course, form: dict) -> dict:
@@ -282,6 +299,8 @@ def _question_page(course, form, question, error):
         problems=fits(form, catalog.paper(form.get("paper_id"))),
         topics=_course_topics(course.id) if course else [], types=list(QuestionType), languages=list(CodeLanguage), runnable=RUNNABLE,
         add_to=request.values.get("add_to", ""), preview=render(form.get("body_md") or ""),
+        keywords_text=form["keywords_text"] if "keywords_text" in form else TextMarking.keywords_text(form.get("keywords")),
+        model_answers_text="\n\n".join(form.get("model_answers") or []),
     ), (400 if error else 200)
 
 
@@ -707,6 +726,7 @@ def grade(kind: str, attempt_id: int):
         exam_obj, course = _exam_and_course(attempt.exam_id)
     record = svc.read_record(kind, attempt_id)
     pending = Grading.pending_ids(record)
+    suggested = Grading.suggested_marks(record)
     error = None
     if request.method == "POST":
         try:
@@ -730,9 +750,9 @@ def grade(kind: str, attempt_id: int):
                 return redirect(url_for("studio_tests.exam_results", exam_id=attempt.exam_id))
             return redirect(url_for("studio_tests.grading", course_id=course.id))
     return render_template("studio/grade.html", kind=kind, attempt=attempt, course=course, pending=pending,
-                           record=render(strip_marker(record)), error=error)
+                           suggested=suggested, record=render(strip_marker(record)), error=error)
 
 
 def strip_marker(record: str) -> str:
-    """The attempt record without its machine-readable first line."""
-    return "\n".join(l for l in record.splitlines() if not l.startswith("<!-- studiamo:pending"))
+    """The attempt record without its machine-readable first lines."""
+    return "\n".join(l for l in record.splitlines() if not l.startswith("<!-- studiamo:"))

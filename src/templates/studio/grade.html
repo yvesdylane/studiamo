@@ -3,7 +3,7 @@
 
 {% block content %}
 <section class="wrap">
-<p class="crumbs"><a href="{{ url_for('studio.index') }}">{{ _('STUDIO') }}</a> / <a href="{{ url_for('studio_tests.grading', course_id=course.id) }}">{{ _('%(code)s GRADING', code=course.code) }}</a> {{ _('/ %(kind)s ATTEMPT %(id)s', kind=kind|upper, id=attempt.id) }}</p>
+<p class="crumbs"><a href="{{ url_for('studio.index') }}">{{ _('STUDIO') }}</a> / {% if course %}<a href="{{ url_for('studio_tests.grading', course_id=course.id) }}">{{ _('%(code)s GRADING', code=course.code) }}</a>{% else %}<a href="{{ url_for('studio_tests.exam_results', exam_id=attempt.exam_id) }}">{{ _('RESULTS') }}</a>{% endif %} {{ _('/ %(kind)s ATTEMPT %(id)s', kind=kind|upper, id=attempt.id) }}</p>
 <h1 class="pagetitle">{{ _('GRADE BY HAND') }}</h1>
 </section>
 <section class="section pt-[8px]">
@@ -14,8 +14,8 @@
 <h2 class="text-[1.5rem] text-accent m-0">{{ _('POINTS') }}</h2>
 {% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
 {% if pending %}
-{% for qid in pending %}<div class="row"><label class="lab flex-1" for="p{{ qid }}">{{ _('QUESTION ID %(qid)s', qid=qid) }}</label><input class="input w-[100px]" id="p{{ qid }}" name="points_{{ qid }}" value="{{ request.form.get('points_' ~ qid, '') }}" inputmode="decimal" required></div>{% endfor %}
-<p class="muted text-[0.9375rem]">{{ _('The maximum for each question is shown in its heading on the left.') }}</p>
+{% for qid in pending %}<div class="row"><label class="lab flex-1" for="p{{ qid }}">{{ _('QUESTION ID %(qid)s', qid=qid) }}{% if qid in suggested %}<br><span class="muted normal-case">{{ _('suggested: %(value)s', value='%g' % suggested[qid]) }}</span>{% endif %}</label><input class="input w-[100px]" id="p{{ qid }}" name="points_{{ qid }}" value="{{ request.form.get('points_' ~ qid, ('%g' % suggested[qid]) if qid in suggested else '') }}" inputmode="decimal" required></div>{% endfor %}
+<p class="muted text-[0.9375rem]">{{ _('The maximum for each question is shown in its heading on the left.') }}{% if suggested %} {{ _('Suggested marks come from the model answer and the key words found; change them where you disagree.') }}{% endif %}</p>
 <div class="field"><label class="lab" for="cm">{{ _('COMMENT FOR THE STUDENT (OPTIONAL)') }}</label><textarea id="cm" name="comment_md" rows="4" class="input w-full">{{ request.form.get('comment_md', '') }}</textarea></div>
 <button class="btn btn-block" type="submit">{{ _('SAVE GRADES »') }}</button>
 {% else %}<p class="muted">{{ _('Nothing is waiting for grading in this attempt.') }}</p>{% endif %}

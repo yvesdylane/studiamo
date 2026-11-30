@@ -79,6 +79,8 @@ def check_question(q: Question) -> None:
             raise QuestionInvalidError("code questions need at least 1 test case")
     elif q.test_cases:
         raise QuestionInvalidError("only code questions have test cases")
+    if q.type not in (QuestionType.SHORT_ANSWER, QuestionType.ESSAY) and (q.model_answers or q.keywords):
+        raise QuestionInvalidError("only short answers and essays have model answers and key words")
 
 
 class QuestionService:
@@ -92,6 +94,7 @@ class QuestionService:
         Past-paper and AI-drafted questions wait for an admin (bank_status 'pending')
         unless reviewed (an admin wrote it)."""
         fields = data.model_dump(exclude={"options", "test_cases"})
+        fields["model_answers"] = [m.strip() for m in fields["model_answers"] if m.strip()]
         fields["subject_id"] = self._tag_subject(fields.get("subject_id"), fields.get("paper_id"))
         fields["section"] = (fields.get("section") or "").strip() or None
         fields["bank_status"] = "approved" if reviewed or fields["source"] == "lecturer" else "pending"
@@ -197,9 +200,14 @@ class QuestionService:
                 value = getattr(data, field)
                 if value is not None:
                     setattr(q, field, value)
+            if data.model_answers is not None:
+                q.model_answers = [m.strip() for m in data.model_answers if m.strip()]
+            if data.keywords is not None:
+                q.keywords = [k.model_dump() for k in data.keywords]
             if "topic_id" in sent:
                 self._check_topic(session, data.topic_id)
-            content = {"body_md", "explanation_md", "points", "subject_id", "paper_id", "section", "exam_year", "source"}
+            content = {"body_md", "explanation_md", "points", "subject_id", "paper_id", "section", "exam_year", "source",
+                       "model_answers", "keywords"}
             if q.source == "lecturer" or reviewed:
                 if reviewed and content & sent:
                     q.bank_status, q.bank_comment = "approved", None

@@ -20,6 +20,17 @@ from src.question.dto.QuestionTestCaseDto import (
 )
 
 
+class Keyword(DTO):
+    """A key word of a short answer, or a key point of an essay (src/attempt/service/TextMarking.py)."""
+    label: str = Field(min_length=1, max_length=120)
+    words: list[str] = Field(default_factory=list, max_length=20)   # other ways to say it
+    weight: float = Field(default=1, gt=0, le=100)                    # essays: its marks
+    important: bool = False                                           # short answers: missing -> at most half marks
+
+
+WRITTEN = (QuestionType.SHORT_ANSWER, QuestionType.ESSAY)
+
+
 class QuestionBase(DTO):
     type: QuestionType
     body_md: str = Field(min_length=1)
@@ -36,11 +47,16 @@ class QuestionBase(DTO):
     section: str | None = Field(default=None, max_length=60)
     exam_year: int | None = Field(default=None, ge=1960, le=2100)
     source: str = Field(default="lecturer", pattern="^(lecturer|past_paper|ai_draft)$")
+    # written answers: marked automatically against these (both empty: by hand)
+    model_answers: list[str] = Field(default_factory=list, max_length=10)
+    keywords: list[Keyword] = Field(default_factory=list, max_length=60)
 
     @model_validator(mode="after")
     def _code_needs_language(self):
         if self.type == QuestionType.CODE and self.code_language is None:
             raise ValueError("code questions need a code_language")
+        if self.type not in WRITTEN and (self.model_answers or self.keywords):
+            raise ValueError("only short answers and essays have model answers and key words")
         return self
 
 
@@ -83,6 +99,8 @@ class QuestionUpdate(DTO):  # options / test cases are edited through their own 
     allow_multiple: bool | None = None
     code_language: CodeLanguage | None = None
     starter_code: str | None = None
+    model_answers: list[str] | None = Field(default=None, max_length=10)
+    keywords: list[Keyword] | None = Field(default=None, max_length=60)
 
 
 class QuestionRead(QuestionBase):  # author view
