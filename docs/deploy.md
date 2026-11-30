@@ -56,7 +56,41 @@ the port is closed:
 - on the machine itself: `sudo ufw allow 3000/tcp`, or on Oracle's Ubuntu
   images `sudo iptables -I INPUT -p tcp --dport 3000 -j ACCEPT`.
 
-## Update
+## Update: automatic, through GitHub
+
+Changes reach the server only through a pull request into `main`:
+
+1. Work on a branch and open a pull request into `main`.
+2. **CI** (`.github/workflows/ci.yml`) runs on the pull request: Python files compile, the
+   built CSS and the French `.mo` are up to date, every migration runs on an empty
+   PostgreSQL 16, and every suite in `tests/` passes.
+3. The pull request can only be merged when CI has passed (branch rule on `main`).
+4. On `main`, CI runs again on the merged commit; when it passes, **Deploy**
+   (`.github/workflows/deploy.yml`) connects to the server over SSH and runs
+   `scripts/deploy.sh`: fast-forward to that commit, `uv sync --frozen --no-dev`, restart,
+   and wait for the site to answer. If it does not come back within a minute, the server
+   returns to the previous commit and the run fails.
+
+A redeploy by hand: GitHub → Actions → Deploy → Run workflow.
+
+### One-time setup (already done if Deploy runs)
+
+A key used only by GitHub to reach the server:
+
+```bash
+ssh-keygen -t ed25519 -N "" -C "github-deploy-studiamo" -f studiamo_deploy
+ssh-copy-id -i studiamo_deploy.pub ubuntu@SERVER_IP      # adds it to ~/.ssh/authorized_keys
+gh secret set DEPLOY_SSH_KEY < studiamo_deploy
+ssh-keyscan -t ed25519 SERVER_IP | gh secret set DEPLOY_KNOWN_HOSTS
+gh variable set DEPLOY_HOST --body SERVER_IP
+gh variable set DEPLOY_USER --body ubuntu
+rm studiamo_deploy studiamo_deploy.pub
+```
+
+Then, in the repository's Settings → Rules, protect `main`: require a pull request and the
+`test` check from CI before merging, and block force pushes.
+
+### By hand (only if GitHub cannot reach the server)
 
 ```bash
 git pull

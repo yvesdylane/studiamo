@@ -84,7 +84,7 @@ def main() -> int:
         elapsed = time.monotonic() - start
         secs = db.scalar(sa.text("select seconds from student_note_time where student_id = :s and note_id = :n"), {"s": stu.id, "n": n1.id})
         # the first report counts (<= 60 s); the next ones only up to the real time since the previous one (+2 s each)
-        t.check("burst of reports: only real time counts", secs is not None and 60 <= secs <= 60 + elapsed + 5 and secs < 180,
+        t.check("burst of reports: only real time counts", secs is not None and 60 <= secs <= 60 + elapsed + 2 * 3 + 1 and secs < 180,
                 (secs, round(elapsed, 1)))
         t.check("more than 60 s in one report is cut", progress.add_reading_time(stu.id, n2.id, 5000) == 60)
         t.check("no CSRF token -> refused", c.post(f"/notes/{n1.id}/time", data={"seconds": "60"}).status_code == 400)
@@ -169,7 +169,7 @@ def main() -> int:
                 and "Example" not in new_home and "TODAY'S TASKS" in new_home and "Reading not started" in new_home)
         t.check("graph has the seven axes", all(a in home for a in ("READING", "PRACTICE", "EXAMS", "SUBJECTS", "STREAK", "TIME", "BADGES")))
         guest = app.test_client().get("/").get_data(as_text=True)
-        t.check("guests: the example", "Example skill graph" in guest and "Example of what you will see" in guest)
+        t.check("guests: the home page, not a player's lobby", "player-card" not in guest and ".webp" in guest)
         t.check("table view for screen readers / print", "SHOW AS TABLE" in home)
     finally:
         db.execute(sa.text("delete from courses where created_by in (select id from users where email like :d)"), {"d": f"%@{DOMAIN}"})

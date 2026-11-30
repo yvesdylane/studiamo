@@ -36,9 +36,9 @@
 <p class="text-[1.125rem] text-muted min-h-[50px]">
 {%- if c.available -%}
 {% set parts = [] %}
-{% if c.published_notes %}{% set _ = parts.append(c.published_notes ~ (' note' if c.published_notes == 1 else ' notes')) %}{% endif %}
-{% if c.published_exercises %}{% set _ = parts.append(c.published_exercises ~ (' exercise' if c.published_exercises == 1 else ' exercises')) %}{% endif %}
-{% if c.published_exams %}{% set _ = parts.append(c.published_exams ~ (' exam' if c.published_exams == 1 else ' exams')) %}{% endif %}
+{% if c.published_notes %}{% set _unused = parts.append(c.published_notes ~ (' note' if c.published_notes == 1 else ' notes')) %}{% endif %}
+{% if c.published_exercises %}{% set _unused = parts.append(c.published_exercises ~ (' exercise' if c.published_exercises == 1 else ' exercises')) %}{% endif %}
+{% if c.published_exams %}{% set _unused = parts.append(c.published_exams ~ (' exam' if c.published_exams == 1 else ' exams')) %}{% endif %}
 {{ _('%(parts)s open.', parts=parts|join(' · ')) }}
 {%- elif c.description -%}{{ c.description }}
 {%- else -%}{{ _('Notes, exercises and exams will be added here.') }}{%- endif -%}

@@ -1,0 +1,88 @@
+name: CI
+
+# Every pull request into main, and every commit that lands on main, must pass these checks.
+# main only takes pull requests that passed (branch rule), and Deploy only runs after CI passed
+# on the exact commit it puts live.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A newer push to the same pull request replaces the older run.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # The same PostgreSQL as the server, empty: every migration runs from the start.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: studiamo
+          POSTGRES_PASSWORD: studiamo
+          POSTGRES_DB: studiamo_ci
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U studiamo"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      DATABASE_URL: postgresql://studiamo:studiamo@localhost:5432/studiamo_ci
+      SECRET_KEY: ci-only-secret-not-used-anywhere-else
+      AI_KEYS_SECRET: ci-only-ai-keys-secret
+      APP_TIMEZONE: Africa/Douala
+      UV_PYTHON: "3.15"               # the server's Python
+      TAILWINDCSS_VERSION: v4.3.5     # the version src/static/css/app.css is built with
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Install (exact versions from uv.lock)
+        run: uv sync --frozen
+
+      - name: Python files compile
+        run: uv run python -m compileall -q src tests migrations main.py
+
+      - name: Built CSS is up to date
+        run: |
+          uv run tailwindcss -i src/styles/app.css -o "$RUNNER_TEMP/app.css" --minify
+          if ! cmp -s "$RUNNER_TEMP/app.css" src/static/css/app.css; then
+            echo "::error file=src/static/css/app.css::The built CSS is out of date. Run: uv run tailwindcss -i src/styles/app.css -o src/static/css/app.css --minify"
+            exit 1
+          fi
+
+      - name: French translations are compiled
+        run: |
+          uv run pybabel compile -i src/translations/fr/LC_MESSAGES/messages.po -o "$RUNNER_TEMP/messages.mo"
+          if ! cmp -s "$RUNNER_TEMP/messages.mo" src/translations/fr/LC_MESSAGES/messages.mo; then
+            echo "::error file=src/translations/fr/LC_MESSAGES/messages.mo::messages.mo does not match messages.po. Run: uv run pybabel compile -d src/translations"
+            exit 1
+          fi
+
+      - name: Migrations on an empty database
+        run: uv run alembic upgrade head
+
+      # One suite at a time: they share the test accounts' clean-up.
+      - name: Tests
+        run: |
+          failed=""
+          for f in tests/test_*.py; do
+            m=$(basename "$f" .py)
+            echo "::group::$m"
+            if ! uv run python -m "tests.$m"; then failed="$failed $m"; fi
+            echo "::endgroup::"
+          done
+          if [ -n "$failed" ]; then
+            echo "::error::These test suites failed:$failed"
+            exit 1
+          fi
