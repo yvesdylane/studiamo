@@ -7,7 +7,11 @@
 
    - the questions stay hidden until the exam is in full screen (when the device
      cannot do full screen, e.g. an iPhone, the exam starts without it);
-   - leaving full screen (Esc, F11, another tab…) submits the exam at once;
+   - the screen is kept awake (Wake Lock) so the device does not go to sleep;
+   - leaving full screen asks first: submit the exam, or go back to it. Where the
+     browser allows it (Keyboard Lock: Chrome, Edge on computers), Esc and F11
+     are caught before full screen ends; otherwise the question comes right
+     after, with the questions hidden until the student answers;
    - leaving the window or tab (another app, another tab, minimised): the first
      time a warning, the next time the exam is submitted automatically;
    - Back, or a link out of the page: "this submits your exam", Submit or Stay;
@@ -85,6 +89,12 @@
     modal.hidden = true;
     if (gate.hidden) document.body.classList.remove("guard-blocked");
   }
+  function askFullscreen() {
+    show(tr("LEAVE FULL SCREEN?"),
+      tr("Leaving full screen submits your exam now, with the answers you have given so far. You cannot come back to it."),
+      [{ label: tr("YES, SUBMIT MY EXAM"), danger: true, run: function () { autoSubmit("fullscreen"); } },
+       { label: tr("NO, CONTINUE THE EXAM"), run: enterFullscreen }]);
+  }
   function askLeave(event) {
     report(event);
     show(tr("LEAVE THE EXAM?"),
@@ -96,8 +106,27 @@
   /* ---------------------------------------------------------- full screen */
   function enterFullscreen() {
     if (!canFullscreen || document.fullscreenElement) return Promise.resolve();
-    return document.documentElement.requestFullscreen({ navigationUI: "hide" }).catch(function () {});
+    return document.documentElement.requestFullscreen({ navigationUI: "hide" }).then(lockKeys).catch(function () {});
   }
+  function lockKeys() {      // Esc and F11 then reach the page instead of ending full screen (holding Esc still does)
+    if (navigator.keyboard && navigator.keyboard.lock) navigator.keyboard.lock(["Escape", "F11"]).catch(function () {});
+  }
+  document.addEventListener("keydown", function (e) {
+    if (!armed || submitting || !document.fullscreenElement || (e.key !== "Escape" && e.key !== "F11")) return;
+    e.preventDefault();
+    if (modal.hidden) askFullscreen();
+  });
+
+  /* ------------------------------------------------ keep the screen on */
+  var wakeLock = null;
+  function keepAwake() {
+    if (!armed || submitting || document.hidden || wakeLock || !(navigator.wakeLock && navigator.wakeLock.request)) return;
+    navigator.wakeLock.request("screen").then(function (lock) {
+      wakeLock = lock;
+      lock.addEventListener("release", function () { wakeLock = null; });   // released when the page is hidden
+    }).catch(function () {});
+  }
+  document.addEventListener("visibilitychange", keepAwake);
   function lockGate(text) {
     gate.querySelector("[data-gate-text]").textContent = text;
     gate.hidden = false;
@@ -116,6 +145,7 @@
       if (!armed) {
         armed = true;
         report(canFullscreen ? "started_fullscreen" : "no_fullscreen");
+        keepAwake();
         history.pushState({ examGuard: 1 }, "", location.href);    // so Back stays on this page first
       }
       unlockGate();
@@ -124,7 +154,7 @@
   document.addEventListener("fullscreenchange", function () {
     if (!armed || submitting || document.fullscreenElement) return;
     report("left_fullscreen");
-    autoSubmit("fullscreen");
+    askFullscreen();
   });
 
   /* ------------------------------------------------- leaving the window */

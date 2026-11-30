@@ -15,6 +15,10 @@ def N_(text: str) -> str:
 JS_STRINGS = [
     # exam-guard.js
     N_("LEAVE THE EXAM?"),
+    N_("LEAVE FULL SCREEN?"),
+    N_("Leaving full screen submits your exam now, with the answers you have given so far. You cannot come back to it."),
+    N_("YES, SUBMIT MY EXAM"),
+    N_("NO, CONTINUE THE EXAM"),
     N_("Going back or leaving this page submits your exam now, with the answers you have given so far. You cannot come back to it."),
     N_("SUBMIT AND LEAVE"),
     N_("STAY IN THE EXAM"),

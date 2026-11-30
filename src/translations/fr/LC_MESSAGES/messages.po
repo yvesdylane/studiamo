@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-30 12:41+0100\n"
+"POT-Creation-Date: 2026-11-30 15:42+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -3044,8 +3044,11 @@ msgstr "L’examen s’ouvre en plein écran. Avant de commencer :"
 msgid "Leaving full screen"
 msgstr "Quitter le plein écran"
 
-msgid "(Esc, F11, another tab) submits your exam at once."
-msgstr "(Échap, F11, un autre onglet) envoie votre examen immédiatement."
+msgid "(Esc, F11, another tab) submits your exam: you are asked first, and can choose to continue instead."
+msgstr "(Échap, F11, un autre onglet) envoie votre examen : on vous le demande d’abord, et vous pouvez choisir de continuer."
+
+msgid "Your screen stays on during the exam."
+msgstr "Votre écran reste allumé pendant l’examen."
 
 msgid "Stay in the exam until you submit."
 msgstr "Restez dans l’examen jusqu’à l’envoi."
@@ -3434,6 +3437,18 @@ msgstr "Votre résultat : %(title)s"
 
 msgid "LEAVE THE EXAM?"
 msgstr "QUITTER L’EXAMEN ?"
+
+msgid "LEAVE FULL SCREEN?"
+msgstr "QUITTER LE PLEIN ÉCRAN ?"
+
+msgid "Leaving full screen submits your exam now, with the answers you have given so far. You cannot come back to it."
+msgstr "Quitter le plein écran envoie votre examen maintenant, avec les réponses données jusqu’ici. Vous ne pourrez pas y revenir."
+
+msgid "YES, SUBMIT MY EXAM"
+msgstr "OUI, ENVOYER MON EXAMEN"
+
+msgid "NO, CONTINUE THE EXAM"
+msgstr "NON, CONTINUER L’EXAMEN"
 
 msgid "Going back or leaving this page submits your exam now, with the answers you have given so far. You cannot come back to it."
 msgstr "Revenir en arrière ou quitter cette page envoie votre examen maintenant, avec les réponses données jusqu’ici. Vous ne pourrez pas y revenir."

@@ -115,7 +115,7 @@ def main() -> int:
         stu3 = account("Cy Three")
         s3 = login(stu3)
         a3 = start(s3)
-        t.check("the rules say leaving full screen submits", "submits your exam at once" in s3.get(f"/exams/attempts/{a3}").get_data(as_text=True))
+        t.check("the rules say leaving full screen submits", "you are asked first" in s3.get(f"/exams/attempts/{a3}").get_data(as_text=True))
         r = s3.post(f"/exams/attempts/{a3}", data={"csrf_token": token(s3, f"/exams/attempts/{a3}"), "auto_submit": "fullscreen"})
         t.check("auto-submit 'fullscreen' -> graded, reason kept", attempt_row(a3)["status"] == "graded" and attempt_row(a3)["auto_submitted"] == "fullscreen")
         t.check("the student is told it was full screen", "because you left full screen" in s3.get(r.headers["Location"]).get_data(as_text=True))
