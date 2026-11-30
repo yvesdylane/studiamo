@@ -1,0 +1,5 @@
+- [ ] Tests pass locally (`uv run python -m tests.<name>` for the suites this touches)
+- [ ] English and French text both updated (`messages.po` filled, `messages.mo` compiled)
+- [ ] CSS rebuilt if templates or `src/styles/` changed
+- [ ] A new migration only adds (the previous version must still run on the migrated database)
+- [ ] No exam is running on the live site when this is merged, or the restart (a few seconds) is acceptable

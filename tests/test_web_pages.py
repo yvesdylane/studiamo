@@ -304,21 +304,22 @@ def main() -> int:
         conv = nc.NoteConverter(db, app.config["SECRET_KEY"])
         with db.session() as session:   # a stored key, without calling Anthropic
             from src.ai.UserAiKey import UserAiKey
-            session.add(UserAiKey(user_id=lec_user.id, key_encrypted=conv._fernet.encrypt(b"sk-ant-test-1234").decode(),
+            session.add(UserAiKey(user_id=lec_user.id, provider="anthropic", key_encrypted=conv._fernet.encrypt(b"sk-ant-test-1234").decode(),
                                   key_hint="…1234", model="claude-opus-5-5"))
         t.check("key stored encrypted", "sk-ant-test-1234" not in (db.scalar("select key_encrypted from user_ai_keys where user_id = :u", {"u": lec_user.id}) or ""))
         t.check("settings show the key's hint only", "…1234" in text(lec, "/settings?tab=ai") and "sk-ant-test-1234" not in text(lec, "/settings?tab=ai"))
         replies = ['# Converted\n\n```diagram\nbroken line here\n```\n', '# Converted\n\n"""python Demo\nprint(1)\n"""\n']
         calls = []
-        real_ask = nc.NoteConverter._ask
-        def fake_ask(self, client, model, system, messages):
-            calls.append((model, len(messages), "studiamo_markdown_guide" in system[0]["text"]))
-            return nc._Reply(text=replies[len(calls) - 1], content=[{"type": "text", "text": replies[len(calls) - 1]}], model=model)
-        nc.NoteConverter._ask = fake_ask
+        from src.ai import providers as P
+        claude = P.PROVIDERS["anthropic"]
+        def fake_ask(key, model, system, turns):      # no call to Anthropic
+            calls.append((model, len(turns), "studiamo_markdown_guide" in system))
+            return P.Reply(text=replies[len(calls) - 1], model=model)
+        claude.ask = fake_ask
         try:
             r = lec.post(imp, data={"csrf_token": tok, "text": "old notes", "use_ai": "1"})
         finally:
-            nc.NoteConverter._ask = real_ask
+            del claude.ask
         j3 = r.get_json()
         t.check("AI import: converted note returned", r.status_code == 200 and j3["used_ai"] and '"""python Demo' in j3["markdown"], j3)
         t.check("AI gets the guide; broken blocks get one fix round", len(calls) == 2 and calls[0][2] and calls[1][1] == 3, calls)
@@ -359,7 +360,7 @@ def main() -> int:
         t.check("exercise page", "START" in text(stu, f"/exercises/{ex_id}"))
         take = text(stu, f"/exercises/{ex_id}/take")
         t.check("questions shown with checkboxes (several correct)", 'type="checkbox" name="q%d"' % mcq_id in take)
-        opts = dict((label, int(oid)) for oid, label in re.findall(r'name="q%d" value="(\d+)"><span><span class="d"[^>]*>.</span> ([^<]+)</span>' % mcq_id, take))
+        opts = dict((label, int(oid)) for oid, label in re.findall(r'name="q%d" value="(\d+)"><span[^>]*><span class="d[^"]*">.</span> ([^<]+)</span>' % mcq_id, take))
         attempt_id = int(re.search(r'name="attempt_id" value="(\d+)"', take).group(1))
         r = stu.post(f"/exercises/{ex_id}/take", data={"csrf_token": token(stu, f"/exercises/{ex_id}/take"), "attempt_id": str(attempt_id),
                                                        f"q{mcq_id}": [str(opts["4"]), str(opts["four"])]})
@@ -383,7 +384,7 @@ def main() -> int:
             "question_ids": [str(mcq_id), str(short_id)], f"points_{short_id}": "4", "shuffle_questions": "on"})
         exam_id = location_id(r, r"/studio/exams/(\d+)")
         t.check("exam created as draft", "DRAFT" in text(lec, f"/studio/exams/{exam_id}"))
-        t.check("scheduled exam: lecturer's exp ignored (default 100)", db.scalar("select max_exp from exams where id = :i", {"i": exam_id}) == 100)
+        t.check("scheduled exam: lecturer's exp ignored (an admin sets it later)", db.scalar("select max_exp from exams where id = :i", {"i": exam_id}) == 0)
         t.check("student cannot see the draft exam (404)", stu.get(f"/exams/{exam_id}").status_code == 404)
         lec.post(f"/studio/exams/{exam_id}", data={"csrf_token": tok, "action": "publish"})
         lobby = text(stu, f"/exams/{exam_id}")
@@ -393,7 +394,7 @@ def main() -> int:
         paper = text(stu, f"/exams/attempts/{exam_attempt}")
         t.check("exam page has a timer", 'id="timer"' in paper)
         t.check("points override shown (4 points)", "4 POINTS" in paper)
-        eopts = dict((label, int(oid)) for oid, label in re.findall(r'name="q%d" value="(\d+)"><span><span class="d"[^>]*>.</span> ([^<]+)</span>' % mcq_id, paper))
+        eopts = dict((label, int(oid)) for oid, label in re.findall(r'name="q%d" value="(\d+)"><span[^>]*><span class="d[^"]*">.</span> ([^<]+)</span>' % mcq_id, paper))
         r = stu.post(f"/exams/attempts/{exam_attempt}", data={"csrf_token": token(stu, f"/exams/attempts/{exam_attempt}"),
                                                               f"q{mcq_id}": [str(eopts["4"]), str(eopts["four"])], f"q{short_id}": "Same input, same output."})
         res = text(stu, f"/results/exam/{exam_attempt}")
@@ -418,7 +419,7 @@ def main() -> int:
         lec.post(f"/studio/exams/{sys_id}", data={"csrf_token": tok, "action": "publish"})
         row = db.fetch_one("select published, review_status, max_exp from exams where id = :i", {"i": sys_id})
         t.check("practice exam: lecturer's publish = submit for review", (row["published"], row["review_status"]) == (False, "pending"), row)
-        t.check("practice exam: lecturer's exp ignored (default 50)", row["max_exp"] == 50, row)
+        t.check("practice exam: lecturer's exp ignored (an admin sets it later)", row["max_exp"] == 0, row)
         approve("exam", sys_id, 10)
         r = stu.post(f"/exams/{sys_id}/start", data={"csrf_token": token(stu, f"/exams/{sys_id}")})
         pa = location_id(r, r"/exams/attempts/(\d+)")
@@ -457,7 +458,7 @@ def main() -> int:
         g2 = app.test_client()
         g2.set_cookie("theme", "dark")
         t.check("guests: theme from the cookie", 'data-theme-pref="dark"' in text(g2, "/courses"))
-        t.check("header has the theme switch", 'id="theme-toggle"' in text(g2, "/courses"))
+        t.check("header has the theme switch", "data-theme-toggle" in text(g2, "/courses"))
         r = stu.post("/settings", data={"csrf_token": token(stu, "/settings"), "section": "appearance", "accent": "#1d4ed8",
                                         "secondary": "#047857", "font": "lexend", "text_size": "large", "theme": "light"})
         mine, theirs = text(stu, "/courses"), text(other, "/courses")
@@ -487,7 +488,8 @@ def main() -> int:
         t.check("...but not for the player", "keeps their progress private" not in text(stu, f"/users/{stu_user.id}"))
         set_rank("hidden")
         t.check("hidden: not on the ranking at all", "YOU</span>" not in text(stu, "/leaderboard") and "You are hidden" in text(stu, "/leaderboard"))
-        t.check("hidden: dashboard says so", "hidden from the ranking" in text(stu, "/dashboard"))
+        lobby = text(stu, "/dashboard")
+        t.check("hidden: the lobby says so, with a link to change it", "Hidden" in lobby and "/settings?tab=ranking" in lobby)
         set_rank("public")
         t.check("public again", f"sami{run}" in text(other, "/leaderboard"))
 

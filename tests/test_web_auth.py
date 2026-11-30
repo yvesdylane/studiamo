@@ -136,7 +136,7 @@ def main() -> int:
             r = c.get(path)
             t.check(f"GET {path} -> 200", r.status_code == 200, r.status_code)
         home = text(c, "/")
-        t.check("home links to log in and sign up", 'href="/login"' in home and 'href="/register"' in home)
+        t.check("home links to log in; sign-up is reached from the login page", 'href="/login' in home and 'href="/register' in text(c, "/login"))
         r = c.get("/register/lecturer")
         t.check("old /register/lecturer -> /register?role=lecturer", r.status_code == 302 and r.headers["Location"] == "/register?role=lecturer", r.headers.get("Location"))
 
@@ -418,7 +418,7 @@ def main() -> int:
         course = courses.create(CourseCreate(code=f"T{run}", title=f"Test course {run}"), created_by=lecturer.id)
         course_ids.append(course.id)
         home = text(c, "/")
-        t.check("course listed, COMING SOON without material", f"TEST COURSE {run.upper()}" in home and f'id="course-{course.id}" class="card dim"' in home)
+        t.check("course listed, COMING SOON without material", f"TEST COURSE {run.upper()}" in home and f'id="course-{course.id}" class="card dim' in home)
     finally:
         app.extensions.pop("google", None)
         for cid in course_ids:
