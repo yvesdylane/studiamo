@@ -36,7 +36,7 @@ from src.attempt.service.AttemptErrors import (
 )
 from src.base.ServiceErrors import ServiceError
 from src.exam.service.ExamErrors import ExamNotOpenError, ExamNotPublishedError
-from src.exam.service.ExamService import is_open
+from src.exam.service.ExamService import is_open, opens_in
 from src.exam.service.GuestService import GuestError, GuestService
 from src.mail import Mailer as mail
 from src.web import deps
@@ -185,7 +185,7 @@ def guest_exam():
     open_attempt = next((a for a in attempts if a.status == AttemptStatus.IN_PROGRESS), None)
     left = None if exam.max_attempts is None else max(0, exam.max_attempts - len(attempts))
     return render_template("join/exam.html", guest=guest, exam=exam, attempts=attempts, open_attempt=open_attempt,
-                           left=left, is_open=is_open(exam), pool=deps.exams().pool_size(exam.id))
+                           left=left, is_open=is_open(exam), opens_in=opens_in(exam), pool=deps.exams().pool_size(exam.id))
 
 
 @bp.post("/join/start")

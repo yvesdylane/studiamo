@@ -32,7 +32,7 @@ from src.base.ServiceErrors import ServiceError
 from src.content.StudiamoMarkdown import render
 from src.exam.models.Exam import ExamKind
 from src.exam.service.ExamErrors import ExamNotOpenError, ExamNotPublishedError
-from src.exam.service.ExamService import is_open
+from src.exam.service.ExamService import is_open, opens_in
 from src.exercise.service.ExerciseErrors import ExerciseNotPublishedError
 from src.question.models.Question import QuestionType
 from src.web import deps
@@ -138,6 +138,7 @@ def exam(exam_id: int):
     check = deps.entry_checks().get_for(exam_id, student_id=g.user.id) if full.entry_check and g.user and "student" in g.roles else None
     return render_template("tests/exam.html", exam=exam, course=course, editor=editor, attempts=attempts, mark=mark,
                            open_attempt=open_attempt, left=left, is_open=is_open(full, now), now=now,
+                           opens_in=opens_in(full, now),
                            entry_check=full.entry_check, check=check,
                            pool=deps.exams().pool_size(exam_id))
 

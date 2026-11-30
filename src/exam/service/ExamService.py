@@ -49,6 +49,14 @@ def _now() -> datetime:
     return datetime.now(UTC)
 
 
+def opens_in(exam: Exam | ExamRead | ExamPublic, at: datetime | None = None) -> int | None:
+    """Seconds until a published exam opens, or None when it is not waiting to open."""
+    at = at or _now()
+    if not exam.published or exam.kind == ExamKind.SYSTEM or not exam.opens_at or exam.opens_at <= at:
+        return None
+    return int((exam.opens_at - at).total_seconds()) + 1
+
+
 def is_open(exam: Exam | ExamRead | ExamPublic, at: datetime | None = None) -> bool:
     """True when a student may start the exam at `at` (default: now)."""
     if not exam.published:

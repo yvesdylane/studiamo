@@ -17,7 +17,7 @@ import os
 from datetime import UTC, datetime
 from zoneinfo import ZoneInfo
 
-from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
+from flask import Blueprint, Response, abort, flash, g, jsonify, redirect, render_template, request, url_for
 from flask_babel import gettext as _
 from pydantic import ValidationError
 
@@ -29,6 +29,7 @@ from src.content.StudiamoMarkdown import render
 from src.exam.dto.ExamDto import ExamCreate, ExamUpdate
 from src.exam.dto.ExamQuestionDto import ExamQuestionBase
 from src.exam.models.Exam import ExamKind
+from src.exam.service.ExamService import is_open
 from src.exercise.dto.ExerciseDto import ExerciseCreate, ExerciseUpdate
 from src.exercise.dto.ExerciseQuestionDto import ExerciseQuestionBase
 from src.question.dto.QuestionDto import QuestionCreate, QuestionUpdate
@@ -515,6 +516,8 @@ def exam_results(exam_id: int):
     from src.exam.service.GuestService import GuestService
 
     attempts = deps.attempts().list_attempts_for_exam(exam_id)
+    if request.args.get("stamp"):      # the page asks every few seconds whether anything changed
+        return jsonify(stamp=results_stamp(attempts))
     names, guests = {}, {}
     for a in attempts:
         if a.guest_id is not None and a.guest_id not in guests:
@@ -527,7 +530,75 @@ def exam_results(exam_id: int):
     unsent = sum(1 for a in attempts if a.guest_id and a.status.value == "graded" and not guests[a.guest_id].results_sent_at)
     return render_template("studio/exam_results.html", exam=exam, course=course, attempts=attempts, names=names,
                            guests=guests, unsent=unsent, marks=deps.progress().exam_results(exam_id),
-                           integrity={a.id: integrity_summary(a) for a in attempts})
+                           integrity={a.id: integrity_summary(a) for a in attempts},
+                           stamp=results_stamp(attempts),
+                           live=is_open(exam) or any(a.status.value == "in_progress" for a in attempts))
+
+
+def results_stamp(attempts) -> str:
+    """Changes whenever an attempt starts, is submitted or graded, or records an event."""
+    import hashlib
+
+    seen = [(a.id, a.status.value, a.score_pct, len(a.integrity_events or []), a.auto_submitted) for a in attempts]
+    return hashlib.sha1(repr(seen).encode()).hexdigest()[:16]
+
+
+@bp.get("/exams/<int:exam_id>/results.xlsx")
+def export_results(exam_id: int):
+    """Every attempt at the exam as an Excel sheet."""
+    import io
+    import re
+
+    from openpyxl import Workbook
+    from openpyxl.styles import Font, PatternFill
+    from openpyxl.utils import get_column_letter
+
+    from src.exam.service.GuestService import GuestService
+
+    exam, course = _exam_and_course(exam_id)
+    zone = tz()
+    guests, users = {}, {}
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Results"
+    head = [_("Name"), _("Email"), _("Type"), _("Attempt"), _("Status"), _("Score (%)"), _("Points"), _("Out of"),
+            _("Started"), _("Submitted"), _("Time (min)"), _("During the exam"), _("Check")]
+    ws.append(head)
+    for cell in ws[1]:
+        cell.font = Font(bold=True, color="FFFFFF")
+        cell.fill = PatternFill("solid", fgColor="5B2A86")
+    for a in deps.attempts().list_attempts_for_exam(exam_id):
+        if a.guest_id is not None:
+            if a.guest_id not in guests:
+                guests[a.guest_id] = GuestService(deps.db()).get(a.guest_id)
+            who, kind = guests[a.guest_id], _("Guest")
+        else:
+            if a.student_id not in users:
+                try:
+                    users[a.student_id] = deps.users().get(a.student_id)
+                except ServiceError:
+                    users[a.student_id] = None
+            who, kind = users[a.student_id], _("Student")
+        info = integrity_summary(a)
+        ws.append([who.name if who else str(a.student_id), who.email if who else "", kind, a.attempt_no,
+                   a.status.value.replace("_", " "), a.score_pct, a.points_earned, a.points_possible,
+                   a.started_at.astimezone(zone).replace(tzinfo=None) if a.started_at else None,
+                   a.submitted_at.astimezone(zone).replace(tzinfo=None) if a.submitted_at else None,
+                   round(a.duration_seconds / 60, 1) if a.duration_seconds else None,
+                   info["text"], _("CHECK") if info["flagged"] else ""])
+    for row in ws.iter_rows(min_row=2):
+        for cell in row[8:10]:
+            cell.number_format = "yyyy-mm-dd hh:mm"
+    for i, width in enumerate((26, 32, 10, 9, 12, 11, 9, 9, 18, 18, 11, 60, 8), 1):
+        ws.column_dimensions[get_column_letter(i)].width = width
+    ws.freeze_panes = "A2"
+    ws.auto_filter.ref = ws.dimensions
+    buf = io.BytesIO()
+    wb.save(buf)
+    name = re.sub(r"[^A-Za-z0-9_-]+", "_", exam.title).strip("_") or f"exam_{exam_id}"
+    return Response(buf.getvalue(), mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    headers={"Content-Disposition": f'attachment; filename="{name}_results.xlsx"',
+                             "Cache-Control": "private, no-store"})
 
 
 EVENT_WORDS = {"left_window": ("left the exam", "left the exam {n} times"),

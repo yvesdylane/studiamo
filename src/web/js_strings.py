@@ -52,6 +52,7 @@ JS_STRINGS = [
     # tests/take.html
     N_("%(n)s question(s) have no answer. Submit anyway?"),
     N_("Question %(n)s of %(total)s"),
+    N_("Checked at %(time)s."),
     N_("Question %(n)s, answered"),
     N_("Question %(n)s, not answered"),
     # assistant.js

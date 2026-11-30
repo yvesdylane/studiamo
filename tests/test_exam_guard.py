@@ -11,6 +11,7 @@ are deleted at the end. Do not run it at the same time as another web test.
 from __future__ import annotations
 
 import os
+import io
 import re
 import sys
 import tempfile
@@ -163,6 +164,36 @@ def main() -> int:
         t.check("guest who left via Back", "chose to leave (submitted)" in page and "tried to go back" in page)
         t.check("an attempt without events says so", "nothing recorded" in page)
         t.check("timeline available on hover", re.search(r'title="\d\d:\d\d:\d\d  started fullscreen', page) is not None)
+
+        t.section("results refresh and Excel export")
+        res = f"/studio/exams/{exam_id}/results"
+        page = lec.get(res).get_data(as_text=True)
+        t.check("results page is live while the exam is open", 'id="live-note"' in page and "EXPORT TO EXCEL" in page)
+        before = lec.get(res + "?stamp=1").get_json()["stamp"]
+        t.check("the stamp on the page matches", f'data-stamp="{before}"' in page)
+        s4.post(f"/exams/attempts/0/event", data={"csrf_token": "x", "event": "copy"})   # nothing changes
+        t.check("stamp unchanged when nothing happened", lec.get(res + "?stamp=1").get_json()["stamp"] == before)
+        a5 = start(login(account("Eve Five")))
+        t.check("stamp changes when someone starts", lec.get(res + "?stamp=1").get_json()["stamp"] != before)
+        r = lec.get(res.replace("/results", "/results.xlsx"))
+        from openpyxl import load_workbook
+        sheet = load_workbook(io.BytesIO(r.data)).active
+        rows = list(sheet.iter_rows(values_only=True))
+        t.check("export is an Excel file named after the exam", r.status_code == 200 and "spreadsheetml" in r.mimetype
+                and f"Guarded_{run}_results.xlsx" in r.headers["Content-Disposition"])
+        t.check("one row per attempt, with names, emails and scores", len(rows) == 1 + db.fetch_all(
+                    "select count(*) n from exam_attempts where exam_id = :x", {"x": exam_id})[0]["n"]
+                and rows[0][0] == "Name" and any(r_[0] == "Ana One" and r_[1] == stu1.email for r_ in rows)
+                and any(r_[0] == "Gina Guest" and r_[2] == "Guest" for r_ in rows))
+        t.check("a student cannot export", s1.get(res.replace("/results", "/results.xlsx")).status_code in (302, 403, 404))
+
+        t.section("waiting for the exam to open")
+        db.execute(sa.text("update exams set opens_at = now() + interval '20 minutes' where id = :x"), {"x": exam_id})
+        page = s4.get(f"/exams/{exam_id}").get_data(as_text=True)
+        m = re.search(r'data-opens-in="(\d+)"', page)
+        t.check("student page counts down and reloads itself", m and 1100 < int(m.group(1)) <= 1201 and "opens-soon.js" in page)
+        page = g.get("/join/exam").get_data(as_text=True)
+        t.check("so does the guest page", 'data-opens-in="' in page and "opens-soon.js" in page)
 
         t.section("only the exam itself is guarded")
         page = s1.get(f"/exams/{exam_id}").get_data(as_text=True)

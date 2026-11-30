@@ -6,6 +6,8 @@
 <h1 class="pagetitle">{{ _('RESULTS') }}</h1>
 <p class="muted text-[0.95rem] mt-0 mx-0 mb-[8px]">{{ _('“During the exam” is what the exam page saw: leaving the tab or app, leaving full screen, going back, copy and paste. Point at it to see the times. A page cannot stop these, only notice them.') }}</p>
 <p class="lead2">{{ _('%(marks)s student%(value)s', marks=marks|length, value='s' if marks|length != 1) }}{% if guests %} {{ _('and %(guests)s guest%(value)s', guests=guests|length, value='s' if guests|length != 1) }}{% endif %} {{ _('took this exam.') }}{% if course %} <a class="underline text-accent" href="{{ url_for('studio_tests.grading', course_id=course.id) }}">{{ _('Answers waiting for grading »') }}</a>{% endif %}{% if exam.entry_check %} <a class="underline text-accent" href="{{ url_for('entry_check.waiting_room', exam_id=exam.id) }}">{{ _('Waiting room »') }}</a>{% endif %}</p>
+<div class="row gap-[14px] mb-[14px]"><a class="btn s o" href="{{ url_for('studio_tests.export_results', exam_id=exam.id) }}" download>{{ _('EXPORT TO EXCEL') }}</a>
+{% if live %}<span class="muted text-[0.95rem]" id="live-note" data-stamp="{{ stamp }}" data-url="{{ url_for('studio_tests.exam_results', exam_id=exam.id, stamp=1) }}">{{ _('Live: this page updates by itself when someone starts or submits.') }} <span data-when></span></span>{% endif %}</div>
 {% if guests %}<form method="post" action="{{ url_for('studio_tests.email_guest_results', exam_id=exam.id) }}" class="row gap-[14px]">{{ csrf_field() }}<button class="btn s" type="submit"{% if not unsent %} disabled{% endif %}>{{ _('EMAIL RESULTS TO GUESTS (%(unsent)s)', unsent=unsent) }}</button><span class="muted">{{ _('Sends each graded guest their score, once. %(value)s', value=_('Results are also sent as soon as they are graded.') if exam.guest_results == 'graded' else _('Guests get nothing until you press this.')) }}</span></form>{% endif %}
 </section>
 <section class="section pt-[8px]">
@@ -15,4 +17,19 @@
 <td class="py-[6px] px-[12px]">{% if a.status.value == 'submitted' %}<a class="btn xs" href="{{ url_for('studio_tests.grade', kind='exam', attempt_id=a.id) }}">{{ _('GRADE') }}</a>{% elif a.status.value == 'graded' %}<a class="btn xs ghost" href="{{ url_for('tests.result', kind='exam', attempt_id=a.id) }}">{{ _('ANSWERS') }}</a>{% endif %}</td></tr>{% endfor %}
 </tbody></table></div>{% else %}<p class="empty">{{ _('Nobody has taken this exam yet.') }}</p>{% endif %}
 </section>
+{% if live %}<script>
+/* refresh when an attempt starts, is submitted or graded, or records an event */
+(function () {
+  var note = document.getElementById("live-note"), when = note.querySelector("[data-when]");
+  function stamp() {
+    if (document.hidden) return;
+    fetch(note.dataset.url, { credentials: "same-origin" }).then(function (r) { return r.json(); }).then(function (d) {
+      when.textContent = tr("Checked at %(time)s.", { time: new Date().toLocaleTimeString() });
+      if (d.stamp !== note.dataset.stamp) location.reload();
+    }).catch(function () {});
+  }
+  setInterval(stamp, 10000);
+  document.addEventListener("visibilitychange", stamp);
+})();
+</script>{% endif %}
 {% endblock %}

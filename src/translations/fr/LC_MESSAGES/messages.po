@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-30 10:27+0100\n"
+"POT-Creation-Date: 2026-11-30 12:41+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -1167,6 +1167,12 @@ msgstr "Recharger la page conserve votre tentative ; les réponses sont enregist
 
 msgid "CONTINUE YOUR ATTEMPT »"
 msgstr "CONTINUER VOTRE TENTATIVE »"
+
+msgid "This exam opens in"
+msgstr "Cet examen ouvre dans"
+
+msgid "Keep this page open: the Start button appears by itself."
+msgstr "Gardez cette page ouverte : le bouton Commencer apparaît tout seul."
 
 msgid "This exam is not open right now. Come back when it opens."
 msgstr "Cet examen n’est pas ouvert pour le moment. Revenez à son ouverture."
@@ -2348,6 +2354,12 @@ msgstr "Réponses en attente de correction »"
 msgid "Waiting room »"
 msgstr "Salle d’attente »"
 
+msgid "EXPORT TO EXCEL"
+msgstr "EXPORTER VERS EXCEL"
+
+msgid "Live: this page updates by itself when someone starts or submits."
+msgstr "En direct : cette page se met à jour toute seule quand quelqu’un commence ou envoie."
+
 #, python-format
 msgid "EMAIL RESULTS TO GUESTS (%(unsent)s)"
 msgstr "ENVOYER LES RÉSULTATS AUX INVITÉS (%(unsent)s)"
@@ -3523,6 +3535,10 @@ msgid "Question %(n)s of %(total)s"
 msgstr "Question %(n)s sur %(total)s"
 
 #, python-format
+msgid "Checked at %(time)s."
+msgstr "Vérifié à %(time)s."
+
+#, python-format
 msgid "Question %(n)s, answered"
 msgstr "Question %(n)s, répondue"
 
@@ -3729,6 +3745,45 @@ msgstr "Nouveau code créé : l’ancien ne fonctionne plus."
 
 msgid "Exam deleted."
 msgstr "Examen supprimé."
+
+msgid "Name"
+msgstr "Nom"
+
+msgid "Email"
+msgstr "E-mail"
+
+msgid "Type"
+msgstr "Type"
+
+msgid "Attempt"
+msgstr "Tentative"
+
+msgid "Status"
+msgstr "Statut"
+
+msgid "Score (%)"
+msgstr "Score (%)"
+
+msgid "Out of"
+msgstr "Sur"
+
+msgid "Started"
+msgstr "Commencé"
+
+msgid "Time (min)"
+msgstr "Durée (min)"
+
+msgid "During the exam"
+msgstr "Pendant l’examen"
+
+msgid "Check"
+msgstr "À vérifier"
+
+msgid "Guest"
+msgstr "Invité"
+
+msgid "Student"
+msgstr "Étudiant"
 
 #, python-format
 msgid "Results emailed to %(sent)s guest%(value)s."
