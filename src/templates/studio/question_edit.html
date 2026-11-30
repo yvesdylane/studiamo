@@ -5,7 +5,7 @@
 {% set qtype = form.type if form.type is string else form.type.value %}
 <section class="wrap">
 <p class="crumbs"><a href="{{ url_for('studio.index') }}">{{ _('STUDIO') }}</a> / {% if course %}<a href="{{ url_for('studio.course', course_id=course.id) }}">{{ course.code }}</a> / <a href="{{ url_for('studio_tests.bank', course_id=course.id) }}">{{ _('QUESTIONS') }}</a>{% else %}<a href="{{ url_for('studio.index') }}#my-exams">{{ _('EXAMS WITHOUT A COURSE') }}</a> {{ _('/ QUESTION') }}{% endif %} / {{ _('EDIT') if question else _('NEW') }}</p>
-<h1 class="pagetitle">{{ {'mcq': _('MULTIPLE CHOICE QUESTION'), 'short_answer': _('SHORT ANSWER QUESTION'), 'code': _('CODE QUESTION')}[qtype] }}</h1>
+<h1 class="pagetitle">{{ {'mcq': _('MULTIPLE CHOICE QUESTION'), 'short_answer': _('SHORT ANSWER QUESTION'), 'essay': _('ESSAY QUESTION'), 'code': _('CODE QUESTION')}[qtype] }}</h1>
 </section>
 <form id="qform" method="post" class="section pt-[8px]" novalidate>
 {{ csrf_field() }}<input type="hidden" name="type" value="{{ qtype }}"><input type="hidden" name="add_to" value="{{ add_to }}">
@@ -20,6 +20,19 @@
 </div>
 <button type="button" class="btn xs ghost mt-[10px]" id="add-opt">{{ _('+ ADD ANSWER') }}</button>
 <p class="muted text-[0.9375rem] mt-[8px]">{{ _('Several ticks make it a "choose every correct answer" question. Scoring is all or nothing.') }}</p>
+</fieldset>
+{% elif qtype in ('short_answer', 'essay') %}
+<fieldset class="card p-[16px] min-w-0 form gap-[12px]" id="marking"><legend class="lab">{{ _('AUTOMATIC MARKING (OPTIONAL)') }}</legend>
+<div class="field"><label class="lab block" for="model-answers">{{ _('MODEL ANSWERS · SEPARATE THEM WITH AN EMPTY LINE') }}</label>
+<textarea id="model-answers" name="model_answers" class="input block w-full mt-[4px] min-h-[110px]" placeholder="{{ _('Encapsulation is bundling the data and the methods that use it in one object, and hiding the details.') }}">{{ model_answers_text }}</textarea></div>
+<div class="field"><label class="lab block" for="keywords">{% if qtype == 'essay' %}{{ _('KEY POINTS, ONE PER LINE: KEY POINT | WORDS THAT SHOW IT | MARKS') }}{% else %}{{ _('KEY WORDS, ONE PER LINE: WORD* | OTHER WAYS TO SAY IT | WEIGHT') }}{% endif %}</label>
+<textarea id="keywords" name="keywords" class="input block w-full mt-[4px] font-mono min-h-[110px]" placeholder="{% if qtype == 'essay' %}defines encapsulation | encapsulation, bundling | 2&#10;gives an example | for example, e.g. | 1{% else %}bundling* | bundle, grouping&#10;data&#10;methods* | functions, procedures&#10;hiding* | information hiding, hide{% endif %}">{{ keywords_text }}</textarea></div>
+{% if qtype == 'essay' %}
+<p class="muted text-[0.9375rem] m-0">{{ _("An essay is marked on the key points it covers: each point found earns its marks, in proportion to the question's points. A lecturer always confirms the mark before the student sees it.") }}</p>
+{% else %}
+<p class="muted text-[0.9375rem] m-0">{{ _('The mark is 40%% how close the answer is to a model answer and 60%% the key words it contains. A star marks an important key word: without it the answer gets at most half the points. Small spelling slips, accents and capitals are forgiven. Marks close to half, or where the two disagree, are left for you to check.') }}</p>
+{% endif %}
+<p class="muted text-[0.9375rem] m-0">{{ _('Leave both empty to mark every answer by hand. Students see the key words found and missed, and the first model answer, in their review.') }}</p>
 </fieldset>
 {% elif qtype == 'code' %}
 <div class="row"><label class="lab" for="lang">{{ _('LANGUAGE') }}</label><select class="input" id="lang" name="code_language">{% for l in languages %}<option value="{{ l.value }}"{% if (form.code_language or '') == l.value %} selected{% endif %}>{{ l.value }}</option>{% endfor %}</select></div>

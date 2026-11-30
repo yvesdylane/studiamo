@@ -13,8 +13,9 @@ Tools: get_markdown_guide, list_courses, check_markdown, read_note,
 create_topic, save_note, submit_note_for_review, create_exam, list_exams.
 Prompt: convert_notes.
 
-create_exam makes the lecturer's own multiple-choice questions and a
-scheduled exam from them, the same as Studio > New exam: with a course, or on
+create_exam makes the lecturer's own questions (multiple choice, short
+answers and essays, the written ones with model answers and key words for
+automatic marking) and a scheduled exam from them, the same as Studio > New exam: with a course, or on
 its own for students who join with its code. Lecturers publish their own
 scheduled exams without review, so it can be published right away.
 """
@@ -29,6 +30,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from flask import Blueprint, Response, current_app, jsonify, request, url_for
+from pydantic import ValidationError
 
 from src.base.ServiceErrors import ServiceError
 from src.content.StudiamoMarkdown import render
@@ -58,7 +60,7 @@ INSTRUCTIONS = (
     '("""python ... """ that readers can run), file trees, live diagrams and note boxes. Read get_markdown_guide '
     "before writing, check your result with check_markdown, then save it with save_note. Saved notes are drafts: "
     "an admin reviews them before students see them. Keep the author's content and meaning; only change the form. "
-    "create_exam makes multiple-choice questions and a scheduled exam from them (times are in the platform's time "
+    "create_exam makes questions (multiple choice, short answers, essays) and a scheduled exam from them (times are in the platform's time "
     "zone unless they carry an offset); list_exams shows the lecturer's exams and their join codes."
 )
 
@@ -99,7 +101,11 @@ TOOLS = [
      "description": "Send a draft note to the admins for review (they publish it and set its exp).",
      "inputSchema": _schema({"note_id": {"type": "integer"}}, ["note_id"])},
     {"name": "create_exam", "title": "Create an exam",
-     "description": "Create multiple-choice questions and a scheduled exam made of them. Without course_id the exam is on its own: "
+     "description": "Create questions and a scheduled exam made of them. A question is multiple choice (options + correct), "
+                    "a short answer or an essay. Give written ones model_answers and keywords so they are marked automatically: "
+                    "a short answer by 40% closeness to a model answer and 60% key words found (an important key word missing "
+                    "caps it at half marks); an essay by its key points, each keyword's weight being its marks, always confirmed "
+                    "by a lecturer. Without course_id the exam is on its own: "
                     "students and guests join it with its code (join='anyone', or 'list' for only allowed_emails). "
                     "Give the start as opens_at (ISO 8601; without an offset it is the platform's local time) or opens_in_minutes, "
                     "and the end as closes_at or open_for_minutes (default 120). duration_minutes is the time each student has. "
@@ -108,12 +114,22 @@ TOOLS = [
      "inputSchema": _schema({
          "title": {"type": "string", "maxLength": 200},
          "questions": {"type": "array", "minItems": 1, "maxItems": MAX_EXAM_QUESTIONS, "items": {
-             "type": "object", "additionalProperties": False, "required": ["question", "options", "correct"],
+             "type": "object", "additionalProperties": False, "required": ["question"],
              "properties": {
+                 "type": {"type": "string", "enum": ["mcq", "short_answer", "essay"], "default": "mcq"},
                  "question": {"type": "string", "description": "The question, in Studiamo Markdown"},
                  "options": {"type": "array", "minItems": 2, "maxItems": 10, "items": {"type": "string"}},
                  "correct": {"type": "array", "minItems": 1, "items": {"type": "integer", "minimum": 0},
                              "description": "0-based positions of the correct options"},
+                 "model_answers": {"type": "array", "maxItems": 10, "items": {"type": "string"},
+                                   "description": "Short answers and essays: answers that earn full marks"},
+                 "keywords": {"type": "array", "maxItems": 60, "description": "Short answers: key words; essays: key points", "items": {
+                     "type": "object", "additionalProperties": False, "required": ["label"], "properties": {
+                         "label": {"type": "string", "maxLength": 120},
+                         "words": {"type": "array", "maxItems": 20, "items": {"type": "string"},
+                                   "description": "Other ways to say it (synonyms, French or English)"},
+                         "weight": {"type": "number", "exclusiveMinimum": 0, "maximum": 100, "default": 1},
+                         "important": {"type": "boolean", "default": False}}}},
                  "explanation": {"type": "string", "description": "Shown to students after grading (optional)"},
                  "points": {"type": "number", "exclusiveMinimum": 0, "default": 1}}}},
          "opens_at": {"type": "string"}, "opens_in_minutes": {"type": "integer", "minimum": 0},
@@ -186,9 +202,14 @@ def _exam_times(args: dict) -> tuple[datetime, datetime]:
     return opens, closes
 
 
-def _mcq(item, n: int) -> QuestionCreate:
+def _question(item, n: int) -> QuestionCreate:
     if not isinstance(item, dict):
         raise McpError(-32602, f"Question {n}: give an object with question, options and correct")
+    kind = item.get("type") or "mcq"
+    if kind in ("short_answer", "essay"):
+        return _written(item, n, kind)
+    if kind != "mcq":
+        raise McpError(-32602, f"Question {n}: type is mcq, short_answer or essay")
     body = str(item.get("question", "")).strip()
     options = [str(o).strip() for o in item.get("options") or []]
     correct = item.get("correct")
@@ -203,6 +224,21 @@ def _mcq(item, n: int) -> QuestionCreate:
                           explanation_md=str(item.get("explanation") or "").strip() or None,
                           allow_multiple=len(correct) > 1,
                           options=[QuestionOptionCreate(label=o, is_correct=i in correct) for i, o in enumerate(options)])
+
+
+def _written(item: dict, n: int, kind: str) -> QuestionCreate:
+    body = str(item.get("question", "")).strip()
+    if not body:
+        raise McpError(-32602, f"Question {n} has no text")
+    if item.get("options") or item.get("correct"):
+        raise McpError(-32602, f"Question {n}: only multiple-choice questions have options")
+    try:
+        return QuestionCreate(type=QuestionType(kind), body_md=body, points=float(item.get("points") or 1),
+                              explanation_md=str(item.get("explanation") or "").strip() or None,
+                              model_answers=[str(m) for m in item.get("model_answers") or []],
+                              keywords=item.get("keywords") or [])
+    except ValidationError as exc:
+        raise McpError(-32602, f"Question {n}: " + "; ".join(e["msg"] for e in exc.errors())) from None
 
 
 def _exam_info(exam) -> dict:
@@ -240,7 +276,7 @@ def _create_exam(user, args: dict) -> dict:
     if join == "list" and not any("@" in e for e in emails):
         raise McpError(-32602, "join='list' needs allowed_emails")
     opens, closes = _exam_times(args)
-    questions = [_mcq(item, n) for n, item in enumerate(items, 1)]   # check them all before saving any
+    questions = [_question(item, n) for n, item in enumerate(items, 1)]   # check them all before saving any
     shuffle = args.get("shuffle", True) is not False
     duration = int(args["duration_minutes"]) if args.get("duration_minutes") else None
     exam_data = ExamCreate(course_id=course_id, kind=ExamKind.SCHEDULED, title=title, opens_at=opens, closes_at=closes,

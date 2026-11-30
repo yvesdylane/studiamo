@@ -24,6 +24,7 @@ Lecturers write notes, exercises and exams. Students read, practise, earn exp an
 ### For students
 - **Notes** with runnable code, diagrams and comparisons, written in [Studiamo Markdown](docs/studiamo-markdown.md).
 - **Exercises and exams** with automatic marking for multiple-choice questions, and a review of every answer with its explanation.
+- **Short answers and typed essays marked automatically** against the lecturer's model answers and key words (spelling slips and accents forgiven). Unsure marks and every essay go to the lecturer with a suggested mark; students see the key words they found and missed.
 - **Exp, levels and ranks** (F1 to S5), daily tasks, streaks, badges, a leaderboard with privacy settings, and a seven-axis skill graph.
 - **Join an exam with a code**, with or without an account: guests get a link to the exam by email.
 
@@ -120,11 +121,10 @@ Services take and return DTOs and raise errors from `src/base/ServiceErrors.py`;
 
 ## Roadmap
 
-Next is the exam simulator:
-- a catalogue of official exams and their papers;
-- a question bank tagged by exam, paper and year;
-- short answers marked by similarity and key words;
-- typed essays;
+Done: a catalogue of official exams and their papers; a question bank tagged by exam, paper and year; short answers and essays marked by similarity and key words.
+
+Next is the rest of the exam simulator:
+- loading past papers with AI;
 - mock papers of one year or mixed;
 - real grades (A–E/U, marks out of 20);
 - a review that explains every mistake;

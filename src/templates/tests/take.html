@@ -53,6 +53,10 @@
 {% elif q.type.value == 'short_answer' %}
 <label class="lab" for="a{{ q.id }}">{{ _('YOUR ANSWER') }}</label>
 <textarea id="a{{ q.id }}" name="q{{ q.id }}" rows="4" class="input w-full mt-[4px]"></textarea>
+{% elif q.type.value == 'essay' %}
+<label class="lab" for="a{{ q.id }}">{{ _('YOUR ESSAY') }}</label>
+<textarea id="a{{ q.id }}" name="q{{ q.id }}" rows="14" class="input w-full mt-[4px] max-[600px]:min-h-[50vh]" data-word-count="w{{ q.id }}"></textarea>
+<p class="muted text-[0.9375rem] mt-[6px] mb-0"><span id="w{{ q.id }}" aria-live="polite">0</span> {{ _('words · marked on the key points you cover, then checked by a lecturer') }}</p>
 {% else %}
 <label class="lab" for="a{{ q.id }}">{{ _('YOUR CODE · %(value)s', value=q.code_language.value|upper) }}</label>
 <textarea id="a{{ q.id }}" name="q{{ q.id }}" rows="10" class="input code-answer w-full mt-[4px] [font:0.9375rem/1.6_ui-monospace,Menlo,Consolas,monospace]" spellcheck="false">{{ q.starter_code or '' }}</textarea>
@@ -143,6 +147,11 @@
       setTimeout(tick, 1000);
     })();
   }
+  /* essays: a live word count under the box */
+  form.querySelectorAll("textarea[data-word-count]").forEach(function (box) {
+    var out = document.getElementById(box.dataset.wordCount);
+    box.addEventListener("input", function () { out.textContent = (box.value.match(/\S+/g) || []).length; });
+  });
 })();
 </script>
 {% if guarded %}<script src="{{ url_for('static', filename='js/exam-guard.js') }}"></script>{% endif %}

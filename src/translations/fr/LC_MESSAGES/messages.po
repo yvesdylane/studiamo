@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-30 21:12+0100\n"
+"POT-Creation-Date: 2026-11-30 23:08+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -2032,6 +2032,9 @@ msgstr "+ CHOIX MULTIPLE"
 msgid "+ SHORT ANSWER"
 msgstr "+ RÉPONSE COURTE"
 
+msgid "+ ESSAY"
+msgstr "+ DISSERTATION"
+
 msgid "+ CODE"
 msgstr "+ CODE"
 
@@ -2047,6 +2050,9 @@ msgstr "choix multiple"
 
 msgid "short answer"
 msgstr "réponse courte"
+
+msgid "essay"
+msgstr "dissertation"
 
 msgid "code"
 msgstr "code"
@@ -2134,6 +2140,9 @@ msgstr "QCM"
 
 msgid "SHORT"
 msgstr "COURTE"
+
+msgid "ESSAY"
+msgstr "DISSERTATION"
 
 msgid "CODE"
 msgstr "CODE"
@@ -2704,8 +2713,15 @@ msgstr "POINTS"
 msgid "QUESTION ID %(qid)s"
 msgstr "QUESTION N° %(qid)s"
 
+#, python-format
+msgid "suggested: %(value)s"
+msgstr "suggéré : %(value)s"
+
 msgid "The maximum for each question is shown in its heading on the left."
 msgstr "Le maximum de chaque question est indiqué dans son titre à gauche."
+
+msgid "Suggested marks come from the model answer and the key words found; change them where you disagree."
+msgstr "Les notes suggérées viennent de la réponse modèle et des mots clés trouvés ; changez-les si vous n’êtes pas d’accord."
 
 msgid "COMMENT FOR THE STUDENT (OPTIONAL)"
 msgstr "COMMENTAIRE POUR L’ÉTUDIANT (FACULTATIF)"
@@ -2945,6 +2961,9 @@ msgstr "QUESTION À CHOIX MULTIPLE"
 msgid "SHORT ANSWER QUESTION"
 msgstr "QUESTION À RÉPONSE COURTE"
 
+msgid "ESSAY QUESTION"
+msgstr "QUESTION DE DISSERTATION"
+
 msgid "CODE QUESTION"
 msgstr "QUESTION DE CODE"
 
@@ -2965,6 +2984,31 @@ msgstr "+ AJOUTER UNE RÉPONSE"
 
 msgid "Several ticks make it a \"choose every correct answer\" question. Scoring is all or nothing."
 msgstr "Plusieurs cases cochées en font une question « choisissez toutes les bonnes réponses ». La notation est tout ou rien."
+
+msgid "AUTOMATIC MARKING (OPTIONAL)"
+msgstr "CORRECTION AUTOMATIQUE (FACULTATIF)"
+
+msgid "MODEL ANSWERS · SEPARATE THEM WITH AN EMPTY LINE"
+msgstr "RÉPONSES MODÈLES · SÉPAREZ-LES PAR UNE LIGNE VIDE"
+
+msgid "Encapsulation is bundling the data and the methods that use it in one object, and hiding the details."
+msgstr "L’encapsulation regroupe les données et les méthodes qui les utilisent dans un objet, et en cache les détails."
+
+msgid "KEY POINTS, ONE PER LINE: KEY POINT | WORDS THAT SHOW IT | MARKS"
+msgstr "POINTS CLÉS, UN PAR LIGNE : POINT CLÉ | MOTS QUI LE MONTRENT | POINTS"
+
+msgid "KEY WORDS, ONE PER LINE: WORD* | OTHER WAYS TO SAY IT | WEIGHT"
+msgstr "MOTS CLÉS, UN PAR LIGNE : MOT* | AUTRES FAÇONS DE LE DIRE | POIDS"
+
+msgid "An essay is marked on the key points it covers: each point found earns its marks, in proportion to the question's points. A lecturer always confirms the mark before the student sees it."
+msgstr "Une dissertation est notée sur les points clés qu’elle traite : chaque point trouvé rapporte ses points, en proportion des points de la question. Un enseignant confirme toujours la note avant que l’étudiant la voie."
+
+#, python-format
+msgid "The mark is 40%% how close the answer is to a model answer and 60%% the key words it contains. A star marks an important key word: without it the answer gets at most half the points. Small spelling slips, accents and capitals are forgiven. Marks close to half, or where the two disagree, are left for you to check."
+msgstr "La note est à 40 %% la proximité avec une réponse modèle et à 60 %% les mots clés présents. Une étoile marque un mot clé important : sans lui, la réponse obtient au plus la moitié des points. Les petites fautes d’orthographe, les accents et les majuscules sont pardonnés. Les notes proches de la moitié, ou quand les deux ne concordent pas, vous sont laissées à vérifier."
+
+msgid "Leave both empty to mark every answer by hand. Students see the key words found and missed, and the first model answer, in their review."
+msgstr "Laissez les deux vides pour corriger chaque réponse à la main. Les étudiants voient les mots clés trouvés et manqués, et la première réponse modèle, dans leur correction."
 
 msgid "STARTER CODE (OPTIONAL)"
 msgstr "CODE DE DÉPART (FACULTATIF)"
@@ -3334,6 +3378,12 @@ msgstr "Choisissez une réponse."
 
 msgid "YOUR ANSWER"
 msgstr "VOTRE RÉPONSE"
+
+msgid "YOUR ESSAY"
+msgstr "VOTRE DISSERTATION"
+
+msgid "words · marked on the key points you cover, then checked by a lecturer"
+msgstr "mots · notée sur les points clés traités, puis vérifiée par un enseignant"
 
 #, python-format
 msgid "YOUR CODE · %(value)s"

@@ -7,6 +7,7 @@ from decimal import Decimal
 from typing import TYPE_CHECKING
 
 import sqlalchemy as sa
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from src.base.Base import Base, IntPK, NowTS, pg_enum
@@ -20,6 +21,7 @@ class QuestionType(str, enum.Enum):
     MCQ = "mcq"
     SHORT_ANSWER = "short_answer"
     CODE = "code"
+    ESSAY = "essay"
 
 
 class CodeLanguage(str, enum.Enum):
@@ -69,6 +71,9 @@ class Question(Base):
     bank_status: Mapped[str] = mapped_column(sa.String(10), server_default="approved")  # approved | pending | rejected
     bank_comment: Mapped[str | None] = mapped_column(sa.Text)
     starter_code: Mapped[str | None] = mapped_column(sa.Text)
+    # written answers (migration 0025): marked against these; both empty -> by hand
+    model_answers: Mapped[list] = mapped_column(JSONB, server_default="[]")   # [text]
+    keywords: Mapped[list] = mapped_column(JSONB, server_default="[]")        # [{label, words, weight, important}]
     created_at: Mapped[NowTS]
 
     options: Mapped[list[QuestionOption]] = relationship(

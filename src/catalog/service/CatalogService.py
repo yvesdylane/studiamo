@@ -150,7 +150,7 @@ def fits(question, paper: PaperNode | OfficialPaper | None) -> list[str]:
         problems.append(f"\"{section}\" is not a section of this paper ({', '.join(sections)}).")
     elif section in sections:
         kind = sections[section].get("type")
-        if kind in ("mcq", "code") and qtype != kind or kind in ("short_answer", "essay") and qtype != "short_answer":
+        if kind in ("mcq", "code", "short_answer", "essay") and qtype != kind:
             problems.append(f"{section} is a {kind.replace('_', ' ')} section; this is a {qtype.replace('_', ' ')} question.")
     return problems
 
