@@ -548,6 +548,9 @@ def _exam_page(course, exam, kind, error):
         bank = deps.questions().list(author_id=g.user.id if not (exam and deps.is_admin()) else exam.created_by,
                                      active_only=True, limit=100)
     chosen = {q.question_id: q.points for q in exam.questions} if exam else {}
+    # the bank shows 100 questions: add the chosen ones it missed, or saving would drop them from the pool
+    shown = {q.id for q in bank}
+    bank = list(bank) + [deps.questions().get(qid) for qid in chosen if qid not in shown]
     return render_template(
         "studio/exam_edit.html", course=course, exam=exam, kind=kind, error=error, bank=bank, chosen=chosen,
         topics=_course_topics(course.id) if course else [], chosen_topics={t.topic_id for t in exam.topics} if exam else set(),

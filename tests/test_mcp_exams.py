@@ -128,6 +128,26 @@ def main() -> int:
         t.check("two correct options -> allow_multiple", db.fetch_all("select allow_multiple from questions where id = :q",
                                                                     {"q": info2["question_ids"][0]})[0]["allow_multiple"])
 
+        t.section("a pool: each student gets some questions at random")
+        err, _unused = call(key, "create_exam", {"title": "Bad", "questions": [mcq(1), mcq(2)], "questions_per_attempt": 3})
+        t.check("more per attempt than the pool -> error", err)
+        err, text = call(key, "create_exam", {"title": f"Pool {run}", "questions": [mcq(i) for i in range(1, 151)],
+                                              "opens_in_minutes": 0, "questions_per_attempt": 30})
+        info3 = json.loads(text) if not err else {}
+        t.check("150 questions accepted (over the old 100)", not err and len(info3.get("question_ids", [])) == 150, text[:200])
+        t.check("30 per student", info3.get("questions_per_attempt") == 30)
+        if info3:
+            from src.attempt.service.AttemptService import AttemptService
+            from src.storage.MarkdownStore import LocalMarkdownStore
+            started = AttemptService(db, LocalMarkdownStore(tempfile.mkdtemp())).start_exam(lec.id, info3["exam_id"])
+            t.check("an attempt draws 30 of the 150", len(started.questions) == 30
+                    and {q.id for q in started.questions} <= set(info3["question_ids"]))
+            lc = app.test_client()
+            lc.post("/login", data={"csrf_token": token(lc, "/login"), "email": lec.email, "password": "correct-horse-9"})
+            page = lc.get(f"/studio/exams/{info3['exam_id']}").get_data(as_text=True)
+            t.check("the Studio page keeps all 150 chosen (bank shows 100)",
+                    sum(f'value="{q}" checked' in page for q in info3["question_ids"]) == 150)
+
         t.section("list_exams")
         err, text = call(key, "list_exams", {})
         listed = {e["exam_id"]: e for e in json.loads(text)}
