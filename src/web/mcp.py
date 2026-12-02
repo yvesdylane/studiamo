@@ -52,7 +52,7 @@ bp = Blueprint("mcp", __name__)
 PROTOCOL_VERSIONS = ("2025-06-18", "2025-03-26", "2024-11-05")
 SERVER_INFO = {"name": "studiamo", "title": "Studiamo notes", "version": "1.0.0"}
 MAX_NOTE_CHARS = 400_000
-MAX_EXAM_QUESTIONS = 100
+MAX_EXAM_QUESTIONS = 200
 GUIDE = Path(__file__).resolve().parents[2] / "docs" / "studiamo-markdown.md"
 
 INSTRUCTIONS = (
@@ -108,7 +108,8 @@ TOOLS = [
                     "by a lecturer. Without course_id the exam is on its own: "
                     "students and guests join it with its code (join='anyone', or 'list' for only allowed_emails). "
                     "Give the start as opens_at (ISO 8601; without an offset it is the platform's local time) or opens_in_minutes, "
-                    "and the end as closes_at or open_for_minutes (default 120). duration_minutes is the time each student has. "
+                    "and the end as closes_at or open_for_minutes (default 120). duration_minutes is the time each student has; "
+                    "questions_per_attempt draws that many questions at random from the pool for each student. "
                     "Published at once unless publish=false. Its exp and Xexp are set later by an admin (lecturers cannot); "
                     "students who took it then receive them. Returns the exam id, its join code and its Studio link.",
      "inputSchema": _schema({
@@ -135,6 +136,8 @@ TOOLS = [
          "opens_at": {"type": "string"}, "opens_in_minutes": {"type": "integer", "minimum": 0},
          "closes_at": {"type": "string"}, "open_for_minutes": {"type": "integer", "minimum": 1},
          "duration_minutes": {"type": "integer", "minimum": 1},
+         "questions_per_attempt": {"type": "integer", "minimum": 1,
+                                   "description": "How many questions each student gets, drawn at random from the pool (default: all)"},
          "course_id": {"type": "integer"},
          "join": {"type": "string", "enum": ["anyone", "list", "off"], "default": "anyone"},
          "allowed_emails": {"type": "array", "items": {"type": "string"}},
@@ -246,7 +249,8 @@ def _exam_info(exam) -> dict:
     return {"exam_id": exam.id, "title": exam.title, "course_id": exam.course_id,
             "opens_at": exam.opens_at.astimezone(tz).isoformat(timespec="minutes") if exam.opens_at else None,
             "closes_at": exam.closes_at.astimezone(tz).isoformat(timespec="minutes") if exam.closes_at else None,
-            "duration_minutes": exam.duration_minutes, "published": exam.published,
+            "duration_minutes": exam.duration_minutes, "questions_per_attempt": exam.questions_per_attempt,
+            "published": exam.published,
             "join_code": ExamService.display_code(exam.join_code) if exam.join_enabled and exam.join_code else None,
             "join_mode": exam.join_mode if exam.join_enabled else "off",
             "entry_check": exam.entry_check,
@@ -279,11 +283,15 @@ def _create_exam(user, args: dict) -> dict:
     questions = [_question(item, n) for n, item in enumerate(items, 1)]   # check them all before saving any
     shuffle = args.get("shuffle", True) is not False
     duration = int(args["duration_minutes"]) if args.get("duration_minutes") else None
+    per_attempt = int(args["questions_per_attempt"]) if args.get("questions_per_attempt") else None
+    if per_attempt is not None and not 1 <= per_attempt <= len(questions):
+        raise McpError(-32602, f"questions_per_attempt must be between 1 and {len(questions)} (the pool)")
     exam_data = ExamCreate(course_id=course_id, kind=ExamKind.SCHEDULED, title=title, opens_at=opens, closes_at=closes,
                            duration_minutes=duration, shuffle_questions=shuffle, shuffle_options=shuffle,
                            max_attempts=1, max_exp=0, question_ids=[0])   # an admin sets the exp
     ids = [deps.questions().create(q, author_id=user.id).id for q in questions]
-    exam = deps.exams().create(exam_data.model_copy(update={"question_ids": ids}), created_by=user.id)
+    exam = deps.exams().create(exam_data.model_copy(update={"question_ids": ids, "questions_per_attempt": per_attempt}),
+                              created_by=user.id)
     if join != "off" or args.get("entry_check"):
         exam = deps.exams().set_join(exam.id, enabled=join != "off", mode=join if join != "off" else "anyone",
                                      guest_results=guest_results, emails=emails, entry_check=bool(args.get("entry_check")))
