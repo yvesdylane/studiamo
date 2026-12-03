@@ -24,7 +24,7 @@ from pydantic import ValidationError
 from src.attempt.AttemptResultDto import ManualGrade
 from src.attempt.service import Grading, TextMarking
 from src.attempt.service.AttemptErrors import AttemptNotAwaitingGradingError, AttemptNotFoundError, ManualGradeInvalidError
-from src.base.ServiceErrors import ServiceError
+from src.base.ServiceErrors import NotFoundError, ServiceError
 from src.content.StudiamoMarkdown import render
 from src.exam.dto.ExamDto import ExamCreate, ExamUpdate
 from src.exam.dto.ExamQuestionDto import ExamQuestionBase
@@ -596,6 +596,71 @@ def results_stamp(attempts) -> str:
     return hashlib.sha1(repr(seen).encode()).hexdigest()[:16]
 
 
+@bp.post("/exams/<int:exam_id>/attempts/<int:attempt_id>/submit")
+def submit_for_student(exam_id: int, attempt_id: int):
+    """End an unfinished attempt now: it is graded on the answers its exam page saved."""
+    from src.attempt.service.AttemptErrors import AttemptAlreadySubmittedError
+
+    _exam_and_course(exam_id)
+    svc = deps.attempts()
+    try:
+        if svc.get_exam_attempt(attempt_id).exam_id != exam_id:
+            abort(404)
+        result = svc.submit_for_student(attempt_id)
+    except AttemptNotFoundError:
+        abort(404)
+    except AttemptAlreadySubmittedError:
+        flash(_("That attempt was already submitted."))
+    else:
+        flash(_("Attempt submitted: %(score)s%% on the answers saved so far.", score="%g" % (result.attempt.score_pct or 0))
+              if not result.pending_manual else _("Attempt submitted. Some answers wait for your grading."))
+    return redirect(url_for("studio_tests.exam_results", exam_id=exam_id))
+
+
+def _live():
+    from src.attempt.service.ExamLiveService import ExamLiveService
+
+    return ExamLiveService(deps.db())
+
+
+def _live_json(run):
+    from src.attempt.service.AttemptErrors import AttemptAlreadySubmittedError
+
+    try:
+        return jsonify(run())
+    except (AttemptNotFoundError, NotFoundError):
+        abort(404)
+    except AttemptAlreadySubmittedError:
+        return jsonify(error=_("This attempt is already submitted.")), 409
+    except ServiceError as exc:
+        return jsonify(error=str(exc)), 409
+
+
+@bp.post("/exams/<int:exam_id>/attempts/<int:attempt_id>/av")
+def live_request(exam_id: int, attempt_id: int):
+    """Ask a student's exam page for its camera (video), microphone (audio) or both."""
+    _exam_and_course(exam_id)
+    return _live_json(lambda: _live().request(exam_id, attempt_id, g.user.id, request.form.get("kind", "")))
+
+
+@bp.get("/exams/<int:exam_id>/av/<int:session_id>")
+def live_state(exam_id: int, session_id: int):
+    _exam_and_course(exam_id)
+    return _live_json(lambda: _live().get(exam_id, session_id))
+
+
+@bp.post("/exams/<int:exam_id>/av/<int:session_id>/answer")
+def live_answer(exam_id: int, session_id: int):
+    _exam_and_course(exam_id)
+    return _live_json(lambda: _live().answer(exam_id, session_id, request.form.get("sdp", "")))
+
+
+@bp.post("/exams/<int:exam_id>/av/<int:session_id>/stop")
+def live_stop(exam_id: int, session_id: int):
+    _exam_and_course(exam_id)
+    return _live_json(lambda: _live().stop(exam_id, session_id) or {"ok": True})
+
+
 @bp.get("/exams/<int:exam_id>/results.xlsx")
 def export_results(exam_id: int):
     """Every attempt at the exam as an Excel sheet."""
@@ -662,7 +727,9 @@ EVENT_WORDS = {"left_window": ("left the exam", "left the exam {n} times"),
                "page_closed": ("closed or reloaded the page", "closed or reloaded the page {n} times"),
                "copy": ("tried to copy", "tried to copy"), "paste": ("tried to paste", "tried to paste"),
                "context_menu": ("right-clicked", "right-clicked"),
-               "no_fullscreen": ("no full screen on this device", "no full screen on this device")}
+               "no_fullscreen": ("no full screen on this device", "no full screen on this device"),
+               "av_denied": ("refused the camera/microphone", "refused the camera/microphone"),
+               "av_failed": ("camera/microphone did not start", "camera/microphone did not start {n} times")}
 
 
 def integrity_summary(attempt) -> dict:
@@ -678,8 +745,10 @@ def integrity_summary(attempt) -> dict:
         parts.insert(0, "submitted automatically after leaving full screen")
     elif attempt.auto_submitted == "back":
         parts.insert(0, "chose to leave (submitted)")
+    elif attempt.auto_submitted == "lecturer":
+        parts.insert(0, "submitted by the lecturer")
     timeline = "\n".join(f"{e.get('at', '')[11:19]}  {e.get('type', '').replace('_', ' ')}" for e in events)
-    flagged = bool(attempt.auto_submitted or counts.get("left_window") or counts.get("page_closed")
+    flagged = bool(attempt.auto_submitted not in (None, "lecturer") or counts.get("left_window") or counts.get("page_closed") or counts.get("av_denied")
                    or counts.get("left_fullscreen", 0) > 1)
     started = counts.get("started_fullscreen") or counts.get("no_fullscreen")
     if not events:

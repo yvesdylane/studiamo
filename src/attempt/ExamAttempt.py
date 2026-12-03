@@ -61,7 +61,10 @@ class ExamAttempt(Base):
 
     # what happened while it was taken (migration 0020, src/static/js/exam-guard.js)
     integrity_events: Mapped[list] = mapped_column(JSONB, server_default="[]")
-    auto_submitted: Mapped[str | None] = mapped_column(sa.String(10))   # 'left' | 'back' | 'fullscreen'
+    auto_submitted: Mapped[str | None] = mapped_column(sa.String(10))   # 'left' | 'back' | 'fullscreen' | 'lecturer'
+    # the answers the exam page saved as the student worked (migration 0026)
+    draft_answers: Mapped[list] = mapped_column(JSONB, server_default="[]")
+    draft_saved_at: Mapped[datetime | None] = mapped_column(sa.DateTime(timezone=True))
 
     questions: Mapped[list[ExamAttemptQuestion]] = relationship(
         order_by="ExamAttemptQuestion.position", passive_deletes=True

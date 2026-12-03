@@ -4,6 +4,8 @@
 {% block header %}{% include "partials/topbar.html" %}{% endblock %}
 {% block content %}
 {% set guarded = kind == 'exam' and event_url %}
+{% set live = live_urls if kind == 'exam' and live_urls is defined else none %}
+{% set saved = started.draft if live and started.draft else {} %}
 {% if guarded %}
 <div id="guard-gate" class="guard-layer" role="dialog" aria-modal="true" aria-labelledby="gate-title">
 <div class="card guard-card">
@@ -18,25 +20,29 @@
 <li><strong>{{ _('Going back') }}</strong> {{ _('or leaving the page submits your exam.') }}</li>
 <li>{{ _('Copy, paste and right-click are switched off.') }}</li>
 <li>{{ _('Your lecturer sees what happened during your attempt.') }}</li>
+{% if live %}<li>{{ _('Your answers are saved as you go. If your time runs out or your lecturer ends the exam, what was saved counts.') }}</li>
+<li>{{ _('Your lecturer may turn on your camera and/or microphone during the exam to see or hear you live. A red sign shows while they do; otherwise both stay off.') }}</li>{% endif %}
 {% if deadline %}<li>{{ _('The timer keeps running whatever you do.') }}</li>{% endif %}
 </ul>
 <p data-gate-note class="muted text-[0.95rem]"></p>
+{% if live %}<div data-av-step hidden><p class="notice mb-[12px]" data-av-text>{{ _('First allow the camera and microphone for this exam. They stay off until your lecturer turns them on.') }}</p>
+<button type="button" class="btn" data-av-allow>{{ _('ALLOW CAMERA & MICROPHONE') }}</button></div>{% endif %}
 <button type="button" class="btn" data-gate-start>{{ _('START IN FULL SCREEN »') }}</button>
 </div></div>
 <div id="guard-modal" class="guard-layer" role="alertdialog" aria-modal="true" aria-labelledby="guard-modal-title" hidden>
 <div class="card guard-card"><h2 class="text-[1.8rem] text-accent mt-0 mx-0 mb-[10px]" id="guard-modal-title"></h2>
 <p class="text-[1.15rem] leading-[1.5]"></p><div class="row guard-buttons mt-[16px]"></div></div></div>
 {% endif %}
-<form id="take" method="post" action="{{ action }}" class="section pt-[28px] take max-[600px]:pt-[12px]" novalidate{% if kind == 'exam' and questions|length > 1 %} data-paged{% endif %}{% if guarded %} data-guard-url="{{ event_url }}" data-guard-strikes="1"{% endif %}>
+<form id="take" method="post" action="{{ action }}" class="section pt-[28px] take max-[600px]:pt-[12px]" novalidate{% if kind == 'exam' and questions|length > 1 %} data-paged{% endif %}{% if guarded %} data-guard-url="{{ event_url }}" data-guard-strikes="1"{% endif %}{% if live %} data-live-save="{{ live.save }}" data-live-status="{{ live.status }}" data-live-av="{{ live.av }}" data-ice="{{ config.ICE_SERVERS|tojson|forceescape }}"{% endif %}>
 {{ csrf_field() }}<input type="hidden" name="attempt_id" value="{{ started.attempt.id }}">
 <div class="row justify-between sticky top-[var(--header-h)] bg-bg z-[5] py-[10px] px-0 border-b-[3px] border-solid border-b-purple mb-[24px] border-t-0 border-r-0 border-l-0 max-[600px]:mb-[14px] max-[600px]:py-[6px] max-[600px]:gap-[8px]">
 <div><p class="crumbs m-0">{{ _('EXAM · ATTEMPT %(attempt_no)s', attempt_no=started.attempt.attempt_no) if kind == 'exam' else _('EXERCISE · ATTEMPT %(attempt_no)s', attempt_no=started.attempt.attempt_no) }}</p><h1 class="text-[2.125rem] text-accent max-[600px]:text-[1.25rem] max-[600px]:leading-[1.2]">{{ title|upper }}</h1></div>
 <div class="row">
-{% if deadline %}<p class="d text-[1.25rem] m-0 max-[600px]:text-[0.95rem]">{{ _('TIME LEFT') }} <span class="text-[1.875rem] text-accent max-[600px]:text-[1.375rem]" id="timer" data-deadline="{{ deadline.isoformat() }}" role="timer" aria-live="off">--:--</span></p>{% endif %}
+{% if deadline %}<p class="d text-[1.25rem] m-0 max-[600px]:text-[0.95rem]">{{ _('TIME LEFT') }} <span class="text-[1.875rem] text-accent max-[600px]:text-[1.375rem]" id="timer" data-remaining="{{ started.remaining if started.remaining is not none else 0 }}" role="timer" aria-live="off">--:--</span></p>{% endif %}
 <button class="btn s" type="submit">{{ _('SUBMIT »') }}</button>
 </div>
 </div>
-{% if started.resumed %}<p class="notice mb-[18px]">{{ _('You are continuing an attempt you started earlier.') }}</p>{% endif %}
+{% if started.resumed %}<p class="notice mb-[18px]">{{ _('You are continuing an attempt you started earlier.') }}{% if saved %} {{ _('Your saved answers are filled in.') }}{% endif %}</p>{% endif %}
 <ol class="list-none p-0 m-0 max-w-[900px]">
 {% for q in questions %}
 <li class="card mb-[24px] take-q" id="q-{{ q.id }}">
@@ -47,19 +53,19 @@
 <p class="muted text-[1rem] mt-[6px] mx-0 mb-[10px]">{{ _('Choose every correct answer.') if q.allow_multiple else _('Choose one answer.') }}</p>
 <div class="form gap-[10px]">
 {% for o in q.options %}
-<label class="check text-[1.1875rem] border-[2px] border-solid border-ink py-[12px] px-[14px] items-center max-[600px]:text-[1rem] max-[600px]:py-[10px] max-[600px]:px-[10px]"><input type="{{ 'checkbox' if q.allow_multiple else 'radio' }}" name="q{{ q.id }}" value="{{ o.id }}"><span class="min-w-0 [overflow-wrap:anywhere]"><span class="d text-accent">{{ 'ABCDEFGHIJ'[loop.index0] if loop.index0 < 10 else loop.index }}</span> {{ o.label }}</span></label>
+<label class="check text-[1.1875rem] border-[2px] border-solid border-ink py-[12px] px-[14px] items-center max-[600px]:text-[1rem] max-[600px]:py-[10px] max-[600px]:px-[10px]"><input type="{{ 'checkbox' if q.allow_multiple else 'radio' }}" name="q{{ q.id }}" value="{{ o.id }}"{% if saved.get(q.id) is not string and o.id in (saved.get(q.id) or []) %} checked{% endif %}><span class="min-w-0 [overflow-wrap:anywhere]"><span class="d text-accent">{{ 'ABCDEFGHIJ'[loop.index0] if loop.index0 < 10 else loop.index }}</span> {{ o.label }}</span></label>
 {% endfor %}
 </div>
 {% elif q.type.value == 'short_answer' %}
 <label class="lab" for="a{{ q.id }}">{{ _('YOUR ANSWER') }}</label>
-<textarea id="a{{ q.id }}" name="q{{ q.id }}" rows="4" class="input w-full mt-[4px]"></textarea>
+<textarea id="a{{ q.id }}" name="q{{ q.id }}" rows="4" class="input w-full mt-[4px]">{{ saved.get(q.id) if saved.get(q.id) is string else '' }}</textarea>
 {% elif q.type.value == 'essay' %}
 <label class="lab" for="a{{ q.id }}">{{ _('YOUR ESSAY') }}</label>
-<textarea id="a{{ q.id }}" name="q{{ q.id }}" rows="14" class="input w-full mt-[4px] max-[600px]:min-h-[50vh]" data-word-count="w{{ q.id }}"></textarea>
+<textarea id="a{{ q.id }}" name="q{{ q.id }}" rows="14" class="input w-full mt-[4px] max-[600px]:min-h-[50vh]" data-word-count="w{{ q.id }}">{{ saved.get(q.id) if saved.get(q.id) is string else '' }}</textarea>
 <p class="muted text-[0.9375rem] mt-[6px] mb-0"><span id="w{{ q.id }}" aria-live="polite">0</span> {{ _('words · marked on the key points you cover, then checked by a lecturer') }}</p>
 {% else %}
 <label class="lab" for="a{{ q.id }}">{{ _('YOUR CODE · %(value)s', value=q.code_language.value|upper) }}</label>
-<textarea id="a{{ q.id }}" name="q{{ q.id }}" rows="10" class="input code-answer w-full mt-[4px] [font:0.9375rem/1.6_ui-monospace,Menlo,Consolas,monospace]" spellcheck="false">{{ q.starter_code or '' }}</textarea>
+<textarea id="a{{ q.id }}" name="q{{ q.id }}" rows="10" class="input code-answer w-full mt-[4px] [font:0.9375rem/1.6_ui-monospace,Menlo,Consolas,monospace]" spellcheck="false">{{ saved.get(q.id) if saved.get(q.id) is string else (q.starter_code or '') }}</textarea>
 {% if q.test_cases %}<details class="mt-[10px]"><summary class="lab cursor-pointer">{{ _('EXAMPLES (%(test_cases)s)', test_cases=q.test_cases|length) }}</summary>
 {% for t in q.test_cases %}<div class="smd-compare my-[10px] mx-0"><figure><figcaption>{{ _('Input') }}</figcaption><pre><code>{{ t.input }}</code></pre></figure><figure><figcaption>{{ _('Expected output') }}</figcaption><pre><code>{{ t.expected_output }}</code></pre></figure></div>{% endfor %}
 </details>{% endif %}
@@ -138,9 +144,13 @@
   });
   var timer = document.getElementById("timer");
   if (timer) {
-    var end = new Date(timer.dataset.deadline).getTime(), warned = false;
+    /* counts down from the time left by the server's clock, with the page's own steady
+       clock (performance.now): the device's date and time do not matter. The live check
+       below corrects it every few seconds. */
+    var end = performance.now() + Number(timer.dataset.remaining) * 1000, warned = false;
+    window.examTimer = { sync: function (seconds) { end = performance.now() + Math.max(0, seconds) * 1000; } };
     (function tick() {
-      var left = Math.max(0, Math.round((end - Date.now()) / 1000));
+      var left = Math.max(0, Math.round((end - performance.now()) / 1000));
       timer.textContent = String(Math.floor(left / 60)).padStart(2, "0") + ":" + String(left % 60).padStart(2, "0");
       if (left <= 60 && !warned) { warned = true; timer.parentNode.setAttribute("aria-live", "assertive"); timer.style.color = "var(--danger)"; }
       if (left === 0) { window.timeUp = true; if (!sent) { sent = true; if (window.examGuard) window.examGuard.release(); form.submit(); } return; }
@@ -155,4 +165,7 @@
 })();
 </script>
 {% if guarded %}<script src="{{ url_for('static', filename='js/exam-guard.js') }}"></script>{% endif %}
+{% if live %}<div id="on-air" role="status" hidden style="position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:70;background:var(--danger);color:#fff;padding:8px 16px;font:1.05rem var(--font-display);box-shadow:4px 4px 0 var(--shadow)"></div>
+<div id="live-end" class="guard-layer" role="alertdialog" aria-modal="true" hidden><div class="card guard-card"><p class="text-[1.15rem] leading-[1.5]" data-text></p></div></div>
+<script src="{{ url_for('static', filename='js/exam-live.js') }}"></script>{% endif %}
 {% endblock %}

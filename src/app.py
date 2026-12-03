@@ -27,6 +27,21 @@ def get_db() -> Db:
     return current_app.extensions["db"]
 
 
+def _ice_servers() -> list:
+    import json
+
+    raw = os.getenv("WEBRTC_ICE_SERVERS", "").strip()
+    if raw:
+        try:
+            servers = json.loads(raw)
+            if isinstance(servers, list):
+                return servers
+        except ValueError:
+            pass
+        log.warning("WEBRTC_ICE_SERVERS is not a JSON list: using the default STUN servers")
+    return [{"urls": ["stun:stun.l.google.com:19302", "stun:stun.cloudflare.com:3478"]}]
+
+
 def create_app() -> Flask:
     load_dotenv()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s [%(name)s] %(message)s")
@@ -45,16 +60,21 @@ def create_app() -> Flask:
 
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
+    # live camera/microphone during exams (WebRTC): how browsers find a path to each other.
+    # STUN is enough on most networks; add a TURN server here for strict mobile/campus networks.
+    app.config["ICE_SERVERS"] = _ice_servers()
+
     db = Db.from_env()
     app.extensions["db"] = db
 
     if os.getenv("AUTO_MIGRATE", "1") != "0":
         upgrade_database(db)
 
-    from src.web import account, admin, admin_catalog, appearance, auth, charts, entry_check, google, i18n, join, learn, mcp, media, pages, security, studio, studio_tests, tests, verify
+    from src.web import account, admin, admin_catalog, appearance, auth, charts, entry_check, google, i18n, join, learn, mcp, media, pages, ratelimit, security, studio, studio_tests, tests, verify
 
     i18n.init_app(app)
     security.init_app(app)
+    ratelimit.init_app(app)        # after security: limits per account need g.user
     appearance.init_app(app)
     charts.init_app(app)
     app.register_blueprint(pages.bp)

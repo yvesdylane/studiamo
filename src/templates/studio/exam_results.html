@@ -13,8 +13,10 @@
 <section class="section pt-[8px]">
 {% if attempts %}<div class="card p-0 overflow-x-auto"><table class="w-full border-collapse text-[1.125rem]">
 <thead><tr class="bg-purple text-white font-display"><th class="text-left py-[10px] px-[16px]" scope="col">{{ _('STUDENT') }}</th><th scope="col">{{ _('ATTEMPT') }}</th><th scope="col">{{ _('STATUS') }}</th><th scope="col">{{ _('SCORE') }}</th><th scope="col">{{ _('TIME') }}</th><th class="text-left" scope="col">{{ _('DURING THE EXAM') }}</th><th scope="col"></th></tr></thead><tbody>
-{% for a in attempts %}<tr class="border-t-[2px] border-solid border-t-line border-r-0 border-b-0 border-l-0"><td class="py-[10px] px-[16px]">{% if a.guest_id %}{% set gu = guests[a.guest_id] %}{{ gu.name }} <span class="tag g" title="{{ gu.email }}">{{ _('GUEST') }}</span>{% if gu.results_sent_at %} <span class="muted text-[0.9rem]">{{ _('emailed') }}</span>{% endif %}{% else %}{{ names[a.student_id].name if names[a.student_id] else a.student_id }}{% endif %}</td><td class="text-center">{{ a.attempt_no }}</td><td class="text-center">{{ a.status.value.replace('_', ' ') }}</td><td class="text-center">{{ ('%g' % a.score_pct) ~ '%' if a.score_pct is not none else '–' }}</td><td class="text-center">{{ (a.duration_seconds // 60) ~ ' min' if a.duration_seconds else '–' }}</td><td class="py-[6px] px-[12px] text-[0.95rem] max-w-[320px]"{% if integrity[a.id].timeline %} title="{{ integrity[a.id].timeline }}"{% endif %}>{% if integrity[a.id].flagged %}<span class="tag bg-danger text-white">{{ _('CHECK') }}</span> {% endif %}{{ integrity[a.id].text }}</td>
-<td class="py-[6px] px-[12px]">{% if a.status.value == 'submitted' %}<a class="btn xs" href="{{ url_for('studio_tests.grade', kind='exam', attempt_id=a.id) }}">{{ _('GRADE') }}</a>{% elif a.status.value == 'graded' %}<a class="btn xs ghost" href="{{ url_for('tests.result', kind='exam', attempt_id=a.id) }}">{{ _('ANSWERS') }}</a>{% endif %}</td></tr>{% endfor %}
+{% for a in attempts %}<tr class="border-t-[2px] border-solid border-t-line border-r-0 border-b-0 border-l-0"><td class="py-[10px] px-[16px]">{% if a.guest_id %}{% set gu = guests[a.guest_id] %}{{ gu.name }} <span class="tag g" title="{{ gu.email }}">{{ _('GUEST') }}</span>{% if gu.results_sent_at %} <span class="muted text-[0.9rem]">{{ _('emailed') }}</span>{% endif %}{% else %}{{ names[a.student_id].name if names[a.student_id] else a.student_id }}{% endif %}</td><td class="text-center">{{ a.attempt_no }}</td><td class="text-center">{{ a.status.value.replace('_', ' ') }}{% if a.status.value == 'in_progress' and a.draft_saved_at %}<br><span class="muted text-[0.9rem]">{{ _('saved %(time)s', time=a.draft_saved_at|datetimeformat('HH:mm:ss')) }}</span>{% endif %}</td><td class="text-center">{{ ('%g' % a.score_pct) ~ '%' if a.score_pct is not none else '–' }}</td><td class="text-center">{{ (a.duration_seconds // 60) ~ ' min' if a.duration_seconds else '–' }}</td><td class="py-[6px] px-[12px] text-[0.95rem] max-w-[320px]"{% if integrity[a.id].timeline %} title="{{ integrity[a.id].timeline }}"{% endif %}>{% if integrity[a.id].flagged %}<span class="tag bg-danger text-white">{{ _('CHECK') }}</span> {% endif %}{{ integrity[a.id].text }}</td>
+<td class="py-[6px] px-[12px]">{% if a.status.value == 'submitted' %}<a class="btn xs" href="{{ url_for('studio_tests.grade', kind='exam', attempt_id=a.id) }}">{{ _('GRADE') }}</a>{% elif a.status.value == 'graded' %}<a class="btn xs ghost" href="{{ url_for('tests.result', kind='exam', attempt_id=a.id) }}">{{ _('ANSWERS') }}</a>{% elif a.status.value == 'in_progress' %}{% set who = guests[a.guest_id].name if a.guest_id else (names[a.student_id].name if names[a.student_id] else a.student_id) %}<div class="row gap-[6px]">
+<button type="button" class="btn xs ghost" data-watch="video" data-attempt="{{ a.id }}" data-name="{{ who }}">{{ _('WATCH') }}</button><button type="button" class="btn xs ghost" data-watch="audio" data-attempt="{{ a.id }}" data-name="{{ who }}">{{ _('LISTEN') }}</button><button type="button" class="btn xs ghost" data-watch="both" data-attempt="{{ a.id }}" data-name="{{ who }}">{{ _('BOTH') }}</button>
+<form method="post" action="{{ url_for('studio_tests.submit_for_student', exam_id=exam.id, attempt_id=a.id) }}" class="inline-form" data-confirm="{{ _('End %(name)s’s exam now? It is graded on the answers saved so far, and cannot be undone.', name=who) }}">{{ csrf_field() }}<button class="btn xs danger" type="submit">{{ _('END NOW') }}</button></form></div>{% endif %}</td></tr>{% endfor %}
 </tbody></table></div>{% else %}<p class="empty">{{ _('Nobody has taken this exam yet.') }}</p>{% endif %}
 </section>
 {% if live %}<script>
@@ -22,14 +24,30 @@
 (function () {
   var note = document.getElementById("live-note"), when = note.querySelector("[data-when]");
   function stamp() {
-    if (document.hidden) return;
+    if (document.hidden || window.liveWatching) return;     // not while watching a student live
     fetch(note.dataset.url, { credentials: "same-origin" }).then(function (r) { return r.json(); }).then(function (d) {
       when.textContent = tr("Checked at %(time)s.", { time: new Date().toLocaleTimeString() });
       if (d.stamp !== note.dataset.stamp) location.reload();
     }).catch(function () {});
   }
   setInterval(stamp, 10000);
+  window.resultsStamp = stamp;
   document.addEventListener("visibilitychange", stamp);
 })();
 </script>{% endif %}
+{% if attempts|selectattr('status.value', 'equalto', 'in_progress')|list %}
+<div id="watch" role="dialog" aria-labelledby="watch-title" hidden data-ice="{{ config.ICE_SERVERS|tojson|forceescape }}"
+     data-request="{{ url_for('studio_tests.live_request', exam_id=exam.id, attempt_id=0) }}" data-state="{{ url_for('studio_tests.live_state', exam_id=exam.id, session_id=0) }}"
+     class="card" style="position:fixed;right:16px;bottom:16px;z-index:80;width:min(520px,calc(100vw - 32px));padding:14px">
+<div class="row justify-between"><h2 class="text-accent" id="watch-title" style="font-size:1.3rem"></h2><button type="button" class="btn xs danger" data-stop>{{ _('STOP') }}</button></div>
+<video autoplay playsinline style="width:100%;background:#000;margin-top:10px;aspect-ratio:4/3"></video>
+<p class="muted text-[0.95rem]" data-status aria-live="polite"></p>
+</div>
+<script src="{{ url_for('static', filename='js/exam-watch.js') }}"></script>
+<script>
+document.querySelectorAll("form[data-confirm]").forEach(function (f) {
+  f.addEventListener("submit", function (e) { if (!confirm(f.dataset.confirm)) e.preventDefault(); });
+});
+</script>
+{% endif %}
 {% endblock %}

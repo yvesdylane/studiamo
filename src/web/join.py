@@ -210,7 +210,7 @@ def guest_start():
 
 @bp.route("/join/attempt/<int:attempt_id>", methods=["GET", "POST"])
 def guest_attempt(attempt_id: int):
-    from src.web.tests import _answers, _rendered
+    from src.web.tests import _answers, _rendered, live_urls
 
     guest, exam = _guest_exam()
     if guest is None:
@@ -219,6 +219,8 @@ def guest_attempt(attempt_id: int):
     try:
         started = svc.resume_exam(attempt_id, None, guest_id=guest.id)
     except AttemptAlreadySubmittedError:
+        if svc.get_exam_attempt(attempt_id).auto_submitted == "lecturer":    # the exam page reloads after that
+            session["join_done_auto"] = "lecturer"
         return redirect(url_for("join.done"))
     except (AttemptNotFoundError, AttemptNotYoursError):
         abort(404)
@@ -234,12 +236,13 @@ def guest_attempt(attempt_id: int):
             if not result.pending_manual and exam.guest_results == "graded":
                 send_guest_result(attempt_id)
             session["join_done_late"] = bool(result.late)
-            session["join_done_auto"] = auto if auto in ("left", "back", "fullscreen") else None
+            session["join_done_auto"] = auto if auto in ("left", "back", "fullscreen", "lecturer") else None
             return redirect(url_for("join.done"))
     return render_template("tests/take.html", kind="exam", title=started.exam.title, started=started,
                            questions=started.questions, bodies=_rendered(started.questions),
                            action=url_for("join.guest_attempt", attempt_id=attempt_id), deadline=started.deadline,
-                           back=url_for("join.guest_exam"), event_url=url_for("join.guest_event", attempt_id=attempt_id))
+                           back=url_for("join.guest_exam"), event_url=url_for("join.guest_event", attempt_id=attempt_id),
+                           live_urls=live_urls("join", attempt_id))
 
 
 @bp.post("/join/attempt/<int:attempt_id>/event")
@@ -250,6 +253,37 @@ def guest_event(attempt_id: int):
     if guest is None:
         abort(404)
     return _log_event(lambda event: deps.attempts().log_exam_event(attempt_id, None, event, guest_id=guest.id))
+
+
+@bp.post("/join/attempt/<int:attempt_id>/save")
+def guest_save(attempt_id: int):
+    from src.web.tests import live_call
+
+    guest, _unused = _guest_exam()
+    if guest is None:
+        abort(404)
+    return live_call(lambda: deps.attempts().save_exam_draft(attempt_id, None, request.form.to_dict(flat=False),
+                                                             guest_id=guest.id))
+
+
+@bp.get("/join/attempt/<int:attempt_id>/live")
+def guest_live(attempt_id: int):
+    from src.web.tests import live_call
+
+    guest, _unused = _guest_exam()
+    if guest is None:
+        abort(404)
+    return live_call(lambda: deps.attempts().exam_live_status(attempt_id, None, guest_id=guest.id))
+
+
+@bp.post("/join/attempt/<int:attempt_id>/av/<int:session_id>")
+def guest_av(attempt_id: int, session_id: int):
+    from src.web.tests import live_av
+
+    guest, _unused = _guest_exam()
+    if guest is None:
+        abort(404)
+    return live_av(attempt_id, session_id, None, guest.id)
 
 
 @bp.get("/join/done")

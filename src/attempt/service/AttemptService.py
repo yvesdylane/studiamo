@@ -17,10 +17,12 @@ When an attempt becomes 'graded', the student's mark, exp (exp_ledger +
 player_stats.total_exp) and rank are updated in the same transaction.
 
 Exam timing: the deadline is started_at + duration_minutes, and for
-scheduled exams never later than closes_at. A submission more than
-GRACE_SECONDS after it is accepted but its answers are ignored (score 0).
-An unfinished attempt past its deadline is closed the same way the next time
-the student starts the exam.
+scheduled exams never later than closes_at. The exam page counts down from
+the time left by the server's clock (never the device's), and saves the
+answers every few seconds (save_exam_draft) until GRACE_SECONDS after the
+deadline. A submission later than that is graded on the answers saved in
+time; so is an abandoned attempt (closed the next time the student starts
+the exam) and an attempt the lecturer submits (submit_for_student).
 """
 
 from __future__ import annotations
@@ -85,8 +87,9 @@ AnyAttempt = ExerciseAttempt | ExamAttempt
 
 # what the exam page reports (src/static/js/exam-guard.js), kept on the attempt
 INTEGRITY_EVENTS = {"started_fullscreen", "no_fullscreen", "left_fullscreen", "left_window", "back", "leave_link",
-                    "copy", "paste", "context_menu", "page_closed", "small_window"}
-INTEGRITY_AUTO = {"left", "back", "fullscreen"}
+                    "copy", "paste", "context_menu", "page_closed", "small_window", "av_denied", "av_failed"}
+INTEGRITY_AUTO = {"left", "back", "fullscreen"}   # sent by the exam page ('lecturer' is set by submit_for_student)
+MAX_DRAFT_TEXT = 20_000   # characters kept per saved written answer
 MAX_EVENTS = 200
 
 class AttemptService:
@@ -283,7 +286,7 @@ class AttemptService:
             late = self._is_late(exam, attempt, self._now())
             questions = self._exam_questions(session, attempt)
             points = self._exam_points(session, exam, questions)
-            graded = self._grade_all(questions, points, [] if late else data.answers)
+            graded = self._grade_all(questions, points, self._draft(attempt, questions) if late else data.answers)
             if attempt.guest_id is not None:
                 self._move_guest_to_account(session, attempt)
             return self._finish(session, "exam", attempt, exam.title, graded, late=late, exam=exam)
@@ -324,6 +327,94 @@ class AttemptService:
                 attempt.integrity_events = events
             return len(events)
 
+    def save_exam_draft(self, attempt_id: int, student_id: int | None, form: dict[str, list[str]], *,
+                        guest_id: int | None = None) -> dict:
+        """Keep the answers the exam page has so far (form fields q<question id>).
+        Refused after the deadline (+ GRACE_SECONDS): what was saved before stays.
+        Returns {"saved": bool, "remaining": seconds left or None}."""
+        with self._db.session() as session:
+            attempt = self._own_open_attempt(session, ExamAttempt, attempt_id, student_id, guest_id=guest_id)
+            exam = session.get(Exam, attempt.exam_id)
+            now = self._now()
+            if self._is_late(exam, attempt, now):
+                return {"saved": False, "remaining": 0}
+            types = dict(session.execute(
+                sa.select(Question.id, Question.type).join(ExamAttemptQuestion, ExamAttemptQuestion.question_id == Question.id)
+                .where(ExamAttemptQuestion.attempt_id == attempt.id)).all())
+            draft = []
+            for qid, kind in types.items():
+                values = [v for v in form.get(f"q{qid}", []) if v is not None]
+                if kind.value == "mcq":
+                    ids = sorted({int(v) for v in values if str(v).isdigit()})
+                    if ids:
+                        draft.append({"question_id": qid, "selected_option_ids": ids})
+                else:
+                    text = (values[0] if values else "").replace("\r\n", "\n")[:MAX_DRAFT_TEXT]
+                    if text.strip():
+                        draft.append({"question_id": qid, "answer_text": text})
+            attempt.draft_answers = draft
+            attempt.draft_saved_at = now
+            return {"saved": True, "remaining": self._remaining(exam, attempt, now)}
+
+    def exam_live_status(self, attempt_id: int, student_id: int | None, *, guest_id: int | None = None) -> dict:
+        """What the exam page checks every few seconds: the time left by the
+        server's clock, whether the attempt is still open (the lecturer may have
+        submitted it), and any live watching the lecturer asked for."""
+        from src.attempt.ExamAvSession import LIVE_STATUSES, ExamAvSession
+
+        with self._db.session() as session:
+            attempt = self._find(session, ExamAttempt, attempt_id)
+            mine = attempt.guest_id == guest_id if guest_id is not None else (
+                student_id is not None and attempt.student_id == student_id)
+            if not mine:
+                raise AttemptNotYoursError(attempt_id)
+            exam = session.get(Exam, attempt.exam_id)
+            live = session.scalars(sa.select(ExamAvSession).where(
+                ExamAvSession.attempt_id == attempt.id, ExamAvSession.status.in_(LIVE_STATUSES))).first()
+            return {
+                "status": attempt.status.value,
+                "by_lecturer": attempt.auto_submitted == "lecturer",
+                "remaining": self._remaining(exam, attempt, self._now()) if attempt.status == AttemptStatus.IN_PROGRESS else 0,
+                "av": None if live is None else {"id": live.id, "kind": live.kind, "status": live.status,
+                                                 "answer": live.answer if live.status == "answered" else None},
+            }
+
+    def submit_for_student(self, attempt_id: int) -> AttemptResult:
+        """The lecturer ends an unfinished attempt: it is graded on the answers
+        the exam page saved. (Who may do it is checked by the route.)"""
+        with self._db.session() as session:
+            attempt = self._find(session, ExamAttempt, attempt_id, for_update=True)
+            if attempt.status != AttemptStatus.IN_PROGRESS:
+                raise AttemptAlreadySubmittedError(attempt_id)
+            attempt.auto_submitted = "lecturer"
+            attempt.integrity_events = [*(attempt.integrity_events or []),
+                                        {"type": "auto_submit_lecturer", "at": self._now().isoformat()}][-MAX_EVENTS:]
+            exam = session.get(Exam, attempt.exam_id)
+            questions = self._exam_questions(session, attempt)
+            points = self._exam_points(session, exam, questions)
+            graded = self._grade_all(questions, points, self._draft(attempt, questions))
+            if attempt.guest_id is not None:
+                self._move_guest_to_account(session, attempt)
+            return self._finish(session, "exam", attempt, exam.title, graded, late=False, exam=exam)
+
+    @staticmethod
+    def _draft(attempt: ExamAttempt, questions: Sequence[Question]) -> list[AnswerSubmit]:
+        """The saved answers that still belong to this attempt and can be read."""
+        ids = {q.id for q in questions}
+        answers = []
+        for item in attempt.draft_answers or []:
+            try:
+                answer = AnswerSubmit.model_validate(item)
+            except ValueError:
+                continue
+            if answer.question_id in ids and all(a.question_id != answer.question_id for a in answers):
+                answers.append(answer)
+        return answers
+
+    def _remaining(self, exam: Exam, attempt: ExamAttempt, now: datetime) -> int | None:
+        deadline = self._deadline(exam, attempt)
+        return None if deadline is None else max(0, int((deadline - now).total_seconds()))
+
     def get_exam_attempt(self, attempt_id: int) -> ExamAttemptRead:
         with self._db.session() as session:
             return ExamAttemptRead.model_validate(self._find(session, ExamAttempt, attempt_id))
@@ -348,8 +439,18 @@ class AttemptService:
             return [ExamAttemptRead.model_validate(r) for r in rows]
 
     def list_attempts_for_exam(self, exam_id: int) -> list[ExamAttemptRead]:
-        """Every attempt at one exam (lecturer view), oldest first."""
+        """Every attempt at one exam (lecturer view), oldest first. Attempts left
+        open past their time (the page was closed) are graded first, on the
+        answers they saved."""
         with self._db.session() as session:
+            exam = session.get(Exam, exam_id)
+            if exam is not None:
+                now = self._now()
+                for attempt in session.scalars(sa.select(ExamAttempt).where(
+                        ExamAttempt.exam_id == exam_id, ExamAttempt.status == AttemptStatus.IN_PROGRESS
+                ).with_for_update(skip_locked=True)).all():
+                    if self._is_late(exam, attempt, now):
+                        self._close_expired(session, exam, attempt)
             rows = session.scalars(
                 sa.select(ExamAttempt).where(ExamAttempt.exam_id == exam_id).order_by(ExamAttempt.started_at)
             ).all()
@@ -468,6 +569,9 @@ class AttemptService:
             questions=public,
             deadline=self._deadline(exam, attempt),
             resumed=resumed,
+            remaining=self._remaining(exam, attempt, self._now()),
+            draft={a.question_id: (a.selected_option_ids if a.selected_option_ids else (a.answer_text or ""))
+                   for a in self._draft(attempt, questions)},
         )
 
     @staticmethod
@@ -484,9 +588,11 @@ class AttemptService:
         return deadline is not None and now > deadline + timedelta(seconds=GRACE_SECONDS)
 
     def _close_expired(self, session: Session, exam: Exam, attempt: ExamAttempt) -> None:
-        """Finish an abandoned attempt past its deadline with no answers."""
+        """Finish an abandoned attempt past its deadline, on the answers it saved in time."""
         questions = self._exam_questions(session, attempt)
-        graded = self._grade_all(questions, self._exam_points(session, exam, questions), [])
+        graded = self._grade_all(questions, self._exam_points(session, exam, questions), self._draft(attempt, questions))
+        if attempt.guest_id is not None:
+            self._move_guest_to_account(session, attempt)
         self._finish(session, "exam", attempt, exam.title, graded, late=True, exam=exam)
 
     def _grade_all(
@@ -514,6 +620,12 @@ class AttemptService:
     ) -> AttemptResult:
         """Write the record, store the scores, and award exp if nothing is pending."""
         now = self._now()
+        if kind == "exam":
+            from src.attempt.ExamAvSession import LIVE_STATUSES, ExamAvSession
+
+            session.execute(sa.update(ExamAvSession).where(
+                ExamAvSession.attempt_id == attempt.id, ExamAvSession.status.in_(LIVE_STATUSES)
+            ).values(status="stopped", updated_at=sa.func.now()))
         record = Grading.render_record(
             title=title,
             student_id=attempt.student_id,

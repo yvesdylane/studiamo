@@ -68,7 +68,20 @@
   // the page's own confirm() (unanswered questions) must not count as leaving
   var realConfirm = window.confirm.bind(window);
   window.confirm = function (msg) { paused = true; try { return realConfirm(msg); } finally { setTimeout(function () { paused = false; }, 400); } };
-  window.examGuard = { release: release };
+  /* the camera/microphone prompt can take the focus (or full screen) for a moment:
+     that is not leaving the exam. After it, the student goes back to full screen. */
+  function pauseFor(promise) {
+    paused = true;
+    function after() {
+      setTimeout(function () {
+        paused = false;
+        if (armed && !submitting && canFullscreen && !document.fullscreenElement)
+          show(tr("BACK TO FULL SCREEN"), tr("Press the button to go back to the exam."), [{ label: tr("BACK TO THE EXAM"), run: backToExam }]);
+      }, 800);
+    }
+    return Promise.resolve(promise).then(function (v) { after(); return v; }, function (e) { after(); throw e; });
+  }
+  window.examGuard = { release: release, pause: pauseFor };
 
   /* --------------------------------------------------------------- modal */
   function show(title, text, buttons) {
@@ -142,7 +155,7 @@
     });
   });
   document.addEventListener("fullscreenchange", function () {
-    if (!armed || submitting || document.fullscreenElement) return;
+    if (!armed || submitting || paused || document.fullscreenElement) return;
     report("left_fullscreen");
     autoSubmit("fullscreen");
   });
