@@ -31,6 +31,8 @@ class ExamAttemptStarted(DTO):
     questions: list[QuestionPublic]  # points already include the exam's overrides
     deadline: datetime | None = None # submit before this (duration / closing time)
     resumed: bool = False
+    remaining: int | None = None     # seconds left by the server's clock (the page counts from this)
+    draft: dict[int, list[int] | str] = {}   # answers saved so far: options chosen, or the text
 
 
 class QuestionResultRead(DTO):
@@ -51,7 +53,7 @@ class AttemptResult(DTO):
     questions: list[QuestionResultRead]
     exp_awarded: int = 0
     pending_manual: bool = False         # status stays 'submitted' until graded by hand
-    late: bool = False                   # exam submitted after its deadline: answers ignored
+    late: bool = False                   # exam submitted after its deadline: graded on the answers saved in time
 
 
 class ManualGrade(DTO):

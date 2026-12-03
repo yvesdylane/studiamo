@@ -27,4 +27,5 @@ class ExamAttemptRead(DTO):
     submitted_at: datetime | None = None
     duration_seconds: int | None = None
     integrity_events: list[dict] = []   # [{type, at}] (migration 0020)
-    auto_submitted: str | None = None   # 'left' | 'back' | 'fullscreen': submitted by the exam guard
+    auto_submitted: str | None = None   # 'left' | 'back' | 'fullscreen' (the exam guard) | 'lecturer'
+    draft_saved_at: datetime | None = None   # last time the exam page saved the answers

@@ -38,6 +38,7 @@ jobs:
       SECRET_KEY: ci-only-secret-not-used-anywhere-else
       AI_KEYS_SECRET: ci-only-ai-keys-secret
       APP_TIMEZONE: Africa/Douala
+      RATE_LIMITS: "0"               # tests/test_rate_limit.py turns it on for itself
       UV_PYTHON: "3.15"               # the server's Python
       TAILWINDCSS_VERSION: v4.3.5     # the version src/static/css/app.css is built with
     steps:
