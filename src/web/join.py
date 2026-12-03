@@ -234,7 +234,7 @@ def guest_attempt(attempt_id: int):
             if not result.pending_manual and exam.guest_results == "graded":
                 send_guest_result(attempt_id)
             session["join_done_late"] = bool(result.late)
-            session["join_done_auto"] = auto if auto in ("left", "back") else None
+            session["join_done_auto"] = auto if auto in ("left", "back", "fullscreen") else None
             return redirect(url_for("join.done"))
     return render_template("tests/take.html", kind="exam", title=started.exam.title, started=started,
                            questions=started.questions, bodies=_rendered(started.questions),

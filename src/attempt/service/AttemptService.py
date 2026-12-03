@@ -284,7 +284,31 @@ class AttemptService:
             questions = self._exam_questions(session, attempt)
             points = self._exam_points(session, exam, questions)
             graded = self._grade_all(questions, points, [] if late else data.answers)
+            if attempt.guest_id is not None:
+                self._move_guest_to_account(session, attempt)
             return self._finish(session, "exam", attempt, exam.title, graded, late=late, exam=exam)
+
+    @staticmethod
+    def _move_guest_to_account(session: Session, attempt: ExamAttempt) -> None:
+        """A guest who joined with the email of a Studiamo account (proved by the
+        emailed link) gets the attempt in that account: the result, exp and rank
+        count there, and the lecturer sees the student, not a guest."""
+        from src.exam.models.ExamGuest import ExamGuest
+        from src.user.models.User import User
+
+        guest = session.get(ExamGuest, attempt.guest_id)
+        if guest is None or guest.verified_at is None:
+            return
+        user_id = session.scalar(sa.select(User.id).where(sa.func.lower(User.email) == guest.email.lower()))
+        if user_id is None:
+            return
+        taken = session.scalar(sa.select(sa.func.count()).select_from(ExamAttempt).where(
+            ExamAttempt.student_id == user_id, ExamAttempt.exam_id == attempt.exam_id,
+            ExamAttempt.attempt_no == attempt.attempt_no))
+        if taken:
+            return
+        attempt.guest_id, attempt.student_id = None, user_id
+        session.flush()
 
     def log_exam_event(self, attempt_id: int, student_id: int | None, event: str, *,
                        guest_id: int | None = None) -> int:
