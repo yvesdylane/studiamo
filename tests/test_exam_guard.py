@@ -148,6 +148,7 @@ def main() -> int:
         g2.get(LINK_RE.search(mailer.to(dina.email)[-1].text).group(1))
         r = g2.post("/join/start", data={"csrf_token": token(g2, "/join/exam")})
         t.check("Dina starts as a guest", "/join/attempt/" in r.headers.get("Location", ""))
+        dina_attempt = int(re.search(r"/join/attempt/(\d+)", r.headers["Location"]).group(1))
         s4 = login(dina)
         s4.post("/join", data={"csrf_token": token(s4, "/join"), "code": code})
         r = s4.post(f"/exams/{exam_id}/start", data={"csrf_token": token(s4, f"/exams/{exam_id}")})
@@ -155,9 +156,8 @@ def main() -> int:
         n = db.fetch_all("select count(*) n from exam_attempts a left join exam_guests g on g.id = a.guest_id left join users u on u.id = a.student_id "
                          "where a.exam_id = :x and coalesce(u.email, g.email) in (:a, :d)", {"x": exam_id, "a": stu1.email, "d": dina.email})[0]["n"]
         t.check("one attempt each", n == 2, n)
-        da = int(re.search(r"/join/attempt/(\d+)", g2.post("/join/start", data={"csrf_token": token(g2, "/join/exam")}).headers["Location"]).group(1))
-        g2.post(f"/join/attempt/{da}", data={"csrf_token": token(g2, f"/join/attempt/{da}")})
-        row = db.fetch_all("select student_id, guest_id from exam_attempts where id = :a", {"a": da})[0]
+        g2.post(f"/join/attempt/{dina_attempt}", data={"csrf_token": token(g2, f"/join/attempt/{dina_attempt}")})
+        row = db.fetch_all("select student_id, guest_id from exam_attempts where id = :a", {"a": dina_attempt})[0]
         t.check("a guest using an account's email: the submitted attempt moves to that account",
                 row["student_id"] == dina.id and row["guest_id"] is None, row)
 
