@@ -13,18 +13,16 @@
    - a smaller exam window (split screen, a pop-up or floating window) hides
      the questions and counts as leaving the exam; another app in a floating
      window on top is noticed when it takes the focus (the window blurs);
-   - leaving full screen asks first: submit the exam, or go back to it. Where the
-     browser allows it (Keyboard Lock: Chrome, Edge on computers), Esc and F11
-     are caught before full screen ends; otherwise the question comes right
-     after, with the questions hidden until the student answers;
-   - leaving the window or tab (another app, another tab, minimised): the first
-     time a warning, the next time the exam is submitted automatically;
-   - Back, or a link out of the page: "this submits your exam", Submit or Stay;
+   - one strike: leaving full screen (Esc, F11, a swipe) submits the exam at
+     once, with no question and no second chance;
+   - leaving the window or tab (another app, another tab, minimised, split
+     screen or a floating window) submits the exam at once;
+   - Back submits the exam at once; links out of the page do nothing;
    - copy, cut, paste, drag-and-drop and the right-click menu are blocked;
    - closing or reloading the tab asks the browser's own "Leave site?" question.
 
    Settings come from the form: data-guard-url (where events are sent) and
-   data-guard-strikes (how many times leaving is allowed before it submits).
+   data-guard-strikes (how many times leaving is allowed before it submits; 1 = the first time).
 */
 (function () {
   "use strict";
@@ -32,7 +30,7 @@
   if (!form || !form.dataset.guardUrl) return;
 
   var url = form.dataset.guardUrl;
-  var maxStrikes = parseInt(form.dataset.guardStrikes || "2", 10);
+  var maxStrikes = Math.max(1, parseInt(form.dataset.guardStrikes || "1", 10));
   var csrf = (form.querySelector('input[name="csrf_token"]') || {}).value || "";
   var canFullscreen = !!(document.fullscreenEnabled && document.documentElement.requestFullscreen);
   var armed = false, submitting = false, paused = false, strikes = 0, lastStrike = 0;
@@ -94,20 +92,6 @@
     modal.hidden = true;
     if (gate.hidden) document.body.classList.remove("guard-blocked");
   }
-  function askFullscreen() {
-    show(tr("LEAVE FULL SCREEN?"),
-      tr("Leaving full screen submits your exam now, with the answers you have given so far. You cannot come back to it."),
-      [{ label: tr("YES, SUBMIT MY EXAM"), danger: true, run: function () { autoSubmit("fullscreen"); } },
-       { label: tr("NO, CONTINUE THE EXAM"), run: enterFullscreen }]);
-  }
-  function askLeave(event) {
-    report(event);
-    show(tr("LEAVE THE EXAM?"),
-      tr("Going back or leaving this page submits your exam now, with the answers you have given so far. You cannot come back to it."),
-      [{ label: tr("SUBMIT AND LEAVE"), danger: true, run: function () { autoSubmit("back"); } },
-       { label: tr("STAY IN THE EXAM"), run: enterFullscreen }]);
-  }
-
   /* ---------------------------------------------------------- full screen */
   function enterFullscreen() {
     if (!canFullscreen || document.fullscreenElement) return Promise.resolve();
@@ -119,7 +103,8 @@
   document.addEventListener("keydown", function (e) {
     if (!armed || submitting || !document.fullscreenElement || (e.key !== "Escape" && e.key !== "F11")) return;
     e.preventDefault();
-    if (modal.hidden) askFullscreen();
+    report("left_fullscreen");
+    autoSubmit("fullscreen");
   });
 
   /* ------------------------------------------------ keep the screen on */
@@ -159,7 +144,7 @@
   document.addEventListener("fullscreenchange", function () {
     if (!armed || submitting || document.fullscreenElement) return;
     report("left_fullscreen");
-    askFullscreen();
+    autoSubmit("fullscreen");
   });
 
   /* ------------------------------------------------- leaving the window */
@@ -224,14 +209,14 @@
   /* ----------------------------------------------------- back and links */
   window.addEventListener("popstate", function () {
     if (!armed || submitting) return;
-    history.pushState({ examGuard: 1 }, "", location.href);
-    askLeave("back");
+    report("back");
+    autoSubmit("back");
   });
   document.addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest("a[href]");
     if (!a || !armed || submitting || a.getAttribute("href").charAt(0) === "#") return;
-    e.preventDefault();
-    askLeave("leave_link");
+    e.preventDefault();          // a link would leave the exam: it does nothing during the exam
+    reportOnce("leave_link");
   }, true);
   window.addEventListener("beforeunload", function (e) {
     if (!armed || submitting) return;

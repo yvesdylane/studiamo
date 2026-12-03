@@ -3314,8 +3314,8 @@ msgstr "L’examen s’ouvre en plein écran. Avant de commencer :"
 msgid "Leaving full screen"
 msgstr "Quitter le plein écran"
 
-msgid "(Esc, F11, another tab) submits your exam: you are asked first, and can choose to continue instead."
-msgstr "(Échap, F11, un autre onglet) envoie votre examen : on vous le demande d’abord, et vous pouvez choisir de continuer."
+msgid "(Esc, F11, a swipe) submits your exam at once. There is no warning and no second chance."
+msgstr "(Échap, F11, un glissement) envoie votre examen immédiatement. Il n’y a ni avertissement ni deuxième chance."
 
 msgid "Split screen, pop-up and floating windows hide the questions and count as leaving the exam."
 msgstr "L’écran partagé et les fenêtres contextuelles ou flottantes cachent les questions et comptent comme une sortie de l’examen."
@@ -3329,8 +3329,8 @@ msgstr "Restez dans l’examen jusqu’à l’envoi."
 msgid "Leaving it"
 msgstr "Le quitter"
 
-msgid "(another tab, another app, minimising) is recorded: the first time you get a warning, the second time"
-msgstr "(un autre onglet, une autre appli, réduire la fenêtre) est enregistré : la première fois vous recevez un avertissement, la deuxième fois"
+msgid "(another tab, another app, minimising, even once) means"
+msgstr "(un autre onglet, une autre appli, réduire la fenêtre, même une seule fois) signifie que"
 
 msgid "your exam is submitted automatically"
 msgstr "votre examen est envoyé automatiquement"
@@ -4127,11 +4127,11 @@ msgstr "Cet examen nécessite son code : utilisez Rejoindre un examen."
 msgid "Your lecturer checks everyone before this exam. Do the check first."
 msgstr "Votre enseignant vérifie chacun avant cet examen. Faites d’abord la vérification."
 
-msgid "Your exam was submitted automatically because you left it again after the warning."
-msgstr "Votre examen a été envoyé automatiquement, car vous l’avez de nouveau quitté après l’avertissement."
+msgid "Your exam was submitted automatically because you left it."
+msgstr "Votre examen a été envoyé automatiquement, car vous l’avez quitté."
 
-msgid "Your exam was submitted because you chose to leave it."
-msgstr "Votre examen a été envoyé, car vous avez choisi de le quitter."
+msgid "Your exam was submitted automatically because you went back out of it."
+msgstr "Votre examen a été envoyé automatiquement, car vous en êtes sorti avec le bouton Retour."
 
 msgid "Your exam was submitted automatically because you left full screen."
 msgstr "Votre examen a été envoyé automatiquement parce que vous avez quitté le plein écran."

@@ -11,10 +11,10 @@
 <h1 class="text-[2.2rem] leading-[1.1] text-accent mt-[6px] mx-0 mb-[12px]" id="gate-title">{{ title|upper }}</h1>
 <p class="text-[1.15rem] leading-[1.5]" data-gate-text>{{ _('The exam opens in full screen. Before you start:') }}</p>
 <ul class="guard-rules">
-<li><strong>{{ _('Leaving full screen') }}</strong> {{ _('(Esc, F11, another tab) submits your exam: you are asked first, and can choose to continue instead.') }}</li>
+<li><strong>{{ _('Leaving full screen') }}</strong> {{ _('(Esc, F11, a swipe) submits your exam at once. There is no warning and no second chance.') }}</li>
 <li>{{ _('Split screen, pop-up and floating windows hide the questions and count as leaving the exam.') }}</li>
 <li>{{ _('Your screen stays on during the exam.') }}</li>
-<li>{{ _('Stay in the exam until you submit.') }} <strong>{{ _('Leaving it') }}</strong> {{ _('(another tab, another app, minimising) is recorded: the first time you get a warning, the second time') }} <strong>{{ _('your exam is submitted automatically') }}</strong>.</li>
+<li>{{ _('Stay in the exam until you submit.') }} <strong>{{ _('Leaving it') }}</strong> {{ _('(another tab, another app, minimising, even once) means') }} <strong>{{ _('your exam is submitted automatically') }}</strong>.</li>
 <li><strong>{{ _('Going back') }}</strong> {{ _('or leaving the page submits your exam.') }}</li>
 <li>{{ _('Copy, paste and right-click are switched off.') }}</li>
 <li>{{ _('Your lecturer sees what happened during your attempt.') }}</li>
@@ -27,7 +27,7 @@
 <div class="card guard-card"><h2 class="text-[1.8rem] text-accent mt-0 mx-0 mb-[10px]" id="guard-modal-title"></h2>
 <p class="text-[1.15rem] leading-[1.5]"></p><div class="row guard-buttons mt-[16px]"></div></div></div>
 {% endif %}
-<form id="take" method="post" action="{{ action }}" class="section pt-[28px] take max-[600px]:pt-[12px]" novalidate{% if kind == 'exam' and questions|length > 1 %} data-paged{% endif %}{% if guarded %} data-guard-url="{{ event_url }}" data-guard-strikes="2"{% endif %}>
+<form id="take" method="post" action="{{ action }}" class="section pt-[28px] take max-[600px]:pt-[12px]" novalidate{% if kind == 'exam' and questions|length > 1 %} data-paged{% endif %}{% if guarded %} data-guard-url="{{ event_url }}" data-guard-strikes="1"{% endif %}>
 {{ csrf_field() }}<input type="hidden" name="attempt_id" value="{{ started.attempt.id }}">
 <div class="row justify-between sticky top-[var(--header-h)] bg-bg z-[5] py-[10px] px-0 border-b-[3px] border-solid border-b-purple mb-[24px] border-t-0 border-r-0 border-l-0 max-[600px]:mb-[14px] max-[600px]:py-[6px] max-[600px]:gap-[8px]">
 <div><p class="crumbs m-0">{{ _('EXAM · ATTEMPT %(attempt_no)s', attempt_no=started.attempt.attempt_no) if kind == 'exam' else _('EXERCISE · ATTEMPT %(attempt_no)s', attempt_no=started.attempt.attempt_no) }}</p><h1 class="text-[2.125rem] text-accent max-[600px]:text-[1.25rem] max-[600px]:leading-[1.2]">{{ title|upper }}</h1></div>

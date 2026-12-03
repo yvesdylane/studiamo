@@ -107,7 +107,7 @@ def main() -> int:
         row = attempt_row(a1)
         t.check("auto-submit 'left' -> graded, reason kept, logged", r.status_code == 302 and row["status"] == "graded"
                 and row["auto_submitted"] == "left" and row["integrity_events"][-1]["type"] == "auto_submit_left")
-        t.check("the student is told why", "because you left it again" in s1.get(r.headers["Location"]).get_data(as_text=True))
+        t.check("the student is told why", "because you left it." in s1.get(r.headers["Location"]).get_data(as_text=True))
         t.check("events after submitting -> 409", s1.post(ev, data={"csrf_token": ctok, "event": "left_window"}).status_code == 409)
         a2 = start(s2)
         r = s2.post(f"/exams/attempts/{a2}", data={"csrf_token": token(s2, f"/exams/attempts/{a2}"), "auto_submit": "whatever"})
@@ -115,7 +115,7 @@ def main() -> int:
         stu3 = account("Cy Three")
         s3 = login(stu3)
         a3 = start(s3)
-        t.check("the rules say leaving full screen submits", "you are asked first" in s3.get(f"/exams/attempts/{a3}").get_data(as_text=True))
+        t.check("the rules say leaving full screen submits", "no second chance" in s3.get(f"/exams/attempts/{a3}").get_data(as_text=True))
         r = s3.post(f"/exams/attempts/{a3}", data={"csrf_token": token(s3, f"/exams/attempts/{a3}"), "auto_submit": "fullscreen"})
         t.check("auto-submit 'fullscreen' -> graded, reason kept", attempt_row(a3)["status"] == "graded" and attempt_row(a3)["auto_submitted"] == "fullscreen")
         t.check("the student is told it was full screen", "because you left full screen" in s3.get(r.headers["Location"]).get_data(as_text=True))
@@ -134,7 +134,7 @@ def main() -> int:
         t.check("a stranger cannot write to a guest's attempt", app.test_client().post(f"/join/attempt/{ga}/event", data={"event": "back"}).status_code in (400, 403, 404))
         r = g.post(f"/join/attempt/{ga}", data={"csrf_token": gtok, "auto_submit": "back"})
         t.check("guest auto-submit 'back' kept", attempt_row(ga)["auto_submitted"] == "back")
-        t.check("done page says why", "because you chose to leave" in g.get("/join/done").get_data(as_text=True))
+        t.check("done page says why", "because you went back out of it" in g.get("/join/done").get_data(as_text=True))
 
         t.section("one attempt per email (max 1), guest or account")
         g1 = app.test_client()                       # Ana already took it with her account
@@ -155,6 +155,11 @@ def main() -> int:
         n = db.fetch_all("select count(*) n from exam_attempts a left join exam_guests g on g.id = a.guest_id left join users u on u.id = a.student_id "
                          "where a.exam_id = :x and coalesce(u.email, g.email) in (:a, :d)", {"x": exam_id, "a": stu1.email, "d": dina.email})[0]["n"]
         t.check("one attempt each", n == 2, n)
+        da = int(re.search(r"/join/attempt/(\d+)", g2.post("/join/start", data={"csrf_token": token(g2, "/join/exam")}).headers["Location"]).group(1))
+        g2.post(f"/join/attempt/{da}", data={"csrf_token": token(g2, f"/join/attempt/{da}")})
+        row = db.fetch_all("select student_id, guest_id from exam_attempts where id = :a", {"a": da})[0]
+        t.check("a guest using an account's email: the submitted attempt moves to that account",
+                row["student_id"] == dina.id and row["guest_id"] is None, row)
 
         t.section("the lecturer sees it")
         page = lec.get(f"/studio/exams/{exam_id}/results").get_data(as_text=True)
