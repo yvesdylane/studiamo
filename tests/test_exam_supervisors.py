@@ -115,6 +115,34 @@ def main() -> int:
         t.check("someone not added: 404", stranger.get(results).status_code == 404 and stranger.get("/supervise").status_code == 200
                 and "No lecturer has added you" in stranger.get("/supervise").get_data(as_text=True))
 
+        t.section("the side panel")
+        page = helper.get("/join").get_data(as_text=True)
+        t.check("Join an exam shows the panel with the running exam", 'id="supervise-panel"' in page and f"Supervised {run}" in page
+                and "JOIN AS SUPERVISOR" in page and results in page and "students writing now" in page)
+        t.check("…and the waiting room link (entry check on)", f"/studio/exams/{exam_id}/checks" in page)
+        t.check("the Exams page shows it", 'id="supervise-panel"' in helper.get("/exams").get_data(as_text=True))
+        t.check("the home page shows it too", 'id="supervise-panel"' in helper.get("/dashboard").get_data(as_text=True))
+        t.check("not on unrelated pages", 'id="supervise-panel"' not in helper.get("/account/settings").get_data(as_text=True))
+        t.check("nobody else gets a panel", 'id="supervise-panel"' not in stranger.get("/join").get_data(as_text=True))
+        later = lec.post("/studio/exams/new", data={"csrf_token": tok, "kind": "scheduled", "title": f"Later {run}",
+                                                    "opens_at": to_local(now + timedelta(hours=5)), "closes_at": to_local(now + timedelta(hours=7)),
+                                                    "duration_minutes": "30", "question_ids": [str(qid)]})
+        later_id = int(re.search(r"/studio/exams/(\d+)", later.headers["Location"]).group(1))
+        add_to = lambda eid, email: lec.post(f"/studio/exams/{eid}", data={"csrf_token": tok, "action": "add_supervisor", "supervisor_email": email})
+        add_to(later_id, helper_user.email)
+        page = helper.get("/join").get_data(as_text=True)
+        t.check("an upcoming exam is listed after the running one", page.index(f"Supervised {run}") < page.index(f"Later {run}")
+                and "Starts soon" in page and "OPEN »" in page)
+        page = helper.get(f"/exams/{exam_id}").get_data(as_text=True)
+        t.check("the exam's own page: 'you supervise it', no Start button", "You supervise this exam" in page
+                and "START EXAM" not in page and results in page)
+        r = helper.post(f"/exams/{exam_id}/start", data={"csrf_token": token(helper, f"/exams/{exam_id}")})
+        t.check("a supervisor cannot start the exam", r.status_code == 302 and not db.fetch_all(
+            "select 1 from exam_attempts where exam_id = :x and student_id = :u", {"x": exam_id, "u": helper_user.id}))
+        code = db.fetch_all("select join_code from exams where id=:x", {"x": exam_id})[0]["join_code"]
+        r = helper.post("/join", data={"csrf_token": token(helper, "/join"), "code": code})
+        t.check("typing the code leads to the exam page (as supervisor)", r.status_code == 302 and r.headers["Location"].endswith(f"/exams/{exam_id}"))
+
         t.section("supervising live")
         db.execute(sa.text("update exams set entry_check = false where id = :x"), {"x": exam_id})
         student.post("/join", data={"csrf_token": token(student, "/join"), "code": db.fetch_all("select join_code from exams where id=:x", {"x": exam_id})[0]["join_code"]})
@@ -137,7 +165,7 @@ def main() -> int:
         lec.post(f"/studio/exams/{exam_id}", data={"csrf_token": tok, "action": "remove_supervisor", "user_id": str(helper_user.id)})
         t.check("removed: 404 again, gone from /supervise", helper.get(results).status_code == 404
                 and f"Supervised {run}" not in helper.get("/supervise").get_data(as_text=True)
-                and "SUPERVISE (" not in helper.get("/dashboard").get_data(as_text=True))
+                and "SUPERVISE (1)" in helper.get("/dashboard").get_data(as_text=True))   # still the later one
         t.check("the other supervisor stays", colleague.get(results).status_code == 200)
         lec.post(f"/studio/exams/{exam_id}", data={"csrf_token": tok, "action": "delete"})
         t.check("deleting the exam removes its supervisors", not db.fetch_all("select 1 from exam_supervisors where exam_id = :x", {"x": exam_id}))
