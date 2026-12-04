@@ -109,6 +109,8 @@ def join():
             # logged in: the normal exam page (exp and rank count)
             if g.get("is_admin") or "student" not in g.roles:
                 error = _("An admin session cannot take exams. Log in with your password to take it.")
+            elif deps.supervisors().supervises(exam.id, g.user.id):
+                return redirect(url_for("tests.exam", exam_id=exam.id))     # it says they supervise it
             elif not deps.exams().may_join(exam, g.user.email):
                 error = _("Your email is not on this exam's class list. Ask your lecturer.")
             else:

@@ -55,6 +55,26 @@ class SupervisorService:
             return s.execute(sa.text("select 1 from exam_supervisors where exam_id = :e and user_id = :u"),
                              {"e": exam_id, "u": user_id}).first() is not None
 
+    def panel(self, user_id: int, *, ended_within_hours: int = 6) -> list[dict]:
+        """For the side panel: the exams this person supervises that are coming
+        up, running now, or ended in the last few hours; with how many students
+        are writing now. state: 'upcoming' | 'live' | 'ended'."""
+        with self._db.session() as s:
+            rows = [dict(r) for r in s.execute(sa.text(
+                "select e.id, e.title, e.opens_at, e.closes_at, e.duration_minutes, e.entry_check, c.code as course_code,"
+                " u.name as lecturer, now() as now,"
+                " (select count(*) from exam_attempts a where a.exam_id = e.id and a.status = 'in_progress') as writing"
+                " from exam_supervisors es join exams e on e.id = es.exam_id left join courses c on c.id = e.course_id"
+                " left join users u on u.id = e.created_by where es.user_id = :u"
+                " and (e.closes_at is null or e.closes_at > now() - make_interval(hours => :h))"
+                " order by e.opens_at nulls first"), {"u": user_id, "h": ended_within_hours}).mappings()]
+        for r in rows:
+            now = r.pop("now")
+            r["state"] = ("upcoming" if r["opens_at"] and r["opens_at"] > now
+                          else "ended" if r["closes_at"] and r["closes_at"] <= now else "live")
+        order = {"live": 0, "upcoming": 1, "ended": 2}
+        return sorted(rows, key=lambda r: order[r["state"]])
+
     def exams_of(self, user_id: int) -> list[dict]:
         """The exams this person supervises, soonest/most recent first."""
         with self._db.session() as s:

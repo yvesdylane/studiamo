@@ -4384,6 +4384,70 @@ msgstr "Aucun compte Studiamo n’utilise %(email)s. Demandez-lui de s’inscrir
 msgid "That is you: you already supervise your own exam."
 msgstr "C’est vous : vous surveillez déjà votre propre examen."
 
+msgid "YOU SUPERVISE"
+msgstr "VOUS SURVEILLEZ"
+
+#, python-format
+msgid "%(num)s student writing now"
+msgid_plural "%(num)s students writing now"
+msgstr[0] "%(num)s étudiant compose en ce moment"
+msgstr[1] "%(num)s étudiants composent en ce moment"
+
+msgid "Starts soon"
+msgstr "Commence bientôt"
+
+msgid "Ended"
+msgstr "Terminé"
+
+msgid "JOIN AS SUPERVISOR »"
+msgstr "REJOINDRE EN SURVEILLANT »"
+
+msgid "OPEN »"
+msgstr "OUVRIR »"
+
+msgid "RESULTS »"
+msgstr "RÉSULTATS »"
+
+msgid "All exams you supervise"
+msgstr "Tous les examens que vous surveillez"
+
+msgid "Your answers are saved as you go: reloading the page keeps your attempt and your answers."
+msgstr "Vos réponses sont enregistrées au fur et à mesure : recharger la page garde votre tentative et vos réponses."
+
+msgid "You supervise this exam: you follow the students during it, you do not take it."
+msgstr "Vous surveillez cet examen : vous suivez les étudiants pendant l’examen, vous ne le passez pas."
+
+#, python-format
+msgid "%(h)s h %(m)s min"
+msgstr "%(h)s h %(m)s min"
+
+#, python-format
+msgid "%(m)s min"
+msgstr "%(m)s min"
+
+#, python-format
+msgid "%(n)s days"
+msgstr "%(n)s jours"
+
+#, python-format
+msgid "Ended %(span)s ago"
+msgstr "Terminé il y a %(span)s"
+
+#, python-format
+msgid "Started %(span)s ago"
+msgstr "Commencé il y a %(span)s"
+
+#, python-format
+msgid "Starts in %(span)s"
+msgstr "Commence dans %(span)s"
+
+#, python-format
+msgid "ends in %(span)s"
+msgstr "se termine dans %(span)s"
+
+msgid "You supervise this exam, so you cannot take it."
+msgstr "Vous surveillez cet examen, vous ne pouvez donc pas le passer."
+
 #~ msgid "SIGN UP"
 #~ msgstr "INSCRIPTION"
 
