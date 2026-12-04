@@ -177,22 +177,24 @@ def guest_status():
 
 # ------------------------------------------------- the lecturer's waiting room
 def _lecturer_exam(exam_id: int):
-    from src.web.studio_tests import _exam_and_course
+    """The exam's lecturers, admins and the supervisors they added; 404 for anyone else."""
+    from src.web.studio_tests import _supervised_exam
 
-    if not deps.can_author():
-        abort(404)
-    return _exam_and_course(exam_id)
+    exam, course, _manages = _supervised_exam(exam_id)
+    return exam, course
 
 
 @bp.get("/studio/exams/<int:exam_id>/checks")
 @login_required
 def waiting_room(exam_id: int):
-    exam, course = _lecturer_exam(exam_id)
+    from src.web.studio_tests import _supervised_exam
+
+    exam, course, manages = _supervised_exam(exam_id)
     checks = deps.entry_checks().list_for_exam(exam_id)
     if request.args.get("count"):
         return jsonify(waiting=sum(1 for c in checks if c.status == "pending"),
                        latest=max((c.submitted_at.isoformat() for c in checks), default=""))
-    return render_template("studio/entry_checks.html", exam=exam, course=course, checks=checks,
+    return render_template("studio/entry_checks.html", exam=exam, course=course, checks=checks, manages=manages,
                            waiting=[c for c in checks if c.status == "pending"],
                            decided=[c for c in checks if c.status != "pending"])
 

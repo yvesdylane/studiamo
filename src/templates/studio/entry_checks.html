@@ -2,7 +2,7 @@
 {% block title %}{{ _('Waiting room · %(title)s', title=exam.title) }}{% endblock %}
 {% block content %}
 <section class="wrap">
-<p class="crumbs"><a href="{{ url_for('studio.index') }}">{{ _('STUDIO') }}</a> / {% if course %}<a href="{{ url_for('studio.course', course_id=course.id) }}#exams">{{ course.code }}</a>{% else %}<a href="{{ url_for('studio.index') }}#my-exams">{{ _('EXAMS WITHOUT A COURSE') }}</a>{% endif %} / <a href="{{ url_for('studio_tests.edit_exam', exam_id=exam.id) }}">{{ exam.title|upper }}</a> {{ _('/ WAITING ROOM') }}</p>
+{% if manages %}<p class="crumbs"><a href="{{ url_for('studio.index') }}">{{ _('STUDIO') }}</a> / {% if course %}<a href="{{ url_for('studio.course', course_id=course.id) }}#exams">{{ course.code }}</a>{% else %}<a href="{{ url_for('studio.index') }}#my-exams">{{ _('EXAMS WITHOUT A COURSE') }}</a>{% endif %} / <a href="{{ url_for('studio_tests.edit_exam', exam_id=exam.id) }}">{{ exam.title|upper }}</a> {{ _('/ WAITING ROOM') }}</p>{% else %}<p class="crumbs"><a href="{{ url_for('supervise.index') }}">{{ _('SUPERVISE') }}</a> / <a href="{{ url_for('studio_tests.exam_results', exam_id=exam.id) }}">{{ exam.title|upper }}</a> {{ _('/ WAITING ROOM') }}</p>{% endif %}
 <h1 class="pagetitle">{{ _('WAITING ROOM') }}</h1>
 <p class="lead2">{{ _('Watch each video: their face, then their room and desk. Let them in, or say what to fix and they can send a new video.') }}</p>
 {% if not exam.entry_check %}<p class="notice">{{ _('The entry check is off for this exam: people start without it. Switch it on in the join settings.') }}</p>{% endif %}

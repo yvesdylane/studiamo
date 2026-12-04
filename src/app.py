@@ -70,7 +70,7 @@ def create_app() -> Flask:
     if os.getenv("AUTO_MIGRATE", "1") != "0":
         upgrade_database(db)
 
-    from src.web import account, admin, admin_catalog, appearance, auth, charts, entry_check, google, i18n, join, learn, mcp, media, pages, ratelimit, security, studio, studio_tests, tests, verify
+    from src.web import account, admin, admin_catalog, appearance, auth, charts, entry_check, google, i18n, join, learn, mcp, media, pages, ratelimit, security, studio, studio_tests, supervise, tests, verify
 
     i18n.init_app(app)
     security.init_app(app)
@@ -84,7 +84,7 @@ def create_app() -> Flask:
     media.init_app(app)
     mcp.init_app(app)
     join.init_app(app)
-    for blueprint in (learn.bp, studio.bp, studio_tests.bp, tests.bp, account.bp, admin.bp, admin_catalog.bp, entry_check.bp):
+    for blueprint in (learn.bp, studio.bp, studio_tests.bp, tests.bp, account.bp, admin.bp, admin_catalog.bp, entry_check.bp, supervise.bp):
         app.register_blueprint(blueprint)
     app.jinja_env.globals.update(
         nav_courses=pages.catalog,

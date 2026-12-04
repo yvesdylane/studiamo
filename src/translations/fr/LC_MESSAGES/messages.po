@@ -4315,6 +4315,75 @@ msgstr "Tentative soumise. Certaines réponses attendent votre correction."
 msgid "This attempt is already submitted."
 msgstr "Cette tentative est déjà soumise."
 
+#, python-format
+msgid "SUPERVISE (%(n)s)"
+msgstr "SURVEILLER (%(n)s)"
+
+msgid "SUPERVISE"
+msgstr "SURVEILLER"
+
+msgid "SUPERVISORS"
+msgstr "SURVEILLANTS"
+
+msgid "People who help you watch this exam. They see the Results page live, can watch or listen to a student, end an attempt, and use the waiting room. They cannot change the exam, grade, export or email results."
+msgstr "Les personnes qui vous aident à surveiller cet examen. Elles voient la page des résultats en direct, peuvent voir ou écouter un étudiant, terminer une tentative et utiliser la salle d’attente. Elles ne peuvent pas modifier l’examen, corriger, exporter ou envoyer les résultats par email."
+
+msgid "Remove this supervisor?"
+msgstr "Retirer ce surveillant ?"
+
+msgid "REMOVE"
+msgstr "RETIRER"
+
+msgid "Nobody yet: only you supervise this exam."
+msgstr "Personne pour l’instant : vous seul surveillez cet examen."
+
+msgid "ADD BY EMAIL (THEY NEED A STUDIAMO ACCOUNT)"
+msgstr "AJOUTER PAR EMAIL (IL FAUT UN COMPTE STUDIAMO)"
+
+msgid "ADD SUPERVISOR »"
+msgstr "AJOUTER UN SURVEILLANT »"
+
+msgid "YOU SUPERVISE THIS EXAM"
+msgstr "VOUS SURVEILLEZ CET EXAMEN"
+
+msgid "Exams you supervise"
+msgstr "Examens que vous surveillez"
+
+msgid "Exams a lecturer asked you to help supervise. During the exam, open its results to follow the students live, watch or listen to one of them, or end an attempt."
+msgstr "Les examens qu’un enseignant vous a demandé d’aider à surveiller. Pendant l’examen, ouvrez ses résultats pour suivre les étudiants en direct, voir ou écouter l’un d’eux, ou terminer une tentative."
+
+#, python-format
+msgid "by %(name)s"
+msgstr "par %(name)s"
+
+#, python-format
+msgid "%(n)s min"
+msgstr "%(n)s min"
+
+msgid "OPEN RESULTS »"
+msgstr "OUVRIR LES RÉSULTATS »"
+
+msgid "No lecturer has added you as a supervisor yet."
+msgstr "Aucun enseignant ne vous a encore ajouté comme surveillant."
+
+#, python-format
+msgid "%(name)s can now supervise this exam. They were sent an email with the link."
+msgstr "%(name)s peut maintenant surveiller cet examen. Un email avec le lien lui a été envoyé."
+
+#, python-format
+msgid "%(name)s already supervises this exam."
+msgstr "%(name)s surveille déjà cet examen."
+
+msgid "Supervisor removed."
+msgstr "Surveillant retiré."
+
+#, python-format
+msgid "No Studiamo account uses %(email)s. Ask them to register first, then add them."
+msgstr "Aucun compte Studiamo n’utilise %(email)s. Demandez-lui de s’inscrire d’abord, puis ajoutez-le."
+
+msgid "That is you: you already supervise your own exam."
+msgstr "C’est vous : vous surveillez déjà votre propre examen."
+
 #~ msgid "SIGN UP"
 #~ msgstr "INSCRIPTION"
 

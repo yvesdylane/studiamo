@@ -53,6 +53,12 @@ def progress() -> ProgressService: return ProgressService(db())
 def players() -> PlayerService: return PlayerService(db())
 def users() -> UserService: return UserService(db())
 def lecturer_apps() -> LecturerApplicationService: return LecturerApplicationService(db())
+
+
+def supervisors():
+    from src.exam.service.SupervisorService import SupervisorService
+
+    return SupervisorService(db())
 def review():
     from src.review.ReviewService import ReviewService
 
