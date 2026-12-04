@@ -6,6 +6,7 @@ at startup and in alembic's env.py. Migrations use Base.metadata.
 
 from src.ai.UserAiKey import UserAiKey
 from src.attempt.ExamAttempt import ExamAttempt
+from src.attempt.ExamAvSession import ExamAvSession
 from src.attempt.ExamAttemptQuestion import ExamAttemptQuestion
 from src.attempt.ExerciseAttempt import ExerciseAttempt
 from src.base.Base import Base
@@ -38,6 +39,7 @@ __all__ = [
     "UserAiKey",
     "Base",
     "ExamAttempt",
+    "ExamAvSession",
     "ExamAttemptQuestion",
     "ExerciseAttempt",
     "Course",

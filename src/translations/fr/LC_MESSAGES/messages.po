@@ -4166,6 +4166,224 @@ msgstr "Votre e-mail est vérifié. Bienvenue sur Studiamo !"
 msgid "If that email has an account waiting for verification, a new link is on its way. You can ask again after a minute."
 msgstr "Si cet e-mail a un compte en attente de vérification, un nouveau lien est en route. Vous pouvez redemander après une minute."
 
+msgid "Too many requests"
+msgstr "Trop de requêtes"
+
+msgid "SLOW DOWN"
+msgstr "DOUCEMENT"
+
+msgid "Try again"
+msgstr "Réessayer"
+
+#, python-format
+msgid "saved %(time)s"
+msgstr "enregistré à %(time)s"
+
+msgid "WATCH"
+msgstr "VOIR"
+
+msgid "LISTEN"
+msgstr "ÉCOUTER"
+
+msgid "BOTH"
+msgstr "LES DEUX"
+
+#, python-format
+msgid "End %(name)s’s exam now? It is graded on the answers saved so far, and cannot be undone."
+msgstr "Terminer maintenant l’examen de %(name)s ? Il est noté sur les réponses enregistrées jusqu’ici, et c’est irréversible."
+
+msgid "END NOW"
+msgstr "TERMINER"
+
+msgid "STOP"
+msgstr "ARRÊTER"
+
+msgid "Your answers are saved as you go. If your time runs out or your lecturer ends the exam, what was saved counts."
+msgstr "Vos réponses sont enregistrées au fur et à mesure. Si le temps est écoulé ou si votre enseignant termine l’examen, ce qui a été enregistré compte."
+
+msgid "Your lecturer may turn on your camera and/or microphone during the exam to see or hear you live. A red sign shows while they do; otherwise both stay off."
+msgstr "Votre enseignant peut allumer votre caméra et/ou votre micro pendant l’examen pour vous voir ou vous entendre en direct. Un signal rouge s’affiche pendant ce temps ; sinon, les deux restent éteints."
+
+msgid "First allow the camera and microphone for this exam. They stay off until your lecturer turns them on."
+msgstr "Autorisez d’abord la caméra et le micro pour cet examen. Ils restent éteints jusqu’à ce que votre enseignant les allume."
+
+msgid "ALLOW CAMERA & MICROPHONE"
+msgstr "AUTORISER CAMÉRA ET MICRO"
+
+msgid "Your saved answers are filled in."
+msgstr "Vos réponses enregistrées sont remises."
+
+msgid "Asking the student's exam page…"
+msgstr "Demande à la page d’examen de l’étudiant…"
+
+msgid "BACK TO FULL SCREEN"
+msgstr "RETOUR EN PLEIN ÉCRAN"
+
+msgid "Connecting…"
+msgstr "Connexion…"
+
+#, python-format
+msgid "Could not connect: %(error)s"
+msgstr "Connexion impossible : %(error)s"
+
+msgid "Could not reach the server."
+msgstr "Impossible de joindre le serveur."
+
+msgid "Could not reach this attempt."
+msgstr "Impossible de joindre cette tentative."
+
+#, python-format
+msgid "Listening to %(name)s"
+msgstr "Écoute de %(name)s"
+
+msgid "Live."
+msgstr "En direct."
+
+msgid "Live: you are hearing the student."
+msgstr "En direct : vous entendez l’étudiant."
+
+msgid "No answer yet from the student's exam page (closed, offline, or still on the start screen). Still waiting…"
+msgstr "Pas encore de réponse de la page d’examen de l’étudiant (fermée, hors ligne, ou encore sur l’écran de départ). En attente…"
+
+msgid "Press the button to go back to the exam."
+msgstr "Appuyez sur le bouton pour revenir à l’examen."
+
+msgid "Press the picture to start the sound."
+msgstr "Appuyez sur l’image pour lancer le son."
+
+msgid "Stopped. (The attempt was submitted, or someone else started watching it.)"
+msgstr "Arrêté. (La tentative a été soumise, ou quelqu’un d’autre la regarde.)"
+
+msgid "Thank you. The camera and microphone are off; your lecturer may turn them on during the exam."
+msgstr "Merci. La caméra et le micro sont éteints ; votre enseignant peut les allumer pendant l’examen."
+
+msgid "The camera and microphone could not start. Your lecturer will see this."
+msgstr "La caméra et le micro n’ont pas pu démarrer. Votre enseignant le verra."
+
+msgid "The camera/microphone did not start on the student's device."
+msgstr "La caméra/le micro n’a pas démarré sur l’appareil de l’étudiant."
+
+msgid "The connection dropped."
+msgstr "La connexion a été coupée."
+
+msgid "The connection failed: the networks do not allow a direct link. A TURN server (WEBRTC_ICE_SERVERS) fixes this."
+msgstr "La connexion a échoué : les réseaux ne permettent pas de lien direct. Un serveur TURN (WEBRTC_ICE_SERVERS) règle ce problème."
+
+msgid "This browser cannot use the camera or microphone here. Your lecturer will see this."
+msgstr "Ce navigateur ne peut pas utiliser la caméra ou le micro ici. Votre enseignant le verra."
+
+#, python-format
+msgid "Watching %(name)s"
+msgstr "Vous voyez %(name)s"
+
+#, python-format
+msgid "Watching and listening to %(name)s"
+msgstr "Vous voyez et entendez %(name)s"
+
+msgid "You did not allow the camera or microphone. Your lecturer will see this."
+msgstr "Vous n’avez pas autorisé la caméra ou le micro. Votre enseignant le verra."
+
+msgid "Your exam is already submitted."
+msgstr "Votre examen est déjà soumis."
+
+msgid "Your lecturer ended your exam. It was graded on the answers saved until then."
+msgstr "Votre enseignant a terminé votre examen. Il a été noté sur les réponses enregistrées jusque-là."
+
+msgid "Your lecturer is listening (microphone on)"
+msgstr "Votre enseignant vous écoute (micro allumé)"
+
+msgid "Your lecturer is watching and listening (camera and microphone on)"
+msgstr "Votre enseignant vous voit et vous écoute (caméra et micro allumés)"
+
+msgid "Your lecturer is watching you (camera on)"
+msgstr "Votre enseignant vous regarde (caméra allumée)"
+
+#, python-format
+msgid "Too many requests. Wait %(seconds)s seconds and try again."
+msgstr "Trop de requêtes. Attendez %(seconds)s secondes et réessayez."
+
+msgid "That attempt was already submitted."
+msgstr "Cette tentative était déjà soumise."
+
+#, python-format
+msgid "Attempt submitted: %(score)s%% on the answers saved so far."
+msgstr "Tentative soumise : %(score)s%% sur les réponses enregistrées jusqu’ici."
+
+msgid "Attempt submitted. Some answers wait for your grading."
+msgstr "Tentative soumise. Certaines réponses attendent votre correction."
+
+msgid "This attempt is already submitted."
+msgstr "Cette tentative est déjà soumise."
+
+#, python-format
+msgid "SUPERVISE (%(n)s)"
+msgstr "SURVEILLER (%(n)s)"
+
+msgid "SUPERVISE"
+msgstr "SURVEILLER"
+
+msgid "SUPERVISORS"
+msgstr "SURVEILLANTS"
+
+msgid "People who help you watch this exam. They see the Results page live, can watch or listen to a student, end an attempt, and use the waiting room. They cannot change the exam, grade, export or email results."
+msgstr "Les personnes qui vous aident à surveiller cet examen. Elles voient la page des résultats en direct, peuvent voir ou écouter un étudiant, terminer une tentative et utiliser la salle d’attente. Elles ne peuvent pas modifier l’examen, corriger, exporter ou envoyer les résultats par email."
+
+msgid "Remove this supervisor?"
+msgstr "Retirer ce surveillant ?"
+
+msgid "REMOVE"
+msgstr "RETIRER"
+
+msgid "Nobody yet: only you supervise this exam."
+msgstr "Personne pour l’instant : vous seul surveillez cet examen."
+
+msgid "ADD BY EMAIL (THEY NEED A STUDIAMO ACCOUNT)"
+msgstr "AJOUTER PAR EMAIL (IL FAUT UN COMPTE STUDIAMO)"
+
+msgid "ADD SUPERVISOR »"
+msgstr "AJOUTER UN SURVEILLANT »"
+
+msgid "YOU SUPERVISE THIS EXAM"
+msgstr "VOUS SURVEILLEZ CET EXAMEN"
+
+msgid "Exams you supervise"
+msgstr "Examens que vous surveillez"
+
+msgid "Exams a lecturer asked you to help supervise. During the exam, open its results to follow the students live, watch or listen to one of them, or end an attempt."
+msgstr "Les examens qu’un enseignant vous a demandé d’aider à surveiller. Pendant l’examen, ouvrez ses résultats pour suivre les étudiants en direct, voir ou écouter l’un d’eux, ou terminer une tentative."
+
+#, python-format
+msgid "by %(name)s"
+msgstr "par %(name)s"
+
+#, python-format
+msgid "%(n)s min"
+msgstr "%(n)s min"
+
+msgid "OPEN RESULTS »"
+msgstr "OUVRIR LES RÉSULTATS »"
+
+msgid "No lecturer has added you as a supervisor yet."
+msgstr "Aucun enseignant ne vous a encore ajouté comme surveillant."
+
+#, python-format
+msgid "%(name)s can now supervise this exam. They were sent an email with the link."
+msgstr "%(name)s peut maintenant surveiller cet examen. Un email avec le lien lui a été envoyé."
+
+#, python-format
+msgid "%(name)s already supervises this exam."
+msgstr "%(name)s surveille déjà cet examen."
+
+msgid "Supervisor removed."
+msgstr "Surveillant retiré."
+
+#, python-format
+msgid "No Studiamo account uses %(email)s. Ask them to register first, then add them."
+msgstr "Aucun compte Studiamo n’utilise %(email)s. Demandez-lui de s’inscrire d’abord, puis ajoutez-le."
+
+msgid "That is you: you already supervise your own exam."
+msgstr "C’est vous : vous surveillez déjà votre propre examen."
+
 #~ msgid "SIGN UP"
 #~ msgstr "INSCRIPTION"
 

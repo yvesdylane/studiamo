@@ -72,6 +72,7 @@ def lobby_context(user_id: int) -> dict:
         "progress": progress, "my_course_ids": set(my_course_ids), "resume": resume, "skills": skills, "eng": eng,
         "recent_badges": sorted((b for b in eng["badges"] if b["earned"]), key=lambda b: b["earned_at"], reverse=True),
         "ledger": deps.progress().ledger(user_id, limit=8),
+        "supervising": len(deps.supervisors().exams_of(user_id)),
         **_role_sections(me),
     }
 

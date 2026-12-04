@@ -18,13 +18,15 @@ from datetime import UTC, datetime
 from zoneinfo import ZoneInfo
 
 from flask import Blueprint, Response, abort, flash, g, jsonify, redirect, render_template, request, url_for
+from markupsafe import escape
 from flask_babel import gettext as _
 from pydantic import ValidationError
 
 from src.attempt.AttemptResultDto import ManualGrade
 from src.attempt.service import Grading, TextMarking
 from src.attempt.service.AttemptErrors import AttemptNotAwaitingGradingError, AttemptNotFoundError, ManualGradeInvalidError
-from src.base.ServiceErrors import ServiceError
+from src.base.ServiceErrors import NotFoundError, ServiceError
+from src.exam.service.SupervisorService import SupervisorAccountNotFoundError, SupervisorIsOwnerError
 from src.content.StudiamoMarkdown import render
 from src.exam.dto.ExamDto import ExamCreate, ExamUpdate
 from src.exam.dto.ExamQuestionDto import ExamQuestionBase
@@ -62,10 +64,15 @@ def to_local(value: datetime | None) -> str:
     return value.astimezone(tz()).strftime("%Y-%m-%dT%H:%M") if value else ""
 
 
+# what an exam's supervisors may open too (each checks _supervised_exam)
+SUPERVISOR_PAGES = {"studio_tests.exam_results", "studio_tests.submit_for_student", "studio_tests.live_request",
+                    "studio_tests.live_state", "studio_tests.live_answer", "studio_tests.live_stop"}
+
+
 @bp.before_request
 @login_required
 def _only_authors():
-    if not deps.can_author():
+    if not deps.can_author() and request.endpoint not in SUPERVISOR_PAGES:
         abort(404)
 
 
@@ -416,6 +423,21 @@ def _exam_and_course(exam_id: int):
     return exam, deps.require_course_editor(exam.course_id)
 
 
+def _supervised_exam(exam_id: int):
+    """(exam, course, manages): the exam's lecturers and admins manage it; the
+    supervisors they added may watch it (results, live, end an attempt). 404 for anyone else."""
+    try:
+        exam = deps.exams().get(exam_id)
+    except ServiceError:
+        abort(404)
+    course = deps.course_or_none(exam.course_id) if exam.course_id is not None else None
+    if deps.is_admin() or (deps.can_author() and (deps.can_edit_course(course) if course else exam.created_by == g.user.id)):
+        return exam, course, True
+    if g.get("user") is not None and deps.supervisors().supervises(exam_id, g.user.id):
+        return exam, course, False
+    abort(404)
+
+
 def _exam_form(kind: ExamKind) -> dict:
     data = {
         "title": request.form.get("title", "").strip(),
@@ -526,6 +548,16 @@ def edit_exam(exam_id: int):
                                       guest_results=request.form.get("guest_results", "graded"), emails=emails,
                                       entry_check=request.form.get("entry_check") == "on")
                 flash(_("Join settings saved."))
+            elif action == "add_supervisor":
+                added = deps.supervisors().add(exam_id, request.form.get("supervisor_email", ""), g.user.id)
+                if added["new"]:
+                    _tell_supervisor(exam, added)
+                    flash(_("%(name)s can now supervise this exam. They were sent an email with the link.", name=added["name"]))
+                else:
+                    flash(_("%(name)s already supervises this exam.", name=added["name"]))
+            elif action == "remove_supervisor":
+                deps.supervisors().remove(exam_id, int(request.form.get("user_id", "0") or 0))
+                flash(_("Supervisor removed."))
             elif action == "new_code":
                 deps.exams().new_code(exam_id)
                 flash(_("New code made: the old one no longer works."))
@@ -533,12 +565,37 @@ def edit_exam(exam_id: int):
                 deps.exams().delete(exam_id)
                 flash(_("Exam deleted."))
                 return redirect(url_for("studio.course", course_id=course.id) + "#exams" if course else url_for("studio.index") + "#my-exams")
+        except SupervisorAccountNotFoundError as exc:
+            error = _("No Studiamo account uses %(email)s. Ask them to register first, then add them.", email=exc.email or "?")
+        except SupervisorIsOwnerError:
+            error = _("That is you: you already supervise your own exam.")
         except (ValidationError, ServiceError, ValueError) as exc:
             error = _error_text(exc)
         if not error:
-            return redirect(url_for("studio_tests.edit_exam", exam_id=exam_id))
+            return redirect(url_for("studio_tests.edit_exam", exam_id=exam_id) + ("#supervisors" if "supervisor" in action else ""))
         exam = deps.exams().get(exam_id)
     return _exam_page(course, exam, exam.kind, error)
+
+
+def _tell_supervisor(exam, person: dict) -> None:
+    """Best effort: an email with the link to the results page."""
+    from flask import current_app
+
+    from src.mail.Mailer import Email
+
+    link = url_for("studio_tests.exam_results", exam_id=exam.id, _external=True)
+    when = exam.opens_at.astimezone(tz()).strftime("%d %b %Y, %H:%M") if exam.opens_at else ""
+    text = (f"Hello {person['name']},\n\n{g.user.name} added you as a supervisor of the exam \"{exam.title}\""
+            f"{' (opens ' + when + ')' if when else ''} on Studiamo.\n\nDuring the exam, open this page to follow the students live, "
+            f"watch or listen to one of them, or end an attempt:\n{link}\n\nYou need to be logged in with {person['email']}.\n")
+    html = (f"<p>Hello {escape(person['name'])},</p><p>{escape(g.user.name)} added you as a supervisor of the exam "
+            f"<strong>{escape(exam.title)}</strong>{' (opens ' + escape(when) + ')' if when else ''} on Studiamo.</p>"
+            f"<p>During the exam, open this page to follow the students live, watch or listen to one of them, or end an attempt:</p>"
+            f"<p><a href=\"{link}\">{escape(link)}</a></p><p>You need to be logged in with {escape(person['email'])}.</p>")
+    try:
+        current_app.extensions["mailer"].send(Email(to=person["email"], subject=f"Supervise: {exam.title}", text=text, html=html))
+    except Exception:  # noqa: BLE001  the supervisor is added either way
+        current_app.logger.warning("could not email the new supervisor", exc_info=True)
 
 
 def _exam_page(course, exam, kind, error):
@@ -557,6 +614,7 @@ def _exam_page(course, exam, kind, error):
         to_local=to_local, tzname=os.getenv("APP_TIMEZONE", "UTC"),
         pool=deps.exams().pool_size(exam.id) if exam else None,
         allowed_emails=deps.exams().allowed_emails(exam.id) if exam else [],
+        supervisors=deps.supervisors().list(exam.id) if exam else [],
         join_code=deps.exams().display_code(exam.join_code) if exam else "",
         join_url=url_for("join.join", code=deps.exams().display_code(exam.join_code), _external=True) if exam and exam.join_code else "",
     ), (400 if error else 200)
@@ -565,7 +623,7 @@ def _exam_page(course, exam, kind, error):
 # ================================================================== results
 @bp.get("/exams/<int:exam_id>/results")
 def exam_results(exam_id: int):
-    exam, course = _exam_and_course(exam_id)
+    exam, course, manages = _supervised_exam(exam_id)
     from src.exam.service.GuestService import GuestService
 
     attempts = deps.attempts().list_attempts_for_exam(exam_id)
@@ -584,7 +642,7 @@ def exam_results(exam_id: int):
     return render_template("studio/exam_results.html", exam=exam, course=course, attempts=attempts, names=names,
                            guests=guests, unsent=unsent, marks=deps.progress().exam_results(exam_id),
                            integrity={a.id: integrity_summary(a) for a in attempts},
-                           stamp=results_stamp(attempts),
+                           stamp=results_stamp(attempts), manages=manages,
                            live=is_open(exam) or any(a.status.value == "in_progress" for a in attempts))
 
 
@@ -594,6 +652,71 @@ def results_stamp(attempts) -> str:
 
     seen = [(a.id, a.status.value, a.score_pct, len(a.integrity_events or []), a.auto_submitted) for a in attempts]
     return hashlib.sha1(repr(seen).encode()).hexdigest()[:16]
+
+
+@bp.post("/exams/<int:exam_id>/attempts/<int:attempt_id>/submit")
+def submit_for_student(exam_id: int, attempt_id: int):
+    """End an unfinished attempt now: it is graded on the answers its exam page saved."""
+    from src.attempt.service.AttemptErrors import AttemptAlreadySubmittedError
+
+    _supervised_exam(exam_id)
+    svc = deps.attempts()
+    try:
+        if svc.get_exam_attempt(attempt_id).exam_id != exam_id:
+            abort(404)
+        result = svc.submit_for_student(attempt_id)
+    except AttemptNotFoundError:
+        abort(404)
+    except AttemptAlreadySubmittedError:
+        flash(_("That attempt was already submitted."))
+    else:
+        flash(_("Attempt submitted: %(score)s%% on the answers saved so far.", score="%g" % (result.attempt.score_pct or 0))
+              if not result.pending_manual else _("Attempt submitted. Some answers wait for your grading."))
+    return redirect(url_for("studio_tests.exam_results", exam_id=exam_id))
+
+
+def _live():
+    from src.attempt.service.ExamLiveService import ExamLiveService
+
+    return ExamLiveService(deps.db())
+
+
+def _live_json(run):
+    from src.attempt.service.AttemptErrors import AttemptAlreadySubmittedError
+
+    try:
+        return jsonify(run())
+    except (AttemptNotFoundError, NotFoundError):
+        abort(404)
+    except AttemptAlreadySubmittedError:
+        return jsonify(error=_("This attempt is already submitted.")), 409
+    except ServiceError as exc:
+        return jsonify(error=str(exc)), 409
+
+
+@bp.post("/exams/<int:exam_id>/attempts/<int:attempt_id>/av")
+def live_request(exam_id: int, attempt_id: int):
+    """Ask a student's exam page for its camera (video), microphone (audio) or both."""
+    _supervised_exam(exam_id)
+    return _live_json(lambda: _live().request(exam_id, attempt_id, g.user.id, request.form.get("kind", "")))
+
+
+@bp.get("/exams/<int:exam_id>/av/<int:session_id>")
+def live_state(exam_id: int, session_id: int):
+    _supervised_exam(exam_id)
+    return _live_json(lambda: _live().get(exam_id, session_id))
+
+
+@bp.post("/exams/<int:exam_id>/av/<int:session_id>/answer")
+def live_answer(exam_id: int, session_id: int):
+    _supervised_exam(exam_id)
+    return _live_json(lambda: _live().answer(exam_id, session_id, request.form.get("sdp", "")))
+
+
+@bp.post("/exams/<int:exam_id>/av/<int:session_id>/stop")
+def live_stop(exam_id: int, session_id: int):
+    _supervised_exam(exam_id)
+    return _live_json(lambda: _live().stop(exam_id, session_id) or {"ok": True})
 
 
 @bp.get("/exams/<int:exam_id>/results.xlsx")
@@ -662,7 +785,9 @@ EVENT_WORDS = {"left_window": ("left the exam", "left the exam {n} times"),
                "page_closed": ("closed or reloaded the page", "closed or reloaded the page {n} times"),
                "copy": ("tried to copy", "tried to copy"), "paste": ("tried to paste", "tried to paste"),
                "context_menu": ("right-clicked", "right-clicked"),
-               "no_fullscreen": ("no full screen on this device", "no full screen on this device")}
+               "no_fullscreen": ("no full screen on this device", "no full screen on this device"),
+               "av_denied": ("refused the camera/microphone", "refused the camera/microphone"),
+               "av_failed": ("camera/microphone did not start", "camera/microphone did not start {n} times")}
 
 
 def integrity_summary(attempt) -> dict:
@@ -678,8 +803,10 @@ def integrity_summary(attempt) -> dict:
         parts.insert(0, "submitted automatically after leaving full screen")
     elif attempt.auto_submitted == "back":
         parts.insert(0, "chose to leave (submitted)")
+    elif attempt.auto_submitted == "lecturer":
+        parts.insert(0, "submitted by the lecturer")
     timeline = "\n".join(f"{e.get('at', '')[11:19]}  {e.get('type', '').replace('_', ' ')}" for e in events)
-    flagged = bool(attempt.auto_submitted or counts.get("left_window") or counts.get("page_closed")
+    flagged = bool(attempt.auto_submitted not in (None, "lecturer") or counts.get("left_window") or counts.get("page_closed") or counts.get("av_denied")
                    or counts.get("left_fullscreen", 0) > 1)
     started = counts.get("started_fullscreen") or counts.get("no_fullscreen")
     if not events:

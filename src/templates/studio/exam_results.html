@@ -2,19 +2,21 @@
 {% block title %}{{ _('Results · %(title)s', title=exam.title) }}{% endblock %}
 {% block content %}
 <section class="wrap">
-<p class="crumbs"><a href="{{ url_for('studio.index') }}">{{ _('STUDIO') }}</a> / {% if course %}<a href="{{ url_for('studio.course', course_id=course.id) }}#exams">{{ course.code }}</a>{% else %}<a href="{{ url_for('studio.index') }}#my-exams">{{ _('EXAMS WITHOUT A COURSE') }}</a>{% endif %} / <a href="{{ url_for('studio_tests.edit_exam', exam_id=exam.id) }}">{{ exam.title|upper }}</a> {{ _('/ RESULTS') }}</p>
+{% if manages %}<p class="crumbs"><a href="{{ url_for('studio.index') }}">{{ _('STUDIO') }}</a> / {% if course %}<a href="{{ url_for('studio.course', course_id=course.id) }}#exams">{{ course.code }}</a>{% else %}<a href="{{ url_for('studio.index') }}#my-exams">{{ _('EXAMS WITHOUT A COURSE') }}</a>{% endif %} / <a href="{{ url_for('studio_tests.edit_exam', exam_id=exam.id) }}">{{ exam.title|upper }}</a> {{ _('/ RESULTS') }}</p>{% else %}<p class="crumbs"><a href="{{ url_for('supervise.index') }}">{{ _('SUPERVISE') }}</a> / {{ exam.title|upper }} {{ _('/ RESULTS') }}</p>{% endif %}
 <h1 class="pagetitle">{{ _('RESULTS') }}</h1>
 <p class="muted text-[0.95rem] mt-0 mx-0 mb-[8px]">{{ _('“During the exam” is what the exam page saw: leaving the tab or app, leaving full screen, going back, copy and paste. Point at it to see the times. A page cannot stop these, only notice them.') }}</p>
-<p class="lead2">{{ _('%(marks)s student%(value)s', marks=marks|length, value='s' if marks|length != 1) }}{% if guests %} {{ _('and %(guests)s guest%(value)s', guests=guests|length, value='s' if guests|length != 1) }}{% endif %} {{ _('took this exam.') }}{% if course %} <a class="underline text-accent" href="{{ url_for('studio_tests.grading', course_id=course.id) }}">{{ _('Answers waiting for grading »') }}</a>{% endif %}{% if exam.entry_check %} <a class="underline text-accent" href="{{ url_for('entry_check.waiting_room', exam_id=exam.id) }}">{{ _('Waiting room »') }}</a>{% endif %}</p>
-<div class="row gap-[14px] mb-[14px]"><a class="btn s o" href="{{ url_for('studio_tests.export_results', exam_id=exam.id) }}" download>{{ _('EXPORT TO EXCEL') }}</a>
+<p class="lead2">{{ _('%(marks)s student%(value)s', marks=marks|length, value='s' if marks|length != 1) }}{% if guests %} {{ _('and %(guests)s guest%(value)s', guests=guests|length, value='s' if guests|length != 1) }}{% endif %} {{ _('took this exam.') }}{% if course and manages %} <a class="underline text-accent" href="{{ url_for('studio_tests.grading', course_id=course.id) }}">{{ _('Answers waiting for grading »') }}</a>{% endif %}{% if exam.entry_check %} <a class="underline text-accent" href="{{ url_for('entry_check.waiting_room', exam_id=exam.id) }}">{{ _('Waiting room »') }}</a>{% endif %}</p>
+<div class="row gap-[14px] mb-[14px]">{% if manages %}<a class="btn s o" href="{{ url_for('studio_tests.export_results', exam_id=exam.id) }}" download>{{ _('EXPORT TO EXCEL') }}</a>{% else %}<span class="tag g">{{ _('YOU SUPERVISE THIS EXAM') }}</span>{% endif %}
 {% if live %}<span class="muted text-[0.95rem]" id="live-note" data-stamp="{{ stamp }}" data-url="{{ url_for('studio_tests.exam_results', exam_id=exam.id, stamp=1) }}">{{ _('Live: this page updates by itself when someone starts or submits.') }} <span data-when></span></span>{% endif %}</div>
-{% if guests %}<form method="post" action="{{ url_for('studio_tests.email_guest_results', exam_id=exam.id) }}" class="row gap-[14px]">{{ csrf_field() }}<button class="btn s" type="submit"{% if not unsent %} disabled{% endif %}>{{ _('EMAIL RESULTS TO GUESTS (%(unsent)s)', unsent=unsent) }}</button><span class="muted">{{ _('Sends each graded guest their score, once. %(value)s', value=_('Results are also sent as soon as they are graded.') if exam.guest_results == 'graded' else _('Guests get nothing until you press this.')) }}</span></form>{% endif %}
+{% if guests and manages %}<form method="post" action="{{ url_for('studio_tests.email_guest_results', exam_id=exam.id) }}" class="row gap-[14px]">{{ csrf_field() }}<button class="btn s" type="submit"{% if not unsent %} disabled{% endif %}>{{ _('EMAIL RESULTS TO GUESTS (%(unsent)s)', unsent=unsent) }}</button><span class="muted">{{ _('Sends each graded guest their score, once. %(value)s', value=_('Results are also sent as soon as they are graded.') if exam.guest_results == 'graded' else _('Guests get nothing until you press this.')) }}</span></form>{% endif %}
 </section>
 <section class="section pt-[8px]">
 {% if attempts %}<div class="card p-0 overflow-x-auto"><table class="w-full border-collapse text-[1.125rem]">
 <thead><tr class="bg-purple text-white font-display"><th class="text-left py-[10px] px-[16px]" scope="col">{{ _('STUDENT') }}</th><th scope="col">{{ _('ATTEMPT') }}</th><th scope="col">{{ _('STATUS') }}</th><th scope="col">{{ _('SCORE') }}</th><th scope="col">{{ _('TIME') }}</th><th class="text-left" scope="col">{{ _('DURING THE EXAM') }}</th><th scope="col"></th></tr></thead><tbody>
-{% for a in attempts %}<tr class="border-t-[2px] border-solid border-t-line border-r-0 border-b-0 border-l-0"><td class="py-[10px] px-[16px]">{% if a.guest_id %}{% set gu = guests[a.guest_id] %}{{ gu.name }} <span class="tag g" title="{{ gu.email }}">{{ _('GUEST') }}</span>{% if gu.results_sent_at %} <span class="muted text-[0.9rem]">{{ _('emailed') }}</span>{% endif %}{% else %}{{ names[a.student_id].name if names[a.student_id] else a.student_id }}{% endif %}</td><td class="text-center">{{ a.attempt_no }}</td><td class="text-center">{{ a.status.value.replace('_', ' ') }}</td><td class="text-center">{{ ('%g' % a.score_pct) ~ '%' if a.score_pct is not none else '–' }}</td><td class="text-center">{{ (a.duration_seconds // 60) ~ ' min' if a.duration_seconds else '–' }}</td><td class="py-[6px] px-[12px] text-[0.95rem] max-w-[320px]"{% if integrity[a.id].timeline %} title="{{ integrity[a.id].timeline }}"{% endif %}>{% if integrity[a.id].flagged %}<span class="tag bg-danger text-white">{{ _('CHECK') }}</span> {% endif %}{{ integrity[a.id].text }}</td>
-<td class="py-[6px] px-[12px]">{% if a.status.value == 'submitted' %}<a class="btn xs" href="{{ url_for('studio_tests.grade', kind='exam', attempt_id=a.id) }}">{{ _('GRADE') }}</a>{% elif a.status.value == 'graded' %}<a class="btn xs ghost" href="{{ url_for('tests.result', kind='exam', attempt_id=a.id) }}">{{ _('ANSWERS') }}</a>{% endif %}</td></tr>{% endfor %}
+{% for a in attempts %}<tr class="border-t-[2px] border-solid border-t-line border-r-0 border-b-0 border-l-0"><td class="py-[10px] px-[16px]">{% if a.guest_id %}{% set gu = guests[a.guest_id] %}{{ gu.name }} <span class="tag g" title="{{ gu.email }}">{{ _('GUEST') }}</span>{% if gu.results_sent_at %} <span class="muted text-[0.9rem]">{{ _('emailed') }}</span>{% endif %}{% else %}{{ names[a.student_id].name if names[a.student_id] else a.student_id }}{% endif %}</td><td class="text-center">{{ a.attempt_no }}</td><td class="text-center">{{ a.status.value.replace('_', ' ') }}{% if a.status.value == 'in_progress' and a.draft_saved_at %}<br><span class="muted text-[0.9rem]">{{ _('saved %(time)s', time=a.draft_saved_at|datetimeformat('HH:mm:ss')) }}</span>{% endif %}</td><td class="text-center">{{ ('%g' % a.score_pct) ~ '%' if a.score_pct is not none else '–' }}</td><td class="text-center">{{ (a.duration_seconds // 60) ~ ' min' if a.duration_seconds else '–' }}</td><td class="py-[6px] px-[12px] text-[0.95rem] max-w-[320px]"{% if integrity[a.id].timeline %} title="{{ integrity[a.id].timeline }}"{% endif %}>{% if integrity[a.id].flagged %}<span class="tag bg-danger text-white">{{ _('CHECK') }}</span> {% endif %}{{ integrity[a.id].text }}</td>
+<td class="py-[6px] px-[12px]">{% if a.status.value == 'submitted' %}{% if manages %}<a class="btn xs" href="{{ url_for('studio_tests.grade', kind='exam', attempt_id=a.id) }}">{{ _('GRADE') }}</a>{% endif %}{% elif a.status.value == 'graded' and manages %}<a class="btn xs ghost" href="{{ url_for('tests.result', kind='exam', attempt_id=a.id) }}">{{ _('ANSWERS') }}</a>{% elif a.status.value == 'in_progress' %}{% set who = guests[a.guest_id].name if a.guest_id else (names[a.student_id].name if names[a.student_id] else a.student_id) %}<div class="row gap-[6px]">
+<button type="button" class="btn xs ghost" data-watch="video" data-attempt="{{ a.id }}" data-name="{{ who }}">{{ _('WATCH') }}</button><button type="button" class="btn xs ghost" data-watch="audio" data-attempt="{{ a.id }}" data-name="{{ who }}">{{ _('LISTEN') }}</button><button type="button" class="btn xs ghost" data-watch="both" data-attempt="{{ a.id }}" data-name="{{ who }}">{{ _('BOTH') }}</button>
+<form method="post" action="{{ url_for('studio_tests.submit_for_student', exam_id=exam.id, attempt_id=a.id) }}" class="inline-form" data-confirm="{{ _('End %(name)s’s exam now? It is graded on the answers saved so far, and cannot be undone.', name=who) }}">{{ csrf_field() }}<button class="btn xs danger" type="submit">{{ _('END NOW') }}</button></form></div>{% endif %}</td></tr>{% endfor %}
 </tbody></table></div>{% else %}<p class="empty">{{ _('Nobody has taken this exam yet.') }}</p>{% endif %}
 </section>
 {% if live %}<script>
@@ -22,14 +24,30 @@
 (function () {
   var note = document.getElementById("live-note"), when = note.querySelector("[data-when]");
   function stamp() {
-    if (document.hidden) return;
+    if (document.hidden || window.liveWatching) return;     // not while watching a student live
     fetch(note.dataset.url, { credentials: "same-origin" }).then(function (r) { return r.json(); }).then(function (d) {
       when.textContent = tr("Checked at %(time)s.", { time: new Date().toLocaleTimeString() });
       if (d.stamp !== note.dataset.stamp) location.reload();
     }).catch(function () {});
   }
   setInterval(stamp, 10000);
+  window.resultsStamp = stamp;
   document.addEventListener("visibilitychange", stamp);
 })();
 </script>{% endif %}
+{% if attempts|selectattr('status.value', 'equalto', 'in_progress')|list %}
+<div id="watch" role="dialog" aria-labelledby="watch-title" hidden data-ice="{{ config.ICE_SERVERS|tojson|forceescape }}"
+     data-request="{{ url_for('studio_tests.live_request', exam_id=exam.id, attempt_id=0) }}" data-state="{{ url_for('studio_tests.live_state', exam_id=exam.id, session_id=0) }}"
+     class="card" style="position:fixed;right:16px;bottom:16px;z-index:80;width:min(520px,calc(100vw - 32px));padding:14px">
+<div class="row justify-between"><h2 class="text-accent" id="watch-title" style="font-size:1.3rem"></h2><button type="button" class="btn xs danger" data-stop>{{ _('STOP') }}</button></div>
+<video autoplay playsinline style="width:100%;background:#000;margin-top:10px;aspect-ratio:4/3"></video>
+<p class="muted text-[0.95rem]" data-status aria-live="polite"></p>
+</div>
+<script src="{{ url_for('static', filename='js/exam-watch.js') }}"></script>
+<script>
+document.querySelectorAll("form[data-confirm]").forEach(function (f) {
+  f.addEventListener("submit", function (e) { if (!confirm(f.dataset.confirm)) e.preventDefault(); });
+});
+</script>
+{% endif %}
 {% endblock %}

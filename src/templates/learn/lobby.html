@@ -42,6 +42,7 @@
 <a class="btn s o" href="{{ url_for('account.profile', user_id=me.id) }}">{{ _('PROFILE') }}</a>
 <a class="btn s o" href="{{ url_for('account.settings') }}">{{ _('SETTINGS') }}</a>
 {% if is_lecturer %}<a class="btn s ghost" href="{{ url_for('studio.index') }}">{{ _('STUDIO') }}</a>{% endif %}
+{% if supervising %}<a class="btn s ghost" href="{{ url_for('supervise.index') }}">{{ _('SUPERVISE (%(n)s)', n=supervising) }}</a>{% endif %}
 {% if is_admin_account %}<a class="btn s ghost" href="{{ url_for('admin.index') }}">{{ _('ADMIN') }}</a>{% endif %}
 </div>
 </div>

@@ -170,6 +170,8 @@ def take_exam(attempt_id: int):
     try:
         started = svc.resume_exam(attempt_id, g.user.id)
     except AttemptAlreadySubmittedError:
+        if request.method == "GET" and svc.get_exam_attempt(attempt_id).auto_submitted == "lecturer":
+            flash(str(AUTO_MESSAGES["lecturer"]))     # the exam page reloads when the lecturer ends it
         return redirect(url_for("tests.result", kind="exam", attempt_id=attempt_id))
     except (AttemptNotFoundError, AttemptNotYoursError):
         abort(404)
@@ -189,14 +191,71 @@ def take_exam(attempt_id: int):
     return render_template("tests/take.html", kind="exam", title=started.exam.title, started=started, questions=started.questions,
                            bodies=_rendered(started.questions), action=url_for("tests.take_exam", attempt_id=attempt_id),
                            deadline=started.deadline, back=url_for("tests.exam", exam_id=started.exam.id),
-                           event_url=url_for("tests.exam_event", attempt_id=attempt_id))
+                           event_url=url_for("tests.exam_event", attempt_id=attempt_id),
+                           live_urls=live_urls("tests", attempt_id))
 
 
 AUTO_MESSAGES = {
     "left": _l("Your exam was submitted automatically because you left it."),
     "back": _l("Your exam was submitted automatically because you went back out of it."),
     "fullscreen": _l("Your exam was submitted automatically because you left full screen."),
+    "lecturer": _l("Your lecturer ended your exam. It was graded on the answers saved until then."),
 }
+
+
+def live_urls(endpoint: str, attempt_id: int) -> dict:
+    """Where the exam page saves its answers, checks the time and sends its camera/mic."""
+    prefix = "tests.exam" if endpoint == "tests" else "join.guest"
+    return {"save": url_for(f"{prefix}_save", attempt_id=attempt_id),
+            "status": url_for(f"{prefix}_live", attempt_id=attempt_id),
+            "av": url_for(f"{prefix}_av", attempt_id=attempt_id, session_id=0)}
+
+
+@bp.post("/exams/attempts/<int:attempt_id>/save")
+@roles_required("student")
+def exam_save(attempt_id: int):
+    """The exam page saves the answers so far, every few seconds."""
+    return live_call(lambda: deps.attempts().save_exam_draft(attempt_id, g.user.id, request.form.to_dict(flat=False)))
+
+
+@bp.get("/exams/attempts/<int:attempt_id>/live")
+@roles_required("student")
+def exam_live(attempt_id: int):
+    """Time left by the server's clock, whether the attempt is still open, and live watching."""
+    return live_call(lambda: deps.attempts().exam_live_status(attempt_id, g.user.id))
+
+
+@bp.post("/exams/attempts/<int:attempt_id>/av/<int:session_id>")
+@roles_required("student")
+def exam_av(attempt_id: int, session_id: int):
+    return live_av(attempt_id, session_id, g.user.id)
+
+
+def live_call(run):
+    try:
+        return run()
+    except (AttemptNotFoundError, AttemptNotYoursError):
+        abort(404)
+    except AttemptAlreadySubmittedError:
+        return {"status": "submitted", "saved": False, "remaining": 0}, 409
+
+
+def live_av(attempt_id: int, session_id: int, student_id: int | None, guest_id: int | None = None):
+    """The exam page sends its connection description (action=offer, sdp) or says
+    it could not turn the camera/mic on (action=fail, note)."""
+    from src.attempt.service.ExamLiveService import ExamLiveService
+
+    live = ExamLiveService(deps.db())
+    try:
+        if request.form.get("action") == "offer":
+            live.offer(attempt_id, session_id, student_id, request.form.get("sdp", ""), guest_id=guest_id)
+        else:
+            live.fail(attempt_id, session_id, student_id, request.form.get("note", ""), guest_id=guest_id)
+    except (AttemptNotFoundError, AttemptNotYoursError):
+        abort(404)
+    except ServiceError as exc:
+        return {"error": str(exc)}, 409
+    return {"ok": True}
 
 
 @bp.post("/exams/attempts/<int:attempt_id>/event")
