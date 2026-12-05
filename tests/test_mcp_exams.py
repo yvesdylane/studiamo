@@ -69,6 +69,15 @@ def main() -> int:
         r = client.post("/mcp", json={"jsonrpc": "2.0", "id": 0, "method": "tools/list"}, headers={"Authorization": f"Bearer {key}"})
         names = [x["name"] for x in r.get_json()["result"]["tools"]]
         t.check("create_exam and list_exams", "create_exam" in names and "list_exams" in names)
+        tools = r.get_json()["result"]["tools"]
+        hints = ("readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint")
+        missing = [x["name"] for x in tools if not all(isinstance(x.get("annotations", {}).get(h), bool) for h in hints)]
+        t.check("every tool declares all four hints as true/false", not missing, missing)
+        by = {x["name"]: x["annotations"] for x in tools}
+        t.check("reading tools are read-only; save_note may overwrite; nothing reaches outside",
+                by["list_exams"]["readOnlyHint"] and by["read_note"]["idempotentHint"] and not by["create_exam"]["readOnlyHint"]
+                and by["save_note"]["destructiveHint"] and not by["create_exam"]["idempotentHint"]
+                and not any(a["openWorldHint"] for a in by.values()))
 
         t.section("bad input is refused, nothing saved")
         before = db.fetch_all("select count(*) n from questions where author_id = :u", {"u": lec.id})[0]["n"]
