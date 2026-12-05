@@ -44,6 +44,7 @@ window.tr = function (s, v) { s = window.I18N[s] || s; for (var k in v || {}) s 
 {% for m in msgs %}<p class="flash" role="status">{{ m }}</p>{% endfor %}
 {% for n in notes %}<p class="flash" role="status">{{ n.text }}</p>{% endfor %}
 {% endif %}
+{% if supervise_panel %}{% include "supervise/_panel.html" %}{% endif %}
 {% block content %}{% endblock %}
 </main>
 {% include "partials/footer.html" %}

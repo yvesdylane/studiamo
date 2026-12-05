@@ -82,6 +82,16 @@ JS_STRINGS = [
     N_("Sending failed. Check your connection and try again."),
     # join/join.html
     N_("Character %(n)s of 6"),
+    # supervise/_panel.html
+    N_("%(h)s h %(m)s min"),
+    N_("%(m)s min"),
+    N_("%(n)s days"),
+    N_("Ended %(span)s ago"),
+    N_("JOIN AS SUPERVISOR »"),
+    N_("STARTED"),
+    N_("Started %(span)s ago"),
+    N_("Starts in %(span)s"),
+    N_("ends in %(span)s"),
     # exam-live.js, exam-watch.js, exam-guard.js (live parts)
     N_("Asking the student's exam page…"),
     N_("BACK TO FULL SCREEN"),

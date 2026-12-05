@@ -124,9 +124,10 @@ def exam(exam_id: int):
     full = deps.exams().get(exam_id)
     course = deps.course_or_404(exam.course_id) if exam.course_id is not None else None
     editor = deps.can_edit_course(course) if course else bool(g.user and (g.is_admin or full.created_by == g.user.id))
-    if not exam.published and not editor:
+    supervising = bool(g.user) and not editor and deps.supervisors().supervises(exam_id, g.user.id)
+    if not exam.published and not editor and not supervising:
         abort(404)
-    if not editor and not _may_take(full):
+    if not editor and not supervising and not _may_take(full):
         abort(404)      # an exam on its own is only reached with its code
     attempts, mark, open_attempt = [], None, None
     if g.user and "student" in g.roles:
@@ -139,7 +140,7 @@ def exam(exam_id: int):
     return render_template("tests/exam.html", exam=exam, course=course, editor=editor, attempts=attempts, mark=mark,
                            open_attempt=open_attempt, left=left, is_open=is_open(full, now), now=now,
                            opens_in=opens_in(full, now),
-                           entry_check=full.entry_check, check=check,
+                           entry_check=full.entry_check, check=check, supervising=supervising,
                            pool=deps.exams().pool_size(exam_id))
 
 
@@ -149,6 +150,9 @@ def start_exam(exam_id: int):
     from src.web.entry_check import needs_check
 
     exam = deps.exams().get(exam_id)
+    if deps.supervisors().supervises(exam_id, g.user.id):
+        flash(_("You supervise this exam, so you cannot take it."))
+        return redirect(url_for("tests.exam", exam_id=exam_id))
     if not _may_take(exam):
         flash(_("This exam needs its code: use Join an exam."))
         return redirect(url_for("join.join"))

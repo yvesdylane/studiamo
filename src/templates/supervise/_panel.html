@@ -1,0 +1,62 @@
+{# The exams this person supervises, as a panel on the right (above the page on
+   narrow screens). Times count from the server's clock, not the device's. #}
+<aside id="supervise-panel" class="card" aria-labelledby="supervise-panel-title" data-now="{{ supervise_now.isoformat() }}">
+<style>
+#supervise-panel{margin:16px 16px 8px;padding:16px}
+#supervise-panel .sp-item{border-top:2px solid var(--line);padding:12px 0 4px}
+#supervise-panel .sp-item:first-of-type{border-top:0}
+#supervise-panel .sp-when{font-size:.95rem;margin:4px 0 8px}
+#supervise-panel .sp-live{color:var(--danger);font-weight:700}
+@media (min-width:1500px){
+  #supervise-panel{position:fixed;right:16px;top:110px;width:300px;max-height:calc(100vh - 130px);overflow:auto;z-index:20;margin:0}
+  main.page{padding-right:330px}
+}
+</style>
+<h2 id="supervise-panel-title" class="text-[1.3rem] text-accent m-0">{{ _('YOU SUPERVISE') }}</h2>
+{% for e in supervise_panel %}
+<div class="sp-item" data-opens="{{ e.opens_at.isoformat() if e.opens_at else '' }}" data-closes="{{ e.closes_at.isoformat() if e.closes_at else '' }}">
+<p class="m-0"><strong>{{ e.title }}</strong>{% if e.course_code %} <span class="muted">· {{ e.course_code }}</span>{% endif %}</p>
+<p class="muted m-0 text-[0.9rem]">{% if e.lecturer %}{{ _('by %(name)s', name=e.lecturer) }}{% endif %}{% if e.opens_at %} · {{ e.opens_at|datetimeformat('d MMM, HH:mm') }}{% if e.closes_at %}–{{ e.closes_at|datetimeformat('HH:mm') }}{% endif %}{% endif %}</p>
+<p class="sp-when" data-when>{% if e.state == 'live' %}<span class="sp-live">● {{ _('STARTED') }}</span><br><span class="muted">{{ ngettext('%(num)s student writing now', '%(num)s students writing now', e.writing) }}</span>{% elif e.state == 'upcoming' %}{{ _('Starts soon') }}{% else %}{{ _('Ended') }}{% endif %}</p>
+<a class="btn xs{% if e.state != 'live' %} ghost{% endif %}" href="{{ url_for('studio_tests.exam_results', exam_id=e.id) }}">{% if e.state == 'live' %}{{ _('JOIN AS SUPERVISOR »') }}{% elif e.state == 'upcoming' %}{{ _('OPEN »') }}{% else %}{{ _('RESULTS »') }}{% endif %}</a>
+{% if e.entry_check and e.state != 'ended' %}<a class="btn xs ghost" href="{{ url_for('entry_check.waiting_room', exam_id=e.id) }}">{{ _('WAITING ROOM') }}</a>{% endif %}
+</div>
+{% endfor %}
+<p class="m-0 mt-[10px] text-[0.9rem]"><a class="underline" href="{{ url_for('supervise.index') }}">{{ _('All exams you supervise') }}</a></p>
+<script>
+/* "starts in 25 min" / "started 10 min ago": counted from the server's time, refreshed each 20 s */
+(function () {
+  var panel = document.getElementById("supervise-panel");
+  var offset = new Date(panel.dataset.now).getTime() - Date.now();
+  function span(ms) {
+    var m = Math.max(1, Math.round(ms / 60000)), h = Math.floor(m / 60), d = Math.floor(h / 24);
+    return d >= 2 ? tr("%(n)s days", { n: d }) : h ? tr("%(h)s h %(m)s min", { h: h, m: m % 60 }) : tr("%(m)s min", { m: m });
+  }
+  function update() {
+    var now = Date.now() + offset;
+    panel.querySelectorAll(".sp-item").forEach(function (item) {
+      var opens = item.dataset.opens ? new Date(item.dataset.opens).getTime() : null;
+      var closes = item.dataset.closes ? new Date(item.dataset.closes).getTime() : null;
+      var when = item.querySelector("[data-when]"), button = item.querySelector("a.btn");
+      if (opens && now < opens) {
+        when.textContent = tr("Starts in %(span)s", { span: span(opens - now) });
+      } else if (!closes || now < closes) {
+        var live = when.querySelector(".sp-live");
+        if (!live) {      // it just started: the button becomes the main one
+          when.innerHTML = '<span class="sp-live"></span>';
+          live = when.firstChild;
+          button.classList.remove("ghost");
+          button.textContent = tr("JOIN AS SUPERVISOR »");
+        }
+        live.textContent = "● " + (opens ? tr("Started %(span)s ago", { span: span(now - opens) }) : tr("STARTED"))
+          + (closes ? " · " + tr("ends in %(span)s", { span: span(closes - now) }) : "");
+      } else {
+        when.textContent = tr("Ended %(span)s ago", { span: span(now - closes) });
+      }
+    });
+  }
+  update();
+  setInterval(update, 20000);
+})();
+</script>
+</aside>
