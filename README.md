@@ -13,6 +13,8 @@
   <a href="https://github.com/yvesdylane/studiamo/actions/workflows/ci.yml"><img src="https://github.com/yvesdylane/studiamo/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="https://github.com/yvesdylane/studiamo/actions/workflows/deploy.yml"><img src="https://github.com/yvesdylane/studiamo/actions/workflows/deploy.yml/badge.svg" alt="Deploy"></a>
   <a href="https://studiamo.code-alchemists.dev"><img src="https://img.shields.io/badge/live-studiamo.code--alchemists.dev-5b2a86" alt="Live site"></a>
+  <a href="https://m8ven.ai/mcp/yvesdylane/studiamo?s=readme"><img src="https://m8ven.ai/badge/mcp/yvesdylane/studiamo" alt="M8ven Score"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
 </p>
 
 ---
@@ -130,6 +132,10 @@ Next is the rest of the exam simulator:
 - a review that explains every mistake;
 - full exam sessions on your own timetable, with reminders;
 - live invigilation.
+
+## License
+
+MIT: see [LICENSE](LICENSE).
 
 ---
 

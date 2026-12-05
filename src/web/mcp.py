@@ -76,30 +76,46 @@ def _schema(props: dict, required: list[str]) -> dict:
     return {"type": "object", "properties": props, "required": required, "additionalProperties": False}
 
 
+def _hints(*, read_only: bool, destructive: bool, idempotent: bool) -> dict:
+    """All four MCP tool hints, always explicit (hosts and app directories require them).
+    openWorldHint is False for every tool: they only touch this Studiamo account's data,
+    never the web or other outside services."""
+    return {"readOnlyHint": read_only, "destructiveHint": destructive, "idempotentHint": idempotent, "openWorldHint": False}
+
+
+READ = _hints(read_only=True, destructive=False, idempotent=True)
+
+
 TOOLS = [
     {"name": "get_markdown_guide", "title": "Studiamo Markdown guide",
      "description": "The full guide to Studiamo Markdown (code boxes, IDE, file trees, live diagrams, note boxes, side by side). Read it before converting notes.",
-     "inputSchema": _schema({}, []), "annotations": {"readOnlyHint": True}},
+     "inputSchema": _schema({}, []), "annotations": READ},
     {"name": "list_courses", "title": "My courses",
      "description": "The courses this lecturer can edit, with their topics and notes (ids, titles, review status).",
-     "inputSchema": _schema({}, []), "annotations": {"readOnlyHint": True}},
+     "inputSchema": _schema({}, []), "annotations": READ},
     {"name": "check_markdown", "title": "Check Markdown",
      "description": "Render Studiamo Markdown exactly like the site does. Returns the problems found in interactive blocks (fix them before saving) and the section headings.",
-     "inputSchema": _schema({"markdown": {"type": "string"}}, ["markdown"]), "annotations": {"readOnlyHint": True}},
+     "inputSchema": _schema({"markdown": {"type": "string"}}, ["markdown"]), "annotations": READ},
     {"name": "read_note", "title": "Read a note",
      "description": "The current Markdown of one of the lecturer's notes.",
-     "inputSchema": _schema({"note_id": {"type": "integer"}}, ["note_id"]), "annotations": {"readOnlyHint": True}},
+     "inputSchema": _schema({"note_id": {"type": "integer"}}, ["note_id"]), "annotations": READ},
     {"name": "create_topic", "title": "Create a topic",
      "description": "Add a topic (a week or a chapter) at the end of one of the lecturer's courses.",
-     "inputSchema": _schema({"course_id": {"type": "integer"}, "title": {"type": "string", "maxLength": 200}}, ["course_id", "title"])},
+     "inputSchema": _schema({"course_id": {"type": "integer"}, "title": {"type": "string", "maxLength": 200}}, ["course_id", "title"]),
+     # adds a topic each call
+     "annotations": _hints(read_only=False, destructive=False, idempotent=False)},
     {"name": "save_note", "title": "Save a note (draft)",
      "description": "Create a new draft note in a topic (give topic_id), or replace the text of an existing note (give note_id). "
                     "The note is a draft until an admin approves it; changing an approved note sends it back to review.",
      "inputSchema": _schema({"title": {"type": "string", "maxLength": 200}, "markdown": {"type": "string"},
-                             "topic_id": {"type": "integer"}, "note_id": {"type": "integer"}}, ["title", "markdown"])},
+                             "topic_id": {"type": "integer"}, "note_id": {"type": "integer"}}, ["title", "markdown"]),
+     # with note_id it replaces the note's text; with topic_id each call makes a new note
+     "annotations": _hints(read_only=False, destructive=True, idempotent=False)},
     {"name": "submit_note_for_review", "title": "Submit for review",
      "description": "Send a draft note to the admins for review (they publish it and set its exp).",
-     "inputSchema": _schema({"note_id": {"type": "integer"}}, ["note_id"])},
+     "inputSchema": _schema({"note_id": {"type": "integer"}}, ["note_id"]),
+     # asking again changes nothing more
+     "annotations": _hints(read_only=False, destructive=False, idempotent=True)},
     {"name": "create_exam", "title": "Create an exam",
      "description": "Create questions and a scheduled exam made of them. A question is multiple choice (options + correct), "
                     "a short answer or an essay. Give written ones model_answers and keywords so they are marked automatically: "
@@ -145,10 +161,12 @@ TOOLS = [
          "entry_check": {"type": "boolean", "default": False,
                          "description": "The lecturer checks each person first (camera, microphone, a video of their room) and lets them in"},
          "shuffle": {"type": "boolean", "default": True},
-         "publish": {"type": "boolean", "default": True}}, ["title", "questions"])},
+         "publish": {"type": "boolean", "default": True}}, ["title", "questions"]),
+     # makes new questions and a new exam each call
+     "annotations": _hints(read_only=False, destructive=False, idempotent=False)},
     {"name": "list_exams", "title": "My exams",
      "description": "The lecturer's exams (on their own and in their courses): times, status, number of questions and join code.",
-     "inputSchema": _schema({}, []), "annotations": {"readOnlyHint": True}},
+     "inputSchema": _schema({}, []), "annotations": READ},
 ]
 
 PROMPTS = [{
