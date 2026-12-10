@@ -246,3 +246,77 @@ def append_manual_grading(record: str, points: dict[int, Decimal], grader_id: in
     if comment_md:
         lines += ["", comment_md.rstrip()]
     return record.rstrip("\n") + "\n" + "\n".join(lines) + "\n"
+
+
+# ------------------------------------------------------- reading a record back
+_QUESTION_RE = re.compile(r"^## Question \d+ \((\w+), id (\d+)\)", re.M)
+_MCQ_ROW_RE = re.compile(r"^\| (☑|☐) \| (.*) \| (?:✔)? \|$")
+_MANUAL_RE = re.compile(r"^- Question (\d+): ([\d.]+)$", re.M)
+
+
+def _row_label(label: str) -> str:
+    return label.replace("|", "\\|").replace("\n", " ")
+
+
+def answers_from_record(record: str, questions: list[Question]) -> list[AnswerSubmit]:
+    """The answers an older attempt record shows (attempts submitted before
+    answers were stored, migration 0030). Options are found by their label,
+    or by their place when the labels were edited since."""
+    by_id = {q.id: q for q in questions}
+    heads = list(_QUESTION_RE.finditer(record))
+    out: list[AnswerSubmit] = []
+    for i, head in enumerate(heads):
+        q = by_id.get(int(head.group(2)))
+        if q is None:
+            continue
+        end = heads[i + 1].start() if i + 1 < len(heads) else len(record)
+        block = record[head.end():end]
+        cut = block.find("\n## ")      # the manual grading section after the last question
+        block = block if cut < 0 else block[:cut]
+        if q.type == QuestionType.MCQ:
+            rows = [m for m in (_MCQ_ROW_RE.match(line) for line in block.splitlines()) if m]
+            labels = {_row_label(o.label): o.id for o in q.options}
+            chosen = []
+            for index, row in enumerate(rows):
+                if row.group(1) != "☑":
+                    continue
+                option = labels.get(row.group(2))
+                if option is None and len(rows) == len(q.options):
+                    option = q.options[index].id
+                if option is not None:
+                    chosen.append(option)
+            if chosen:
+                out.append(AnswerSubmit(question_id=q.id, selected_option_ids=chosen))
+            continue
+        at = block.find("**Answer:**")
+        if at < 0:
+            continue
+        lines = block[at:].splitlines()[2:]
+        if not lines or lines[0].strip() == "_No answer._":
+            continue
+        if lines[0].startswith("```"):
+            fence = lines[0][:4] if lines[0].startswith("````") else "```"
+            body = []
+            for line in lines[1:]:
+                if line.startswith(fence):
+                    break
+                body.append(line)
+            text = "\n".join(body)
+        else:
+            body = []
+            for line in lines:
+                if not line.startswith(">"):
+                    break
+                body.append(line[2:] if line.startswith("> ") else line[1:])
+            text = "\n".join(body)
+        if text.strip():
+            out.append(AnswerSubmit(question_id=q.id, answer_text=text))
+    return out
+
+
+def manual_points_from_record(record: str) -> dict[str, str]:
+    """Points a lecturer gave by hand in an older record ('## Manual grading')."""
+    at = record.find("\n## Manual grading")
+    if at < 0:
+        return {}
+    return {qid: points for qid, points in _MANUAL_RE.findall(record[at:])}

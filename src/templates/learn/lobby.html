@@ -105,7 +105,7 @@
 {# ------------------------------------------------------- recent + skills #}
 <div class="lobby-two mt-[34px]">
 <div class="card"><h2 class="text-[1.5rem] text-accent mt-0 mx-0 mb-[8px]">{{ _('RECENT EXP') }}</h2>
-{% if ledger %}<ul class="list">{% for x in ledger %}<li><span>{{ {'note': 'Note read', 'exercise': 'Exercise', 'exam': 'Exam', 'daily_task': 'Daily task', 'badge': 'Badge'}.get(x.source, x.source) }}</span><span class="muted psmall">{{ (x.created_at|datetimeformat('d MMM, HH:mm')) }}</span><span><strong>+{{ x.amount }}</strong> {{ _('exp') }}{% if x.xexp %} {{ _('· +%(value)s Xexp', value='%g' % x.xexp) }}{% endif %}</span></li>{% endfor %}</ul>
+{% if ledger %}<ul class="list">{% for x in ledger %}<li><span>{{ {'note': 'Note read', 'exercise': 'Exercise', 'exam': 'Exam', 'daily_task': 'Daily task', 'badge': 'Badge'}.get(x.source, x.source) }}</span><span class="muted psmall">{{ (x.created_at|datetimeformat('d MMM, HH:mm')) }}</span><span><strong>{{ '+' if x.amount >= 0 else '−' }}{{ x.amount|abs }}</strong> {{ _('exp') }}{% if x.xexp %} · {{ '+' if x.xexp >= 0 else '−' }}{{ '%g' % (x.xexp|abs) }} {{ _('Xexp') }}{% endif %}{% if x.amount < 0 or x.xexp < 0 %} <span class="muted">{{ _('(correction)') }}</span>{% endif %}</span></li>{% endfor %}</ul>
 {% else %}<p class="muted">{{ _('Nothing yet: read a note or do a daily task to earn your first exp.') }}</p>{% endif %}</div>
 <div class="card" id="about-skills"><h2 class="text-[1.5rem] text-accent mt-0 mx-0 mb-[8px]">{{ _('WHAT THE SKILL GRAPH MEASURES') }}</h2>
 <ul class="text-[0.95rem] leading-[1.55] pl-[18px] m-0">

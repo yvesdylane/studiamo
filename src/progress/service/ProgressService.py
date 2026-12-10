@@ -14,6 +14,7 @@ the attempt, the mark, the ledger and total_exp change together.
 
 from __future__ import annotations
 
+import math
 from datetime import UTC, datetime
 from decimal import Decimal
 
@@ -124,6 +125,50 @@ def record_exam_result(session: Session, student_id: int, exam: Exam, score_pct:
     exp = _pay_exam_mark(session, mark, exam)
     Engagement.on_exam_graded(session, student_id, score_pct)
     return exp
+
+
+def adjust_exp(session: Session, student_id: int, source: str, source_id: int, amount: int, xexp: Decimal) -> None:
+    """Like award_exp, but the amounts may be negative (a correction): one ledger
+    line, totals never below 0. Call refresh_rank afterwards."""
+    xexp = Decimal(xexp)
+    if amount == 0 and xexp == 0:
+        return
+    if amount >= 0 and xexp >= 0:
+        award_exp(session, student_id, source, source_id, amount, xexp)
+        return
+    session.add(ExpLedger(student_id=student_id, source=source, source_id=source_id, amount=amount, xexp=xexp))
+    session.execute(sa.update(PlayerStats).where(PlayerStats.user_id == student_id).values(
+        total_exp=sa.func.greatest(0, PlayerStats.total_exp + amount),
+        total_xexp=sa.func.greatest(0, PlayerStats.total_xexp + xexp)))
+
+
+def settle_exam_mark(session: Session, student_id: int, exam: Exam) -> None:
+    """After attempts were marked again: the student's best mark is the best of
+    their graded attempts now, and their exp and Xexp for the exam are what that
+    best earns, up or down (the difference is written to their exp history)."""
+    from src.attempt.ExamAttempt import ExamAttempt
+
+    best = session.scalar(sa.select(sa.func.max(ExamAttempt.score_pct)).where(
+        ExamAttempt.exam_id == exam.id, ExamAttempt.student_id == student_id, ExamAttempt.status == AttemptStatus.GRADED))
+    mark = session.get(StudentMarkForExam, (student_id, exam.id), with_for_update=True)
+    if mark is None:
+        if best is None:
+            return
+        mark = StudentMarkForExam(student_id=student_id, exam_id=exam.id, best_score_pct=best, exp_earned=0,
+                                  xexp_earned=Decimal(0), attempts_count=0)
+        session.add(mark)
+    if best is None:            # every attempt now waits for a lecturer: keep the mark as it is
+        return
+    mark.best_score_pct = best
+    if exam.exp_set_at is None:
+        return
+    exp_target = math.floor(Decimal(exam.max_exp) * Decimal(best) / 100)
+    xexp_target = ExpRules.task_xexp(exam.max_exp, best)
+    exp_delta = exp_target - mark.exp_earned
+    xexp_delta = xexp_target - Decimal(mark.xexp_earned or 0)
+    mark.exp_earned, mark.xexp_earned = exp_target, xexp_target
+    adjust_exp(session, student_id, "exam", exam.id, exp_delta, xexp_delta)
+    refresh_rank(session, student_id)
 
 
 def _pay_exam_mark(session: Session, mark: StudentMarkForExam, exam: Exam) -> int:

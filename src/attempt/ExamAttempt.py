@@ -65,6 +65,10 @@ class ExamAttempt(Base):
     # the answers the exam page saved as the student worked (migration 0026)
     draft_answers: Mapped[list] = mapped_column(JSONB, server_default="[]")
     draft_saved_at: Mapped[datetime | None] = mapped_column(sa.DateTime(timezone=True))
+    # 0030: the answers as submitted (None: older attempts), points given by hand, last re-mark
+    answers: Mapped[list | None] = mapped_column(JSONB)
+    manual_points: Mapped[dict] = mapped_column(JSONB, server_default="{}")
+    remarked_at: Mapped[datetime | None] = mapped_column(sa.DateTime(timezone=True))
 
     questions: Mapped[list[ExamAttemptQuestion]] = relationship(
         order_by="ExamAttemptQuestion.position", passive_deletes=True

@@ -415,6 +415,65 @@ class AttemptService:
         deadline = self._deadline(exam, attempt)
         return None if deadline is None else max(0, int((deadline - now).total_seconds()))
 
+    def remark_exam(self, exam_id: int) -> dict:
+        """Mark every submitted attempt of an exam again, with the questions'
+        current answer keys and the exam's current points (after a correction).
+        Points a lecturer gave by hand are kept. Each student's best mark and
+        exp follow, up or down. Returns {"attempts": n, "changed": n}."""
+        from src.progress.service.ProgressService import settle_exam_mark
+
+        now = self._now()
+        with self._db.session() as session:
+            exam = ExamService.find(session, exam_id, for_update=True)
+            attempts = session.scalars(
+                sa.select(ExamAttempt).where(ExamAttempt.exam_id == exam_id,
+                                             ExamAttempt.status.in_([AttemptStatus.SUBMITTED, AttemptStatus.GRADED]))
+                .order_by(ExamAttempt.id).with_for_update()
+            ).all()
+            changed, students = 0, set()
+            for attempt in attempts:
+                questions = self._exam_questions(session, attempt)
+                ids = {q.id for q in questions}
+                record = self._store.read(attempt.md_path) if attempt.md_path else ""
+                if attempt.answers is None:      # submitted before answers were stored: read them from the record
+                    answers = Grading.answers_from_record(record, list(questions))
+                    attempt.answers = [a.model_dump(mode="json", exclude_none=True) for a in answers]
+                else:
+                    answers = [AnswerSubmit.model_validate(a) for a in attempt.answers]
+                if not attempt.manual_points and record:
+                    attempt.manual_points = Grading.manual_points_from_record(record)
+                graded = self._grade_all(questions, self._exam_points(session, exam, questions),
+                                         [a for a in answers if a.question_id in ids])
+                manual = attempt.manual_points or {}
+                for g in graded:      # what a lecturer marked by hand stays
+                    if g.pending and str(g.question.id) in manual:
+                        g.points_earned = min(money(Decimal(manual[str(g.question.id)])), g.points_possible)
+                before = (attempt.status, attempt.points_earned, attempt.points_possible)
+                new_record = Grading.render_record(
+                    title=exam.title, student_id=attempt.student_id, guest=self._guest_label(session, attempt),
+                    attempt_id=attempt.id, attempt_no=attempt.attempt_no, started_at=attempt.started_at,
+                    submitted_at=attempt.submitted_at or now, graded=graded, late=False)
+                if manual:
+                    new_record = new_record.rstrip("\n") + "\n\n## Manual grading\n\n- Kept when re-marked\n" + "".join(
+                        f"- Question {q}: {p}\n" for q, p in manual.items())
+                attempt.md_path = self._store.save(attempt.md_path or self._record_key("exam", attempt), new_record)
+                attempt.points_possible = money(sum((g.points_possible for g in graded), Decimal(0)))
+                attempt.points_earned = money(sum((g.points_earned or Decimal(0) for g in graded), Decimal(0)))
+                if any(g.pending for g in graded):
+                    attempt.status, attempt.score_pct = AttemptStatus.SUBMITTED, None
+                else:
+                    attempt.status = AttemptStatus.GRADED
+                    attempt.score_pct = money(attempt.points_earned * 100 / attempt.points_possible) if attempt.points_possible else Decimal("0.00")
+                attempt.remarked_at = now
+                changed += (attempt.status, attempt.points_earned, attempt.points_possible) != before
+                if attempt.student_id is not None:
+                    students.add(attempt.student_id)
+            session.flush()
+            for student_id in sorted(students):
+                settle_exam_mark(session, student_id, exam)
+            exam.remarked_at = now
+            return {"attempts": len(attempts), "changed": changed}
+
     def get_exam_attempt(self, attempt_id: int) -> ExamAttemptRead:
         with self._db.session() as session:
             return ExamAttemptRead.model_validate(self._find(session, ExamAttempt, attempt_id))
@@ -639,6 +698,8 @@ class AttemptService:
         )
         attempt.md_path = self._store.save(self._record_key(kind, attempt), record)
         attempt.submitted_at = now
+        if kind == "exam":   # kept so the attempt can be marked again after a correction (0030)
+            attempt.answers = [g.answer.model_dump(mode="json", exclude_none=True) for g in graded if g.answer is not None]
         attempt.points_possible = money(sum((g.points_possible for g in graded), Decimal(0)))
         attempt.points_earned = money(sum((g.points_earned or Decimal(0) for g in graded), Decimal(0)))
         pending = any(g.pending for g in graded)
@@ -689,6 +750,8 @@ class AttemptService:
             points[qid] = value
 
         attempt.points_earned = money(attempt.points_earned + sum(points.values(), Decimal(0)))
+        if kind == "exam":   # kept when the attempt is marked again
+            attempt.manual_points = {**(attempt.manual_points or {}), **{str(q): str(p) for q, p in points.items()}}
         self._store.save(
             attempt.md_path, Grading.append_manual_grading(record, points, grader_id, grade.comment_md)
         )
