@@ -169,7 +169,7 @@ def main() -> int:
                 and "Example" not in new_home and "TODAY'S TASKS" in new_home and "Reading not started" in new_home)
         t.check("graph has the seven axes", all(a in home for a in ("READING", "PRACTICE", "EXAMS", "SUBJECTS", "STREAK", "TIME", "BADGES")))
         guest = app.test_client().get("/").get_data(as_text=True)
-        t.check("guests: the home page, not a player's lobby", "player-card" not in guest and ".webp" in guest)
+        t.check("guests: the home page, not a player's lobby", "player-card" not in guest and "home-hero" in guest)
         t.check("table view for screen readers / print", "SHOW AS TABLE" in home)
     finally:
         db.execute(sa.text("delete from courses where created_by in (select id from users where email like :d)"), {"d": f"%@{DOMAIN}"})
