@@ -4599,6 +4599,110 @@ msgstr "L’exp que vous proposez ; un administrateur décide"
 msgid "PROPOSE"
 msgstr "PROPOSER"
 
+msgid "EVERY EXAM"
+msgstr "TOUS LES EXAMENS"
+
+msgid "All the exams on Studiamo, from every lecturer and course. You can edit any of them at any time."
+msgstr "Tous les examens de Studiamo, de chaque enseignant et chaque cours. Vous pouvez modifier n’importe lequel à tout moment."
+
+msgid "Title, course, lecturer or join code"
+msgstr "Titre, cours, enseignant ou code"
+
+msgid "WHEN"
+msgstr "QUAND"
+
+msgid "Running now"
+msgstr "En cours"
+
+msgid "Upcoming"
+msgstr "À venir"
+
+msgid "Closed"
+msgstr "Terminés"
+
+msgid "Practice (no times)"
+msgstr "Entraînement (sans horaires)"
+
+msgid "KIND"
+msgstr "TYPE"
+
+msgid "Timed"
+msgstr "Chronométré"
+
+msgid "Draft"
+msgstr "Brouillon"
+
+msgid "RUNNING"
+msgstr "EN COURS"
+
+msgid "UPCOMING"
+msgstr "À VENIR"
+
+#, python-format
+msgid "%(pool)s questions"
+msgstr "%(pool)s questions"
+
+#, python-format
+msgid "(%(n)s each)"
+msgstr "(%(n)s chacun)"
+
+#, python-format
+msgid "%(num)s attempt"
+msgid_plural "%(num)s attempts"
+msgstr[0] "%(num)s tentative"
+msgstr[1] "%(num)s tentatives"
+
+#, python-format
+msgid "%(n)s exp"
+msgstr "%(n)s exp"
+
+msgid "exp not set"
+msgstr "exp non fixée"
+
+#, python-format
+msgid "(proposed %(n)s)"
+msgstr "(proposée : %(n)s)"
+
+#, python-format
+msgid "code %(code)s"
+msgstr "code %(code)s"
+
+msgid "No exams match."
+msgstr "Aucun examen ne correspond."
+
+msgid "Notes"
+msgstr "Notes"
+
+msgid "EVERY NOTE"
+msgstr "TOUTES LES NOTES"
+
+msgid "All the notes on Studiamo, in every course. You can edit any of them at any time; your changes are published without review."
+msgstr "Toutes les notes de Studiamo, dans chaque cours. Vous pouvez modifier n’importe laquelle à tout moment ; vos modifications sont publiées sans relecture."
+
+msgid "Title, topic, course or lecturer"
+msgstr "Titre, chapitre, cours ou enseignant"
+
+msgid "COURSE"
+msgstr "COURS"
+
+msgid "Approved"
+msgstr "Approuvée"
+
+msgid "Waiting for review"
+msgstr "En attente de relecture"
+
+msgid "Sent back"
+msgstr "Renvoyée"
+
+#, python-format
+msgid "%(num)s reader"
+msgid_plural "%(num)s readers"
+msgstr[0] "%(num)s lecteur"
+msgstr[1] "%(num)s lecteurs"
+
+msgid "No notes match."
+msgstr "Aucune note ne correspond."
+
 #~ msgid "SIGN UP"
 #~ msgstr "INSCRIPTION"
 
