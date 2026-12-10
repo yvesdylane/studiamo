@@ -14,6 +14,7 @@ content (or to a question it uses) sends it back to review.
 from __future__ import annotations
 
 import os
+import re
 from datetime import UTC, datetime
 from zoneinfo import ZoneInfo
 
@@ -567,6 +568,10 @@ def edit_exam(exam_id: int):
                                       guest_results=request.form.get("guest_results", "graded"), emails=emails,
                                       entry_check=request.form.get("entry_check") == "on")
                 flash(_("Join settings saved."))
+            elif action in ("reopen", "extend", "unextend"):
+                if not deps.is_admin():
+                    abort(404)
+                _reopen_action(exam, action)
             elif action == "move":
                 if not deps.is_admin():
                     abort(404)
@@ -626,6 +631,47 @@ def _tell_supervisor(exam, person: dict) -> None:
         current_app.logger.warning("could not email the new supervisor", exc_info=True)
 
 
+def _reopen_action(exam, action: str) -> None:
+    """Admins reopen a finished exam: for everyone (new closing time and attempts),
+    or for chosen people only (extra attempts until a closing time of their own)."""
+    if action == "unextend":
+        deps.exams().remove_extension(exam.id, request.form.get("email", ""))
+        flash(_("Removed."))
+        return
+    closes = parse_local(request.form.get("closes_at"))
+    if closes is None or closes <= datetime.now(UTC):
+        raise ValueError(_("Give a closing time in the future."))
+    if action == "reopen":
+        attempts = _int("max_attempts") or exam.max_attempts or 1
+        deps.exams().update(exam.id, ExamUpdate(closes_at=closes, max_attempts=attempts))
+        flash(_("Reopened for everyone until %(value)s, %(n)s attempt(s) each.", value=to_local(closes).replace("T", " "), n=attempts))
+        return
+    emails = [e for e in re.split(r"[\s,;]+", request.form.get("emails", "")) if e]
+    n = deps.exams().extend(exam.id, emails, closes_at=closes, extra_attempts=_int("extra_attempts", 1), created_by=g.user.id)
+    _tell_extended(exam, emails, closes)
+    flash(_("Reopened for %(n)s person(s) until %(value)s. They were sent an email.", n=n, value=to_local(closes).replace("T", " ")))
+
+
+def _tell_extended(exam, emails: list[str], closes) -> None:
+    """Best effort: each person learns the exam is open again for them, with the link."""
+    from flask import current_app
+
+    from src.mail.Mailer import Email
+
+    when = closes.astimezone(tz()).strftime("%d %b %Y, %H:%M")
+    for email in {e.strip().lower() for e in emails if "@" in e}:
+        known = deps.db().fetch_all("select 1 from users where lower(email) = :e", {"e": email})
+        link = (url_for("tests.exam", exam_id=exam.id, _external=True) if known or not exam.join_code
+                else url_for("join.join", code=deps.exams().display_code(exam.join_code), _external=True))
+        text = (f"Hello,\n\nThe exam \"{exam.title}\" was reopened for you on Studiamo. You can sit it until {when}:\n{link}\n")
+        html = (f"<p>Hello,</p><p>The exam <strong>{escape(exam.title)}</strong> was reopened for you on Studiamo. "
+                f"You can sit it until {escape(when)}:</p><p><a href=\"{link}\">{escape(link)}</a></p>")
+        try:
+            current_app.extensions["mailer"].send(Email(to=email, subject=f"Reopened for you: {exam.title}", text=text, html=html))
+        except Exception:  # noqa: BLE001  the extension stands either way
+            current_app.logger.warning("could not email %s about the reopened exam", email, exc_info=True)
+
+
 def _all_courses() -> list[dict]:
     from src.admin.AdminListService import AdminListService
 
@@ -645,11 +691,13 @@ def _exam_page(course, exam, kind, error):
     return render_template(
         "studio/exam_edit.html", course=course, exam=exam, kind=kind, error=error, bank=bank, chosen=chosen,
         topics=_course_topics(course.id) if course else [], chosen_topics={t.topic_id for t in exam.topics} if exam else set(),
-        to_local=to_local, tzname=os.getenv("APP_TIMEZONE", "UTC"),
+        to_local=to_local, tzname=os.getenv("APP_TIMEZONE", "UTC"), now=datetime.now(UTC),
         pool=deps.exams().pool_size(exam.id) if exam else None,
         allowed_emails=deps.exams().allowed_emails(exam.id) if exam else [],
         supervisors=deps.supervisors().list(exam.id) if exam else [],
+        admin_view=bool(exam) and deps.is_admin(),
         all_courses=_all_courses() if exam and deps.is_admin() else [],
+        extensions=deps.exams().extensions(exam.id) if exam and deps.is_admin() and kind == ExamKind.SCHEDULED else [],
         join_code=deps.exams().display_code(exam.join_code) if exam else "",
         join_url=url_for("join.join", code=deps.exams().display_code(exam.join_code), _external=True) if exam and exam.join_code else "",
     ), (400 if error else 200)

@@ -69,6 +69,8 @@ class ExamAttempt(Base):
     answers: Mapped[list | None] = mapped_column(JSONB)
     manual_points: Mapped[dict] = mapped_column(JSONB, server_default="{}")
     remarked_at: Mapped[datetime | None] = mapped_column(sa.DateTime(timezone=True))
+    # 0031: started under an extension: the later closing time its deadline uses
+    closes_at: Mapped[datetime | None] = mapped_column(sa.DateTime(timezone=True))
 
     questions: Mapped[list[ExamAttemptQuestion]] = relationship(
         order_by="ExamAttemptQuestion.position", passive_deletes=True

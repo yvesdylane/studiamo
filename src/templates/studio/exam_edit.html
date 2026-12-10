@@ -85,7 +85,24 @@
 {% if exam.entry_check %}<p class="m-0"><a class="underline text-accent" href="{{ url_for('entry_check.waiting_room', exam_id=exam.id) }}">{{ _('Open the waiting room »') }}</a></p>{% endif %}</fieldset>
 <button class="btn self-start" type="submit" name="action" value="join">{{ _('SAVE JOIN SETTINGS »') }}</button>
 </form>
-{% if all_courses and kind.value == 'scheduled' %}<form method="post" class="card row gap-[10px] items-end max-w-[980px] mt-[24px]" id="move">{{ csrf_field() }}
+{% if admin_view and kind.value == 'scheduled' %}
+<div class="card form max-w-[980px] mt-[24px]" id="reopen">
+<h2 class="text-[1.5rem] text-accent m-0">{{ _('REOPEN (ADMIN)') }}</h2>
+<p class="muted text-[1rem] m-0">{{ _('Let everyone sit it again with a new closing time, or give chosen people more attempts until a closing time of their own. The best score counts.') }}{% if exam.closes_at and exam.closes_at < now %} <strong>{{ _('This exam closed %(value)s.', value=(exam.closes_at|datetimeformat('d MMM y, HH:mm'))) }}</strong>{% endif %}</p>
+<form method="post" class="row gap-[10px] items-end">{{ csrf_field() }}
+<div class="field"><label class="lab" for="ro-closes">{{ _('EVERYONE: CLOSES (%(tzname)s)', tzname=tzname) }}</label><input class="input" id="ro-closes" type="datetime-local" name="closes_at" required></div>
+<div class="field"><label class="lab" for="ro-attempts">{{ _('ATTEMPTS EACH') }}</label><input class="input w-[90px]" id="ro-attempts" type="number" min="1" max="10" name="max_attempts" value="{{ exam.max_attempts or 1 }}"></div>
+<button class="btn s o" type="submit" name="action" value="reopen">{{ _('REOPEN FOR EVERYONE') }}</button></form>
+<form method="post" class="row gap-[10px] items-end">{{ csrf_field() }}
+<div class="field flex-1 min-w-[280px]"><label class="lab" for="ext-emails">{{ _('CHOSEN PEOPLE: EMAILS (STUDENTS OR GUESTS)') }}</label><textarea class="input w-full" id="ext-emails" name="emails" rows="2" required placeholder="ada@example.com, ben@example.com"></textarea></div>
+<div class="field"><label class="lab" for="ext-extra">{{ _('EXTRA ATTEMPTS') }}</label><input class="input w-[90px]" id="ext-extra" type="number" min="0" max="10" name="extra_attempts" value="1"></div>
+<div class="field"><label class="lab" for="ext-closes">{{ _('UNTIL (%(tzname)s)', tzname=tzname) }}</label><input class="input" id="ext-closes" type="datetime-local" name="closes_at" required></div>
+<button class="btn s" type="submit" name="action" value="extend">{{ _('REOPEN FOR THEM') }}</button></form>
+{% if extensions %}<ul class="list-none p-0 m-0">{% for x in extensions %}<li class="row justify-between gap-[12px] py-[6px] border-t-[2px] border-solid border-t-line border-r-0 border-b-0 border-l-0"><span>{{ x.student or x.guest or '' }} <span class="muted">{{ x.email }}</span> · {{ _('+%(n)s attempt(s) until %(value)s', n=x.extra_attempts, value=(x.closes_at|datetimeformat('d MMM y, HH:mm'))) }}</span>
+<form method="post" class="inline-form">{{ csrf_field() }}<input type="hidden" name="email" value="{{ x.email }}"><button class="btn xs danger" type="submit" name="action" value="unextend">{{ _('REMOVE') }}</button></form></li>{% endfor %}</ul>{% endif %}
+</div>
+{% endif %}
+{% if admin_view and kind.value == 'scheduled' %}<form method="post" class="card row gap-[10px] items-end max-w-[980px] mt-[24px]" id="move">{{ csrf_field() }}
 <div class="field flex-1 min-w-[280px]"><label class="lab" for="move-course">{{ _('MOVE THIS EXAM TO (ADMIN)') }}</label><select class="input w-full" id="move-course" name="course_id">
 <option value=""{% if not exam.course_id %} selected{% endif %}>{{ _('No course: on its own, joined with its code') }}</option>
 {% for c in all_courses %}<option value="{{ c.id }}"{% if exam.course_id == c.id %} selected{% endif %}>{{ c.code }} · {{ c.title }}</option>{% endfor %}</select></div>

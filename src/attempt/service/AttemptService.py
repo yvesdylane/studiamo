@@ -226,16 +226,36 @@ class AttemptService:
                 .where(self._same_email(exam_id, student_id, guest_id), ExamAttempt.exam_id == exam_id)
             )
             pool = ExamService.pool_question_ids(session, exam)
-            if not is_open(exam, now):
+            ext = self._extension(session, exam, student_id, guest_id, now)   # reopened for this person by an admin
+            allowed = None if exam.max_attempts is None else exam.max_attempts + (ext["extra_attempts"] if ext else 0)
+            if not (is_open(exam, now) or ext):
                 refusal: Exception = ExamNotOpenError(exam_id, exam.opens_at, exam.closes_at)
-            elif exam.max_attempts is not None and used >= exam.max_attempts:
-                refusal = ExamAttemptsExhaustedError(exam_id, exam.max_attempts)
+            elif allowed is not None and used >= allowed:
+                refusal = ExamAttemptsExhaustedError(exam_id, allowed)
             elif not pool:
                 refusal = NoQuestionsError(f"Exam {exam_id}")
             else:
-                return self._open_exam_attempt(session, exam, None if guest_id is not None else student_id,
-                                               used + 1, pool, guest_id=guest_id)
+                started = self._open_exam_attempt(session, exam, None if guest_id is not None else student_id,
+                                                  used + 1, pool, guest_id=guest_id,
+                                                  closes_at=ext["closes_at"] if ext and ext["closes_at"] > exam.closes_at else None)
+                return started
         raise refusal
+
+    @staticmethod
+    def _extension(session: Session, exam: Exam, student_id: int | None, guest_id: int | None, now: datetime) -> dict | None:
+        """A still-valid extension for this student or guest (by email): more
+        attempts and a later closing time, set by an admin (ExamService.extend)."""
+        if exam.kind != ExamKind.SCHEDULED or exam.opens_at is None or now < exam.opens_at:
+            return None
+        if guest_id is not None:
+            email = session.scalar(sa.text("select email from exam_guests where id = :g"), {"g": guest_id})
+        else:
+            email = session.scalar(sa.text("select email from users where id = :u"), {"u": student_id})
+        if not email:
+            return None
+        row = session.execute(sa.text("select extra_attempts, closes_at from exam_extensions where exam_id = :x and email = :e"),
+                              {"x": exam.id, "e": email.strip().lower()}).mappings().first()
+        return dict(row) if row and row["closes_at"] > now else None
 
     @staticmethod
     def _same_email(exam_id: int, student_id: int | None, guest_id: int | None):
@@ -254,7 +274,7 @@ class AttemptService:
 
     def _open_exam_attempt(
         self, session: Session, exam: Exam, student_id: int | None, attempt_no: int, pool: list[int],
-        *, guest_id: int | None = None,
+        *, guest_id: int | None = None, closes_at: datetime | None = None,
     ) -> ExamAttemptStarted:
         """Draw the attempt's questions and store them in exam_attempt_questions."""
         rng = random.SystemRandom()
@@ -263,7 +283,7 @@ class AttemptService:
         if exam.shuffle_questions:
             rng.shuffle(chosen)
 
-        attempt = ExamAttempt(student_id=student_id, guest_id=guest_id, exam_id=exam.id, attempt_no=attempt_no)
+        attempt = ExamAttempt(student_id=student_id, guest_id=guest_id, exam_id=exam.id, attempt_no=attempt_no, closes_at=closes_at)
         session.add(attempt)
         session.flush()
         session.add_all(
@@ -639,7 +659,7 @@ class AttemptService:
         if exam.duration_minutes:
             ends.append(attempt.started_at + timedelta(minutes=exam.duration_minutes))
         if exam.kind == ExamKind.SCHEDULED and exam.closes_at is not None:
-            ends.append(exam.closes_at)
+            ends.append(max(exam.closes_at, attempt.closes_at or exam.closes_at))   # an extension can close it later
         return min(ends) if ends else None
 
     def _is_late(self, exam: Exam, attempt: ExamAttempt, now: datetime) -> bool:

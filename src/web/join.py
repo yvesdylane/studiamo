@@ -96,6 +96,12 @@ def _guest_exam():
 
 
 # ------------------------------------------------------------------- code
+def _reopened_for(exam, email: str) -> bool:
+    from src.web.tests import personal_extension
+
+    return personal_extension(exam, email, datetime.now(UTC)) is not None
+
+
 @bp.route("/join", methods=["GET", "POST"])
 def join():
     values = {"code": (request.values.get("code") or "").strip(), "name": request.form.get("name", "").strip(),
@@ -118,7 +124,7 @@ def join():
                 return redirect(url_for("tests.exam", exam_id=exam.id))
         elif not deps.exams().may_join(exam, values["email"]):
             error = _("This email is not on the exam's class list. Use the email your lecturer has, or ask them.")
-        elif exam.closes_at is not None and exam.closes_at <= datetime.now(UTC):
+        elif exam.closes_at is not None and exam.closes_at <= datetime.now(UTC) and not _reopened_for(exam, values["email"]):
             error = _("This exam has closed.")
         else:
             try:
@@ -185,9 +191,13 @@ def guest_exam():
         return redirect(url_for("entry_check.guest_check"))
     attempts = [a for a in deps.attempts().list_attempts_for_exam(exam.id) if a.guest_id == guest.id]
     open_attempt = next((a for a in attempts if a.status == AttemptStatus.IN_PROGRESS), None)
-    left = None if exam.max_attempts is None else max(0, exam.max_attempts - len(attempts))
-    return render_template("join/exam.html", guest=guest, exam=exam, attempts=attempts, open_attempt=open_attempt,
-                           left=left, is_open=is_open(exam), opens_in=opens_in(exam), pool=deps.exams().pool_size(exam.id))
+    from src.web.tests import personal_extension
+
+    now = datetime.now(UTC)
+    ext = personal_extension(exam, guest.email, now)
+    left = None if exam.max_attempts is None else max(0, exam.max_attempts + (ext["extra_attempts"] if ext else 0) - len(attempts))
+    return render_template("join/exam.html", guest=guest, exam=exam, attempts=attempts, open_attempt=open_attempt, extension=ext,
+                           left=left, is_open=is_open(exam) or bool(ext), opens_in=opens_in(exam), pool=deps.exams().pool_size(exam.id))
 
 
 @bp.post("/join/start")

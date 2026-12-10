@@ -115,6 +115,14 @@ def _flash_result(result) -> None:
 
 
 # ==================================================================== exams
+def personal_extension(exam, email: str | None, now: datetime) -> dict | None:
+    """An admin reopened this exam for this person (more attempts, later close), still valid."""
+    if exam.kind.value != "scheduled" or not exam.opens_at or now < exam.opens_at:
+        return None
+    ext = deps.exams().extension_for(exam.id, email)
+    return ext if ext and ext["closes_at"] > now else None
+
+
 @bp.get("/exams/<int:exam_id>")
 def exam(exam_id: int):
     try:
@@ -135,10 +143,11 @@ def exam(exam_id: int):
         mark = deps.progress().exam_mark(g.user.id, exam_id)
         open_attempt = next((a for a in attempts if a.status == AttemptStatus.IN_PROGRESS), None)
     now = datetime.now(UTC)
-    left = None if exam.max_attempts is None else max(0, exam.max_attempts - len(attempts))
+    ext = personal_extension(full, g.user.email if g.user else None, now)
+    left = None if exam.max_attempts is None else max(0, exam.max_attempts + (ext["extra_attempts"] if ext else 0) - len(attempts))
     check = deps.entry_checks().get_for(exam_id, student_id=g.user.id) if full.entry_check and g.user and "student" in g.roles else None
     return render_template("tests/exam.html", exam=exam, course=course, editor=editor, attempts=attempts, mark=mark,
-                           open_attempt=open_attempt, left=left, is_open=is_open(full, now), now=now,
+                           open_attempt=open_attempt, left=left, is_open=is_open(full, now) or bool(ext), now=now, extension=ext,
                            opens_in=opens_in(full, now),
                            entry_check=full.entry_check, check=check, supervising=supervising,
                            pool=deps.exams().pool_size(exam_id))
