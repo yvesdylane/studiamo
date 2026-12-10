@@ -29,7 +29,7 @@ class Exam(Base):
             name="exams_window_check",
         ),
         sa.CheckConstraint(
-            "kind = 'system' or (created_by is not null and coalesce(max_attempts, 0) = 1)",
+            "kind = 'system' or (created_by is not null and max_attempts between 1 and 10)",
             name="exams_scheduled_rules_check",
         ),
         sa.CheckConstraint(

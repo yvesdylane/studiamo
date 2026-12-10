@@ -154,6 +154,8 @@ TOOLS = [
          "duration_minutes": {"type": "integer", "minimum": 1},
          "questions_per_attempt": {"type": "integer", "minimum": 1,
                                    "description": "How many questions each student gets, drawn at random from the pool (default: all)"},
+         "attempts": {"type": "integer", "minimum": 1, "maximum": 10, "default": 1,
+                      "description": "How many attempts each student may make; their best score counts"},
          "course_id": {"type": "integer"},
          "join": {"type": "string", "enum": ["anyone", "list", "off"], "default": "anyone"},
          "allowed_emails": {"type": "array", "items": {"type": "string"}},
@@ -304,9 +306,12 @@ def _create_exam(user, args: dict) -> dict:
     per_attempt = int(args["questions_per_attempt"]) if args.get("questions_per_attempt") else None
     if per_attempt is not None and not 1 <= per_attempt <= len(questions):
         raise McpError(-32602, f"questions_per_attempt must be between 1 and {len(questions)} (the pool)")
+    attempts = int(args.get("attempts") or 1)
+    if not 1 <= attempts <= 10:
+        raise McpError(-32602, "attempts must be between 1 and 10")
     exam_data = ExamCreate(course_id=course_id, kind=ExamKind.SCHEDULED, title=title, opens_at=opens, closes_at=closes,
                            duration_minutes=duration, shuffle_questions=shuffle, shuffle_options=shuffle,
-                           max_attempts=1, max_exp=0, question_ids=[0])   # an admin sets the exp
+                           max_attempts=attempts, max_exp=0, question_ids=[0])   # an admin sets the exp
     ids = [deps.questions().create(q, author_id=user.id).id for q in questions]
     exam = deps.exams().create(exam_data.model_copy(update={"question_ids": ids, "questions_per_attempt": per_attempt}),
                               created_by=user.id)

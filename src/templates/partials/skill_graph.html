@@ -1,10 +1,10 @@
 {# skill_graph(skills, rank_label): the student's four axes (0-100), rank in the middle.
    One series in the user's accent; values and labels in ink; a table for screen readers and print. #}
-{% macro skill_graph(skills, rank_label, example=false) %}
+{% macro skill_graph(skills, rank_label, example=false, whose=none) %}
 {% set g = radar(skills) %}
 {% set summary %}{% for a in g.axes %}{{ a.label|capitalize }} {{ ('%g' % a.value) ~ '%' if a.value is not none else _('not started') }}{{ ', ' if not loop.last }}{% endfor %}{% endset %}
 <figure class="skillgraph m-0">
-<svg class="max-w-[520px] block my-0 mx-auto" viewBox="0 0 460 336" width="100%" role="img" aria-label="{{ _('Example skill graph') if example else _('Your skill graph') }}: {{ summary }}{% if rank_label %}; rank {{ rank_label }}{% endif %}">
+<svg class="max-w-[520px] block my-0 mx-auto" viewBox="0 0 460 336" width="100%" role="img" aria-label="{{ _('Example skill graph') if example else (_('Skill graph of %(name)s', name=whose) if whose else _('Your skill graph')) }}: {{ summary }}{% if rank_label %}; rank {{ rank_label }}{% endif %}">
 {% for ring in g.rings %}<polygon class="fill-[none] stroke-line-strong stroke-w-[1]" points="{{ ring }}"{% if loop.last %} stroke-dasharray="none"{% endif %}></polygon>{% endfor %}
 {% for a in g.axes %}<line class="stroke-line-strong stroke-w-[1]" x1="{{ g.cx }}" y1="{{ g.cy }}" x2="{{ a.end[0] }}" y2="{{ a.end[1] }}"></line>{% endfor %}
 <polygon class="fill-[color-mix(in_srgb,_var(--purple)_24%,_transparent)] stroke-purple stroke-w-[2] [stroke-linejoin:round]" points="{{ g.shape }}"></polygon>

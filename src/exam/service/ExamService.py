@@ -30,7 +30,7 @@ from src.course.modles.Topic import Topic
 from src.course.service.CourseErrors import CourseNotFoundError
 from src.course.service.TopicErrors import TopicNotFoundError
 from src.db.DB import Db
-from src.exam.dto.ExamDto import ExamCreate, ExamPublic, ExamRead, ExamUpdate
+from src.exam.dto.ExamDto import MAX_SCHEDULED_ATTEMPTS, ExamCreate, ExamPublic, ExamRead, ExamUpdate
 from src.exam.dto.ExamQuestionDto import ExamQuestionBase
 from src.exam.models.Exam import Exam, ExamKind
 from src.exam.models.ExamQuestion import ExamQuestion
@@ -368,6 +368,8 @@ class ExamService:
             pool = session.scalar(
                 sa.select(sa.func.count()).select_from(ExamQuestion).where(ExamQuestion.exam_id == exam.id)
             )
+            if not 1 <= (exam.max_attempts or 0) <= MAX_SCHEDULED_ATTEMPTS:
+                raise ExamInvalidError(f"a timed exam allows 1 to {MAX_SCHEDULED_ATTEMPTS} attempts")
             if exam.questions_per_attempt is not None and exam.questions_per_attempt > pool:
                 raise ExamInvalidError("questions_per_attempt is larger than the pool")
 

@@ -450,6 +450,8 @@ def _exam_form(kind: ExamKind) -> dict:
     }
     if kind == ExamKind.SYSTEM:
         data["opens_at"] = data["closes_at"] = None
+    else:   # timed exam: 1 to MAX_SCHEDULED_ATTEMPTS attempts, the best score counts
+        data["max_attempts"] = _int("max_attempts") or 1
     return data
 
 
@@ -492,7 +494,7 @@ def new_exam(course_id: int | None):
             data = _exam_form(kind)
             picked = _picked_questions()
             topic_ids = [int(t) for t in request.form.getlist("topic_ids") if t.isdigit()]
-            max_attempts = 1 if kind == ExamKind.SCHEDULED else _int("max_attempts")
+            max_attempts = data.pop("max_attempts", None) if kind == ExamKind.SCHEDULED else _int("max_attempts")
             exam = deps.exams().create(ExamCreate(
                 course_id=course_id, kind=kind, max_attempts=max_attempts, max_exp=0, **data,
                 question_ids=[p.question_id for p in picked] if kind == ExamKind.SCHEDULED else [],
@@ -639,11 +641,24 @@ def exam_results(exam_id: int):
             except ServiceError:
                 names[a.student_id] = None
     unsent = sum(1 for a in attempts if a.guest_id and a.status.value == "graded" and not guests[a.guest_id].results_sent_at)
-    return render_template("studio/exam_results.html", exam=exam, course=course, attempts=attempts, names=names,
+    best_ids = best_attempts(attempts) if (exam.max_attempts or 1) > 1 else set()
+    return render_template("studio/exam_results.html", exam=exam, course=course, attempts=attempts, names=names, best_ids=best_ids,
                            guests=guests, unsent=unsent, marks=deps.progress().exam_results(exam_id),
                            integrity={a.id: integrity_summary(a) for a in attempts},
                            stamp=results_stamp(attempts), manages=manages,
                            live=is_open(exam) or any(a.status.value == "in_progress" for a in attempts))
+
+
+def best_attempts(attempts) -> set[int]:
+    """The id of each person's best graded attempt (the one that counts)."""
+    best = {}
+    for a in attempts:
+        if a.status.value != "graded":
+            continue
+        who = ("g", a.guest_id) if a.guest_id else ("s", a.student_id)
+        if who not in best or (a.score_pct or 0) > (best[who].score_pct or 0):
+            best[who] = a
+    return {a.id for a in best.values()}
 
 
 def results_stamp(attempts) -> str:
@@ -738,12 +753,14 @@ def export_results(exam_id: int):
     ws = wb.active
     ws.title = "Results"
     head = [_("Name"), _("Email"), _("Type"), _("Attempt"), _("Status"), _("Score (%)"), _("Points"), _("Out of"),
-            _("Started"), _("Submitted"), _("Time (min)"), _("During the exam"), _("Check")]
+            _("Started"), _("Submitted"), _("Time (min)"), _("During the exam"), _("Check"), _("Counts (best)")]
     ws.append(head)
     for cell in ws[1]:
         cell.font = Font(bold=True, color="FFFFFF")
         cell.fill = PatternFill("solid", fgColor="5B2A86")
-    for a in deps.attempts().list_attempts_for_exam(exam_id):
+    rows = deps.attempts().list_attempts_for_exam(exam_id)
+    best_ids = best_attempts(rows)
+    for a in rows:
         if a.guest_id is not None:
             if a.guest_id not in guests:
                 guests[a.guest_id] = GuestService(deps.db()).get(a.guest_id)
@@ -761,11 +778,11 @@ def export_results(exam_id: int):
                    a.started_at.astimezone(zone).replace(tzinfo=None) if a.started_at else None,
                    a.submitted_at.astimezone(zone).replace(tzinfo=None) if a.submitted_at else None,
                    round(a.duration_seconds / 60, 1) if a.duration_seconds else None,
-                   info["text"], _("CHECK") if info["flagged"] else ""])
+                   info["text"], _("CHECK") if info["flagged"] else "", "✓" if a.id in best_ids else ""])
     for row in ws.iter_rows(min_row=2):
         for cell in row[8:10]:
             cell.number_format = "yyyy-mm-dd hh:mm"
-    for i, width in enumerate((26, 32, 10, 9, 12, 11, 9, 9, 18, 18, 11, 60, 8), 1):
+    for i, width in enumerate((26, 32, 10, 9, 12, 11, 9, 9, 18, 18, 11, 60, 8, 13), 1):
         ws.column_dimensions[get_column_letter(i)].width = width
     ws.freeze_panes = "A2"
     ws.auto_filter.ref = ws.dimensions
@@ -823,8 +840,12 @@ def email_guest_results(exam_id: int):
 
     exam, course = _exam_and_course(exam_id)
     sent = 0
+    best = {}   # several attempts: each guest is sent their best one
     for a in deps.attempts().list_attempts_for_exam(exam_id):
-        if a.guest_id and a.status.value == "graded" and send_guest_result(a.id, only_if_unsent=True):
+        if a.guest_id and a.status.value == "graded" and (a.guest_id not in best or (a.score_pct or 0) > (best[a.guest_id].score_pct or 0)):
+            best[a.guest_id] = a
+    for a in best.values():
+        if send_guest_result(a.id, only_if_unsent=True):
             sent += 1
     flash(_('Results emailed to %(sent)s guest%(value)s.', sent=sent, value='s' if sent != 1 else '') if sent else _("No guest result was waiting to be sent."))
     return redirect(url_for("studio_tests.exam_results", exam_id=exam_id))
