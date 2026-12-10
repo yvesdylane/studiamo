@@ -377,14 +377,16 @@ def edit_exercise(exercise_id: int):
                     fields["max_exp"] = _int("max_exp", 0)
                 elif (request.form.get("proposed_exp") or "").strip():   # a lecturer only proposes it
                     fields["proposed_exp"] = _int("proposed_exp")
-                deps.exercises().update(exercise_id, ExerciseUpdate(**fields))
+                updated = deps.exercises().update(exercise_id, ExerciseUpdate(**fields))
+                repriced = deps.progress().reprice_exercise(exercise_id) if (
+                    updated.max_exp != ex.max_exp or updated.retake_decay != ex.retake_decay) else 0
                 wanted = {int(x) for x in request.form.getlist("note_ids") if x.isdigit()}
                 current = {n.id for n in deps.notes().list_for_course(course.id) if n.id in set(deps.exercises().note_ids_for_exercise(exercise_id))}
                 for nid in wanted - current:
                     deps.exercises().attach_to_note(nid, exercise_id)
                 for nid in current - wanted:
                     deps.exercises().detach_from_note(nid, exercise_id)
-                flash(_("Exercise saved."))
+                flash(_("Exercise saved.") + (" " + _("The exp of %(n)s student(s) who took it was updated.", n=repriced) if repriced else ""))
             elif action == "add":
                 qid = _int("question_id")
                 if qid:
@@ -543,7 +545,7 @@ def edit_exam(exam_id: int):
                 msg = _("Exam saved.")
                 paid = _admin_sets_exp(exam)
                 if paid:
-                    msg += " " + _("%(n)s student(s) who took it received their exp.", n=paid)
+                    msg += " " + _("The exp of %(n)s student(s) who took it was updated.", n=paid)
                 if exam.kind == ExamKind.SYSTEM and not deps.is_admin() and deps.review().reopen_after_edit("exam", exam_id):
                     msg += " It was approved, so it is hidden again until an admin checks your changes."
                 flash(msg)

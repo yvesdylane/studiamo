@@ -4730,6 +4730,18 @@ msgstr "Des tentatives ont déjà été notées avec elle : renotez-les depuis l
 msgid "Re-marked %(n)s attempt(s): %(changed)s changed. Best marks and exp were updated."
 msgstr "%(n)s tentative(s) renotée(s) : %(changed)s modifiée(s). Les meilleures notes et l’exp ont été mises à jour."
 
+#, python-format
+msgid "Exp set. The exp of %(n)s student(s) who took the exam was updated."
+msgstr "Exp fixée. L’exp de %(n)s étudiant(s) ayant passé l’examen a été mise à jour."
+
+#, python-format
+msgid "The exp of %(n)s student(s) who read it was updated."
+msgstr "L’exp de %(n)s étudiant(s) qui l’ont lue a été mise à jour."
+
+#, python-format
+msgid "The exp of %(n)s student(s) who took it was updated."
+msgstr "L’exp de %(n)s étudiant(s) qui l’ont fait a été mise à jour."
+
 #~ msgid "SIGN UP"
 #~ msgstr "INSCRIPTION"
 
