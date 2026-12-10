@@ -269,6 +269,48 @@ class ExamService:
             session.flush()
             return ExamRead.model_validate(exam)
 
+    # -------------------------------------------- reopening for chosen people
+    def extend(self, exam_id: int, emails: list[str], *, closes_at: datetime, extra_attempts: int = 1,
+               created_by: int | None = None) -> int:
+        """Give these people (students or guests, by email) more attempts and a
+        later closing time. Again for the same person: replaces theirs. Returns how many."""
+        cleaned = sorted({e.strip().lower() for e in emails if "@" in (e or "")})
+        if not cleaned:
+            raise ExamInvalidError("give at least one email address")
+        if not 0 <= extra_attempts <= 10:
+            raise ExamInvalidError("extra attempts: 0 to 10")
+        with self._db.session() as session:
+            exam = self._find(session, exam_id)
+            if exam.kind != ExamKind.SCHEDULED:
+                raise ExamInvalidError("only timed exams close")
+            if exam.opens_at and closes_at <= exam.opens_at:
+                raise ExamInvalidError("the new closing time must be after the exam opens")
+            for email in cleaned:
+                session.execute(sa.text(
+                    """insert into exam_extensions (exam_id, email, extra_attempts, closes_at, created_by)
+                       values (:x, :e, :n, :c, :by)
+                       on conflict (exam_id, email) do update set extra_attempts = :n, closes_at = :c, created_by = :by, created_at = now()"""),
+                    {"x": exam_id, "e": email, "n": extra_attempts, "c": closes_at, "by": created_by})
+            return len(cleaned)
+
+    def remove_extension(self, exam_id: int, email: str) -> None:
+        self._db.execute("delete from exam_extensions where exam_id = :x and email = :e", {"x": exam_id, "e": email.strip().lower()})
+
+    def extensions(self, exam_id: int) -> list[dict]:
+        return self._db.fetch_all(
+            """select e.email, e.extra_attempts, e.closes_at, e.created_at, u.name as student,
+                      (select g.name from exam_guests g where g.exam_id = e.exam_id and lower(g.email) = e.email limit 1) as guest
+                 from exam_extensions e left join users u on lower(u.email) = e.email
+                where e.exam_id = :x order by e.created_at desc""", {"x": exam_id})
+
+    def extension_for(self, exam_id: int, email: str | None) -> dict | None:
+        """This person's extension for the exam, if any (extra_attempts, closes_at)."""
+        if not email:
+            return None
+        rows = self._db.fetch_all("select extra_attempts, closes_at from exam_extensions where exam_id = :x and email = :e",
+                                  {"x": exam_id, "e": email.strip().lower()})
+        return rows[0] if rows else None
+
     def new_code(self, exam_id: int) -> str:
         """Give the exam a fresh join code (the old one stops working)."""
         import secrets

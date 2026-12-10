@@ -18,6 +18,7 @@
 <h2 class="text-[1.375rem] text-accent">{{ _('BEFORE YOU START') }}</h2>
 <ul class="text-[1.125rem] leading-[1.6] pl-[22px]">{% if entry_check %}<li>{{ _('Your lecturer checks everyone first: you test your camera and microphone and film your room, then wait until they let you in.') }}</li>{% endif %}{% if exam.duration_minutes %}<li>{{ _('The timer starts when you press Start and keeps running if you leave the page.') }}</li>{% endif %}<li>{{ _('Your answers are saved as you go: reloading the page keeps your attempt and your answers.') }}</li><li>{{ _('Unanswered questions score zero. You can submit early.') }}</li></ul>
 <div class="row mt-[16px]">
+{% if extension %}<p class="notice">{{ _('Reopened for you: you can sit it until %(value)s.', value=(extension.closes_at|datetimeformat('d MMM y, HH:mm'))) }}</p>{% endif %}
 {% if supervising %}<p class="notice">{{ _('You supervise this exam: you follow the students during it, you do not take it.') }}</p>
 <a class="btn" href="{{ url_for('studio_tests.exam_results', exam_id=exam.id) }}">{{ _('JOIN AS SUPERVISOR »') }}</a>
 {% if entry_check %}<a class="btn o" href="{{ url_for('entry_check.waiting_room', exam_id=exam.id) }}">{{ _('WAITING ROOM') }}</a>{% endif %}

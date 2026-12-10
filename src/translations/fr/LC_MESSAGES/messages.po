@@ -4764,6 +4764,61 @@ msgstr "Examen déplacé. Ses tentatives et ses notes ont suivi."
 msgid "The exam is now on its own: students join it with its code."
 msgstr "L’examen est maintenant seul : les étudiants le rejoignent avec son code."
 
+#, python-format
+msgid "Reopened for you: you can sit it until %(value)s."
+msgstr "Rouvert pour vous : vous pouvez le passer jusqu’au %(value)s."
+
+msgid "REOPEN (ADMIN)"
+msgstr "ROUVRIR (ADMIN)"
+
+msgid "Let everyone sit it again with a new closing time, or give chosen people more attempts until a closing time of their own. The best score counts."
+msgstr "Permettez à tous de le repasser avec une nouvelle heure de fermeture, ou donnez à certaines personnes des tentatives en plus jusqu’à une heure de fermeture propre. La meilleure note compte."
+
+#, python-format
+msgid "This exam closed %(value)s."
+msgstr "Cet examen a fermé le %(value)s."
+
+#, python-format
+msgid "EVERYONE: CLOSES (%(tzname)s)"
+msgstr "TOUS : FERME (%(tzname)s)"
+
+msgid "ATTEMPTS EACH"
+msgstr "TENTATIVES CHACUN"
+
+msgid "REOPEN FOR EVERYONE"
+msgstr "ROUVRIR POUR TOUS"
+
+msgid "CHOSEN PEOPLE: EMAILS (STUDENTS OR GUESTS)"
+msgstr "PERSONNES CHOISIES : EMAILS (ÉTUDIANTS OU INVITÉS)"
+
+msgid "EXTRA ATTEMPTS"
+msgstr "TENTATIVES EN PLUS"
+
+#, python-format
+msgid "UNTIL (%(tzname)s)"
+msgstr "JUSQU’AU (%(tzname)s)"
+
+msgid "REOPEN FOR THEM"
+msgstr "ROUVRIR POUR EUX"
+
+#, python-format
+msgid "+%(n)s attempt(s) until %(value)s"
+msgstr "+%(n)s tentative(s) jusqu’au %(value)s"
+
+msgid "Removed."
+msgstr "Retiré."
+
+msgid "Give a closing time in the future."
+msgstr "Donnez une heure de fermeture dans le futur."
+
+#, python-format
+msgid "Reopened for everyone until %(value)s, %(n)s attempt(s) each."
+msgstr "Rouvert pour tous jusqu’au %(value)s, %(n)s tentative(s) chacun."
+
+#, python-format
+msgid "Reopened for %(n)s person(s) until %(value)s. They were sent an email."
+msgstr "Rouvert pour %(n)s personne(s) jusqu’au %(value)s. Un email leur a été envoyé."
+
 #~ msgid "SIGN UP"
 #~ msgstr "INSCRIPTION"
 
