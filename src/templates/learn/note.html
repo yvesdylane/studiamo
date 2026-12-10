@@ -21,13 +21,13 @@
 {% if page.html.strip() %}{{ page.html|safe }}{% else %}<p class="empty">{{ _('This note is empty.') }}</p>{% endif %}
 </div>
 {% if exercises %}
-<div class="card mt-[32px]"><h2 class="text-[1.75rem] text-accent">{{ _('PRACTISE THIS') }}</h2><ul class="list">{% for e in exercises %}<li><a class="text-[1.1875rem] underline" href="{{ url_for('tests.exercise', exercise_id=e.id) }}">{{ e.title }}</a><span class="muted">{{ _('%(max_exp)s exp', max_exp=e.max_exp) }}</span></li>{% endfor %}</ul></div>
+<div class="card mt-[32px]"><h2 class="text-[1.25rem] text-accent">{{ _('PRACTISE THIS') }}</h2><ul class="list">{% for e in exercises %}<li><a class="text-[1rem] underline" href="{{ url_for('tests.exercise', exercise_id=e.id) }}">{{ e.title }}</a><span class="muted">{{ _('%(max_exp)s exp', max_exp=e.max_exp) }}</span></li>{% endfor %}</ul></div>
 {% endif %}
 <div class="notefoot">
 <div>{% if prev %}<a class="btn o s" href="{{ url_for('learn.note', note_id=prev.id) }}">« {{ prev.title }}</a>{% endif %}</div>
 <div class="row">
 {% if acting_as('student') and note.published %}
-{% if note.id in done %}<span class="tag ok text-[1.125rem] py-[8px] px-[14px]">{{ _('READ ✓') }}</span>{% if next %}<a class="btn s" href="{{ url_for('learn.note', note_id=next.id) }}">{{ next.title }} »</a>{% endif %}
+{% if note.id in done %}<span class="tag ok text-[0.9375rem] py-[8px] px-[14px]">{{ _('READ ✓') }}</span>{% if next %}<a class="btn s" href="{{ url_for('learn.note', note_id=next.id) }}">{{ next.title }} »</a>{% endif %}
 {% else %}
 <form class="m-0" method="post" action="{{ url_for('learn.complete_note', note_id=note.id) }}">{{ csrf_field() }}{% if next %}<input type="hidden" name="next" value="{{ next.id }}">{% endif %}
 <button class="btn s" type="submit">{{ _('MARK AS READ (+%(max_exp)s EXP)', max_exp=note.max_exp) }}{% if next %} {{ _('· NEXT »') }}{% endif %}</button></form>

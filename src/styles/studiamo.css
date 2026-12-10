@@ -802,3 +802,6 @@ body.game .home-cta{border-color:#f8d981;box-shadow:4px 4px 0 #f8d981}
 .panel .lab,.panel .d{color:#fff}
 .auth{padding:40px 28px 56px;max-width:1100px;margin:0 auto}
 .footer .brand span{display:inline}
+.topbar{padding:10px 24px;align-items:center}
+.topbar svg{width:34px;height:32px}
+.topbar .back{font:600 .875rem var(--font-ui);color:var(--accent-text)}

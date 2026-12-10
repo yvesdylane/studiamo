@@ -8,13 +8,13 @@
 {% set rank_pct = ((100 * level.xexp_in_rank / level.xexp_to_next_rank)|round(1)) if level and level.xexp_to_next_rank else 100 %}
 
 {# ----------------------------------------------------------- player card #}
-<section class="grid-bg lobby-hero">
+<section class="lobby-hero">
 <div class="card player-card">
 <div class="row gap-[20px] items-center flex-nowrap">
 {{ avatar(me, 120) }}
 <div class="min-w-0">
 <p class="crumbs m-0">{{ _('PLAYER') }}</p>
-<h1 class="pagetitle m-0 text-[2.6rem] wrap-anywhere">{{ (me.player_name or me.name)|upper }}</h1>
+<h1 class="pagetitle m-0 text-[1.5rem] wrap-anywhere">{{ (me.player_name or me.name)|upper }}</h1>
 <p class="muted text-[1rem] mt-[4px]">{% if me.player_name %}{{ me.name }} · {% endif %}{% if me.class_name %}{{ me.class_name }} · {% endif %}{{ _('here since %(value)s', value=(me.created_at|datetimeformat('MMMM y'))) }}</p>
 <p class="row gap-[6px] mt-[6px]">{{ role_tag(me, is_admin_account) }}</p>
 </div>
@@ -25,7 +25,7 @@
 <div class="meter" role="img" aria-label="{{ lvl_pct }}% of the way to level {{ (level.level if level else 0) + 1 }}"><i style="width:{{ lvl_pct }}%"></i></div>
 <span class="muted psmall">{% if level %}{{ _('%(exp_in_level)s / %(exp_to_next_level)s exp · %(total_exp)s in total', exp_in_level=level.exp_in_level, exp_to_next_level=level.exp_to_next_level, total_exp=level.total_exp) }}{% else %}{{ _('0 exp') }}{% endif %}</span></div>
 
-<div class="pstat"><span class="lab">{{ _('RANK') }}</span><span class="row gap-[10px] items-center"><span class="hex w-[52px] h-[52px] text-[1.3rem]" style="{{ rank_style(level.rank_label if level else 'F1') }}">{{ level.rank_label if level else 'F1' }}</span><span class="psmall">{{ _('%(value)s Xexp', value='%g' % level.total_xexp if level else 0) }}</span></span>
+<div class="pstat"><span class="lab">{{ _('RANK') }}</span><span class="row gap-[10px] items-center"><span class="hex w-[52px] h-[52px] text-[1rem]" style="{{ rank_style(level.rank_label if level else 'F1') }}">{{ level.rank_label if level else 'F1' }}</span><span class="psmall">{{ _('%(value)s Xexp', value='%g' % level.total_xexp if level else 0) }}</span></span>
 <div class="meter" role="img" aria-label="{{ rank_pct }}% of the way to the next rank"><i class="bg-badge" style="width:{{ rank_pct }}%"></i></div>
 <span class="muted psmall">{% if level and level.xexp_to_next_rank %}{{ _('%(value)s / %(value2)s Xexp to the next rank', value='%g' % level.xexp_in_rank, value2='%g' % level.xexp_to_next_rank) }}{% else %}{{ _('Top rank') }}{% endif %}</span></div>
 
@@ -48,7 +48,7 @@
 </div>
 
 <div class="card p-[22px]">
-<div class="row justify-between"><h2 class="text-[1.6rem] text-accent m-0">{{ _('SKILL GRAPH') }}</h2><a href="#about-skills" class="muted text-[0.9rem] underline">{{ _('What is measured?') }}</a></div>
+<div class="row justify-between"><h2 class="text-[1.25rem] text-accent m-0">{{ _('SKILL GRAPH') }}</h2><a href="#about-skills" class="muted text-[0.9rem] underline">{{ _('What is measured?') }}</a></div>
 {{ skill_graph(skills, level.rank_label if level else 'F1') }}
 </div>
 </section>
@@ -58,10 +58,10 @@
 {# ------------------------------------------------- continue + daily tasks #}
 <div class="lobby-two">
 <div class="card" id="continue">
-<h2 class="text-[1.6rem] text-accent mt-0 mx-0 mb-[10px]">{{ _('CONTINUE WHERE YOU LEFT OFF') if resume and resume.started else _('START LEARNING') }}</h2>
+<h2 class="text-[1.25rem] text-accent mt-0 mx-0 mb-[10px]">{{ _('CONTINUE WHERE YOU LEFT OFF') if resume and resume.started else _('START LEARNING') }}</h2>
 {% if resume %}
 <p class="crumbs">{{ resume.course.title|upper }} / {{ resume.topic.title|upper }}</p>
-<h3 class="text-[1.6rem] mt-[4px] mx-0 mb-[8px]">{{ resume.note.title }}</h3>
+<h3 class="text-[1.25rem] mt-[4px] mx-0 mb-[8px]">{{ resume.note.title }}</h3>
 {% if resume.started %}<div class="meter my-[6px] mx-0"><i style="width:{{ resume.pct }}%"></i></div><p class="muted psmall">{{ _('%(pct)s%% of %(title)s done', pct=resume.pct|round|int, title=resume.course.title) }}</p>{% endif %}
 <p class="muted psmall">{{ _('About %(value)s min · +%(max_exp)s exp when you finish it', value=((resume.note.reading_seconds or 300) / 60)|round|int, max_exp=resume.note.max_exp) }}</p>
 <a class="btn s mt-[12px]" href="{{ url_for('learn.note', note_id=resume.note.id) }}">{{ _('CONTINUE') if resume.started else _('START') }} »</a>
@@ -69,7 +69,7 @@
 </div>
 
 <div class="card" id="tasks">
-<div class="row justify-between"><h2 class="text-[1.6rem] text-accent m-0">{{ _("TODAY'S TASKS") }}</h2><span class="tag bg-badge">{{ _('%(tasks)s/%(tasks2)s DONE', tasks=eng.tasks|selectattr('done')|list|length, tasks2=eng.tasks|length) }}</span></div>
+<div class="row justify-between"><h2 class="text-[1.25rem] text-accent m-0">{{ _("TODAY'S TASKS") }}</h2><span class="tag bg-badge">{{ _('%(tasks)s/%(tasks2)s DONE', tasks=eng.tasks|selectattr('done')|list|length, tasks2=eng.tasks|length) }}</span></div>
 <p class="muted psmall mt-[4px] mx-0 mb-[8px]">{{ _('Each: +%(value)s exp, +%(value2)s Xexp · all of them: +%(value3)s exp, +%(value4)s Xexp more', value=eng.task_reward[0], value2='%g' % eng.task_reward[1], value3=eng.bonus[0], value4='%g' % eng.bonus[1]) }}</p>
 <ul class="list">{% for t in eng.tasks %}<li><span class="flex-1 min-w-[200px]">{% if t.done %}<span aria-hidden="true">✓ </span><s>{{ t.title }}</s><span class="sr-only"> {{ _('(done)') }}</span>{% else %}{{ t.title }}{% endif %}</span>
 <span class="min-w-[130px]">{% set pct = (100 * t.progress / t.target)|round|int %}<div class="meter" role="img" aria-label="{{ pct }}% done"><i style="width:{{ pct }}%"></i></div>
@@ -78,7 +78,7 @@
 </div>
 
 {# ------------------------------------------------------------ achievements #}
-<h2 class="mt-[34px]" id="achievements">{{ _('ACHIEVEMENTS') }} <span class="muted text-[1.2rem]">{{ eng.badges_earned }}/{{ eng.badges|length }}</span></h2>
+<h2 class="mt-[34px]" id="achievements">{{ _('ACHIEVEMENTS') }} <span class="muted text-[1rem]">{{ eng.badges_earned }}/{{ eng.badges|length }}</span></h2>
 <ul class="achievements">
 {% for b in eng.badges|sort(attribute='earned', reverse=true) %}
 <li class="{{ 'got' if b.earned else 'locked' }}"><span class="hex badge-hex" aria-hidden="true">{{ b.name[0] }}</span>
@@ -94,7 +94,7 @@
 {% for c in courses %}{% set cp = progress[c.id] %}
 <article class="card{% if c.id not in my_course_ids %} dim{% endif %} p-[18px] relative">
 <p class="row gap-[6px] mb-[6px]">{% if c.id in my_course_ids %}<span class="tag">{{ _('STARTED') }}</span>{% else %}<span class="tag g">{{ _('NOT STARTED') }}</span>{% endif %}{% if cp.completion_pct >= 100 %}<span class="tag ok">{{ _('DONE') }}</span>{% endif %}</p>
-<h3 class="text-[1.35rem]"><a class="stretch" href="{{ url_for('learn.course', course_id=c.id) }}">{{ c.title|upper }}</a></h3>
+<h3 class="text-[1.0625rem]"><a class="stretch" href="{{ url_for('learn.course', course_id=c.id) }}">{{ c.title|upper }}</a></h3>
 <div class="meter mt-[10px] mx-0 mb-[6px]"><i style="width:{{ cp.completion_pct }}%"></i></div>
 <p class="muted psmall">{{ _('%(completion_pct)s%% · %(notes_completed)s/%(notes_total)s notes · %(exercises_done)s/%(exercises_total)s exercises · %(exp_earned)s exp', completion_pct=cp.completion_pct|round|int, notes_completed=cp.notes_completed, notes_total=cp.notes_total, exercises_done=cp.exercises_done, exercises_total=cp.exercises_total, exp_earned=cp.exp_earned) }}</p>
 </article>
@@ -104,10 +104,10 @@
 
 {# ------------------------------------------------------- recent + skills #}
 <div class="lobby-two mt-[34px]">
-<div class="card"><h2 class="text-[1.5rem] text-accent mt-0 mx-0 mb-[8px]">{{ _('RECENT EXP') }}</h2>
+<div class="card"><h2 class="text-[1.0625rem] text-accent mt-0 mx-0 mb-[8px]">{{ _('RECENT EXP') }}</h2>
 {% if ledger %}<ul class="list">{% for x in ledger %}<li><span>{{ {'note': 'Note read', 'exercise': 'Exercise', 'exam': 'Exam', 'daily_task': 'Daily task', 'badge': 'Badge'}.get(x.source, x.source) }}</span><span class="muted psmall">{{ (x.created_at|datetimeformat('d MMM, HH:mm')) }}</span><span><strong>{{ '+' if x.amount >= 0 else '−' }}{{ x.amount|abs }}</strong> {{ _('exp') }}{% if x.xexp %} · {{ '+' if x.xexp >= 0 else '−' }}{{ '%g' % (x.xexp|abs) }} {{ _('Xexp') }}{% endif %}{% if x.amount < 0 or x.xexp < 0 %} <span class="muted">{{ _('(correction)') }}</span>{% endif %}</span></li>{% endfor %}</ul>
 {% else %}<p class="muted">{{ _('Nothing yet: read a note or do a daily task to earn your first exp.') }}</p>{% endif %}</div>
-<div class="card" id="about-skills"><h2 class="text-[1.5rem] text-accent mt-0 mx-0 mb-[8px]">{{ _('WHAT THE SKILL GRAPH MEASURES') }}</h2>
+<div class="card" id="about-skills"><h2 class="text-[1.0625rem] text-accent mt-0 mx-0 mb-[8px]">{{ _('WHAT THE SKILL GRAPH MEASURES') }}</h2>
 <ul class="text-[0.95rem] leading-[1.55] pl-[18px] m-0">
 <li><strong>{{ _('Reading') }}</strong> {{ _("· full when you spent 3× each note's reading time on it (%(minutes)s min so far)", minutes=skills.counts.minutes) }}</li>
 <li><strong>{{ _('Practice') }}</strong> {{ _('· your best score on each exercise (%(exercises)s taken)', exercises=skills.counts.exercises) }}</li>
@@ -122,12 +122,12 @@
 {% if is_lecturer %}
 <h2 class="role-heading" id="as-lecturer">{{ _('AS A LECTURER') }}</h2>
 <div class="lobby-two">
-<div class="card"><div class="row justify-between"><h3 class="text-[1.4rem] text-accent">{{ _('YOUR COURSES') }}</h3><a class="btn xs" href="{{ url_for('studio.index') }}">{{ _('STUDIO »') }}</a></div>
+<div class="card"><div class="row justify-between"><h3 class="text-[1.0625rem] text-accent">{{ _('YOUR COURSES') }}</h3><a class="btn xs" href="{{ url_for('studio.index') }}">{{ _('STUDIO »') }}</a></div>
 {% if teaching %}<ul class="list">{% for c in teaching %}{% set st = teach_stats.get(c.id, {}) %}<li><a class="underline" href="{{ url_for('studio.course', course_id=c.id) }}">{{ c.title }}</a><span class="muted psmall">{{ _('%(value)s notes · %(value2)s exercises · %(value3)s exams · %(value4)s students', value=st.notes or 0, value2=st.exercises or 0, value3=st.exams or 0, value4=st.students or 0) }}</span></li>{% endfor %}</ul>
 {% else %}<p class="muted">{{ _('No course yet.') }} <a class="underline" href="{{ url_for('studio.index') }}">{{ _('Create one in the Studio') }}</a>.</p>{% endif %}
 <p class="muted psmall mt-[10px]">{{ _('%(standalone)s exam%(value)s without a course', standalone=standalone|length, value='s' if standalone|length != 1) }}{% for x in standalone if x.join_enabled and x.join_code %}{% if loop.first %} {{ _('· codes on:') }} {% endif %}<a class="font-mono underline" href="{{ url_for('studio_tests.edit_exam', exam_id=x.id) }}#join">{{ x.join_code[:3] }}-{{ x.join_code[3:] }}</a>{{ ', ' if not loop.last }}{% endfor %} · <a class="underline" href="{{ url_for('studio_tests.new_standalone_exam') }}">{{ _('new exam') }}</a></p></div>
-<div class="card"><h3 class="text-[1.4rem] text-accent mb-[8px]">{{ _('TO DO') }}</h3>
-<p class="text-[1.05rem]"><strong class="pbig text-[1.8rem]">{{ to_grade }}</strong> {{ _('answer%(value)s waiting for you to grade', value='s' if to_grade != 1) }}{% if to_grade %} · <a class="underline" href="{{ url_for('studio_tests.grading', course_id=teaching[0].id) if teaching|length == 1 else url_for('studio.index') }}">{{ _('grade them') }}</a>{% endif %}</p>
+<div class="card"><h3 class="text-[1.0625rem] text-accent mb-[8px]">{{ _('TO DO') }}</h3>
+<p class="text-[0.9375rem]"><strong class="pbig text-[1.25rem]">{{ to_grade }}</strong> {{ _('answer%(value)s waiting for you to grade', value='s' if to_grade != 1) }}{% if to_grade %} · <a class="underline" href="{{ url_for('studio_tests.grading', course_id=teaching[0].id) if teaching|length == 1 else url_for('studio.index') }}">{{ _('grade them') }}</a>{% endif %}</p>
 {% if my_reviews %}<p class="lab mt-[12px]">{{ _('IN REVIEW OR SENT BACK') }}</p><ul class="list">{% for r in my_reviews %}<li><span>{{ r.title }} <span class="muted psmall">({{ r.kind }})</span></span>{% if r.review_status == 'rejected' %}<span class="tag bg-danger" title="{{ r.review_comment or '' }}">{{ _('SENT BACK') }}</span>{% else %}<span class="tag bg-[#1d4ed8]">{{ _('IN REVIEW') }}</span>{% endif %}</li>{% endfor %}</ul>
 {% else %}<p class="muted psmall mt-[10px]">{{ _('Nothing waiting for an admin.') }}</p>{% endif %}</div>
 </div>
@@ -137,10 +137,10 @@
 {% if admin %}
 <h2 class="role-heading" id="as-admin">{{ _('AS AN ADMIN') }} <span aria-hidden="true">★</span></h2>
 <div class="lobby-two">
-<div class="card"><p class="text-[1.05rem]"><strong class="pbig text-[1.8rem]">{{ admin.queue }}</strong> {{ _('note%(value)s, exercise%(value2)s or exam%(value3)s waiting for review', value='s' if admin.queue != 1, value2='s' if admin.queue != 1, value3='s' if admin.queue != 1) }}</p>
-<p class="text-[1.05rem] mt-[8px]"><strong class="pbig text-[1.8rem]">{{ admin.requests }}</strong> {{ _('lecturer request%(value)s', value='s' if admin.requests != 1) }}</p></div>
-<div class="card">{% if admin.acting %}<p class="text-[1.05rem]">{{ _('You are acting as an admin in this session.') }}</p><a class="btn s mt-[12px]" href="{{ url_for('admin.index') }}">{{ _('OPEN ADMIN »') }}</a>
-{% else %}<p class="text-[1.05rem]">{{ _('To act as an admin, log out and log in with') }} <strong>{{ _('Continue with Google') }}</strong> {{ _('using your admin email.') }}</p>{% endif %}
+<div class="card"><p class="text-[0.9375rem]"><strong class="pbig text-[1.25rem]">{{ admin.queue }}</strong> {{ _('note%(value)s, exercise%(value2)s or exam%(value3)s waiting for review', value='s' if admin.queue != 1, value2='s' if admin.queue != 1, value3='s' if admin.queue != 1) }}</p>
+<p class="text-[0.9375rem] mt-[8px]"><strong class="pbig text-[1.25rem]">{{ admin.requests }}</strong> {{ _('lecturer request%(value)s', value='s' if admin.requests != 1) }}</p></div>
+<div class="card">{% if admin.acting %}<p class="text-[0.9375rem]">{{ _('You are acting as an admin in this session.') }}</p><a class="btn s mt-[12px]" href="{{ url_for('admin.index') }}">{{ _('OPEN ADMIN »') }}</a>
+{% else %}<p class="text-[0.9375rem]">{{ _('To act as an admin, log out and log in with') }} <strong>{{ _('Continue with Google') }}</strong> {{ _('using your admin email.') }}</p>{% endif %}
 <p class="muted psmall mt-[10px]">{{ _('An admin session cannot take exams or earn exp; log in with your password to study.') }}</p></div>
 </div>
 {% endif %}

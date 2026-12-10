@@ -13,7 +13,7 @@ from flask_babel import lazy_gettext as _l
 GAME_ENDPOINTS = {"pages.home", "learn.dashboard", "learn.leaderboard", "account.profile", "tests.result"}
 
 # pages with no side menu even when logged in (sitting an exam needs the whole screen)
-NO_SIDE = {"tests.take_exam", "tests.take_exercise", "join.guest_attempt"}
+NO_SIDE = {"tests.take_exam", "tests.take_exercise", "join.guest_attempt", "learn.note"}
 
 AREA_OF_BLUEPRINT = {
     "learn": "learn", "tests": "learn", "account": "learn",

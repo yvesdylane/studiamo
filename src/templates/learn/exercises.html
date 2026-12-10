@@ -7,9 +7,9 @@
 </section>
 <section class="section pt-[8px]">
 {% for grp in groups %}
-<h2 class="text-[2rem]">{{ grp.course.title|upper }}</h2>
+<h2 class="text-[1.375rem]">{{ grp.course.title|upper }}</h2>
 <div class="card mb-[26px]"><ul class="list">
-{% for e in grp.entries %}<li><a class="text-[1.25rem] underline" href="{{ url_for('tests.exercise', exercise_id=e.id) }}">{{ e.title }}</a>
+{% for e in grp.entries %}<li><a class="text-[1rem] underline" href="{{ url_for('tests.exercise', exercise_id=e.id) }}">{{ e.title }}</a>
 <span class="row">{% if e.id in best %}<span class="tag ok">{{ _('BEST %(value)s%%', value='%g' % best[e.id].best_score_pct) }}</span>{% endif %}<span class="muted">{{ _('%(questions)s question%(value)s · %(max_exp)s exp', questions=e.questions|length, value='s' if e.questions|length != 1, max_exp=e.max_exp) }}</span></span></li>{% endfor %}
 </ul></div>
 {% else %}<p class="empty">{{ _('No exercises are open yet.') }}</p>{% endfor %}
