@@ -220,6 +220,27 @@ def add_note(topic_id: int):
     return redirect(url_for("studio.edit_note", note_id=note.id))
 
 
+@bp.post("/notes/<int:note_id>/move-to")
+def move_note_to(note_id: int):
+    """Admins: move a note to another topic, of any course (reading progress goes with it)."""
+    from src.course.service.TopicErrors import TopicNotFoundError
+
+    if not deps.is_admin():
+        abort(404)
+    topic_id = request.form.get("topic_id", "")
+    try:
+        deps.notes().get(note_id)
+        target = deps.topics().get(int(topic_id)) if topic_id.isdigit() else None
+        if target is None:
+            raise TopicNotFoundError(0)
+        deps.notes().move(note_id, target.id, len(deps.notes().list_for_topic(target.id)))
+    except ServiceError:
+        abort(404)
+    course = deps.courses().get(target.course_id)
+    flash(_("Note moved to %(course)s · %(topic)s. Its readers' progress went with it.", course=course.code, topic=target.title))
+    return redirect(url_for("studio.edit_note", note_id=note_id))
+
+
 @bp.route("/notes/<int:note_id>", methods=["GET", "POST"])
 def edit_note(note_id: int):
     note, topic, course = _note_and_course(note_id)
@@ -273,8 +294,11 @@ def edit_note(note_id: int):
     else:
         text = _read(note_id)
     page = render(text, source_map=True)
+    from src.admin.AdminListService import AdminListService
+
     return render_template(
         "studio/note_edit.html", note=note, topic=topic, course=course, text=text, page=page, errors=errors,
+        all_topics=AdminListService(deps.db()).topics() if deps.is_admin() else [],
         ai=deps.converter().settings(g.user.id), ai_providers=_ai_providers(), open_import=request.args.get("import") == "1",
     ), (400 if errors else 200)
 

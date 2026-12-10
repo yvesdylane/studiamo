@@ -4742,6 +4742,28 @@ msgstr "L’exp de %(n)s étudiant(s) qui l’ont lue a été mise à jour."
 msgid "The exp of %(n)s student(s) who took it was updated."
 msgstr "L’exp de %(n)s étudiant(s) qui l’ont fait a été mise à jour."
 
+msgid "MOVE THIS EXAM TO (ADMIN)"
+msgstr "DÉPLACER CET EXAMEN VERS (ADMIN)"
+
+msgid "No course: on its own, joined with its code"
+msgstr "Aucun cours : seul, rejoint avec son code"
+
+msgid "MOVE"
+msgstr "DÉPLACER"
+
+msgid "MOVE THIS NOTE TO (ADMIN)"
+msgstr "DÉPLACER CETTE NOTE VERS (ADMIN)"
+
+#, python-format
+msgid "Note moved to %(course)s · %(topic)s. Its readers' progress went with it."
+msgstr "Note déplacée vers %(course)s · %(topic)s. La progression de ses lecteurs a suivi."
+
+msgid "Exam moved. Its attempts and marks went with it."
+msgstr "Examen déplacé. Ses tentatives et ses notes ont suivi."
+
+msgid "The exam is now on its own: students join it with its code."
+msgstr "L’examen est maintenant seul : les étudiants le rejoignent avec son code."
+
 #~ msgid "SIGN UP"
 #~ msgstr "INSCRIPTION"
 

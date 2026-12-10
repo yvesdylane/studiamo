@@ -253,6 +253,22 @@ class ExamService:
     def display_code(code: str | None) -> str:
         return f"{code[:3]}-{code[3:]}" if code and len(code) == 6 else (code or "")
 
+    def move_to_course(self, exam_id: int, course_id: int | None) -> ExamRead:
+        """Move a timed exam to another course, or make it an exam on its own
+        (joined with its code). Attempts and marks stay with the exam. Practice
+        exams draw from their course's topics, so they cannot move."""
+        from src.course.modles.Course import Course
+
+        with self._db.session() as session:
+            exam = self._find(session, exam_id)
+            if exam.kind != ExamKind.SCHEDULED:
+                raise ExamInvalidError("a practice exam draws from its course's topics: it cannot move to another course")
+            if course_id is not None and session.get(Course, course_id) is None:
+                raise ExamInvalidError(f"course {course_id} does not exist")
+            exam.course_id = course_id
+            session.flush()
+            return ExamRead.model_validate(exam)
+
     def new_code(self, exam_id: int) -> str:
         """Give the exam a fresh join code (the old one stops working)."""
         import secrets
