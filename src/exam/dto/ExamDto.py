@@ -95,6 +95,7 @@ class ExamUpdate(DTO):
 class ExamRead(ExamBase):  # lecturer view, includes the pool
     id: int
     proposed_exp: int | None = None   # the lecturer's proposal (an admin sets max_exp)
+    remarked_at: datetime | None = None   # last time its attempts were marked again
     course_id: int | None = None
     join_code: str | None = None
     join_enabled: bool = False

@@ -280,7 +280,7 @@ def edit_question(question_id: int):
         except (ValidationError, QuestionInvalidError, ServiceError, ValueError) as exc:
             error = _error_text(exc)
         else:
-            flash(_("Question saved.") + _reopened_note(question_id, form["topic_id"]))
+            flash(_("Question saved.") + _reopened_note(question_id, form["topic_id"]) + _remark_hint(question_id))
             return redirect(_after_save_target(question_id, course.id if course else None))
     return _question_page(course, form, q, error)
 
@@ -682,6 +682,29 @@ def results_stamp(attempts) -> str:
 
     seen = [(a.id, a.status.value, a.score_pct, len(a.integrity_events or []), a.auto_submitted) for a in attempts]
     return hashlib.sha1(repr(seen).encode()).hexdigest()[:16]
+
+
+def _remark_hint(question_id: int) -> str:
+    """After a question is changed: the exams already marked with it, to re-mark."""
+    rows = deps.db().fetch_all(
+        """select distinct x.id, x.title from exam_attempt_questions aq join exam_attempts a on a.id = aq.attempt_id
+             join exams x on x.id = a.exam_id
+            where aq.question_id = :q and a.status in ('submitted', 'graded') order by x.id""", {"q": question_id})
+    if not rows:
+        return ""
+    return " " + _("Attempts already marked with it: re-mark them from the results of %(exams)s.",
+                   exams=", ".join(f"“{r['title']}”" for r in rows[:5]))
+
+
+@bp.post("/exams/<int:exam_id>/remark")
+def remark_exam(exam_id: int):
+    """Mark every submitted attempt again with the current answer keys and points."""
+    exam, course, manages = _supervised_exam(exam_id)
+    if not manages:
+        abort(404)
+    done = deps.attempts().remark_exam(exam_id)
+    flash(_("Re-marked %(n)s attempt(s): %(changed)s changed. Best marks and exp were updated.", n=done["attempts"], changed=done["changed"]))
+    return redirect(url_for("studio_tests.exam_results", exam_id=exam_id))
 
 
 @bp.post("/exams/<int:exam_id>/attempts/<int:attempt_id>/submit")
