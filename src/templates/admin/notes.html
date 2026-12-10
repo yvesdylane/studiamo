@@ -5,7 +5,6 @@
 <section class="wrap">
 <p class="crumbs"><a href="{{ url_for('admin.index') }}">{{ _('ADMIN') }}</a> / {{ _('NOTES') }}</p><h1 class="pagetitle">{{ _('EVERY NOTE') }}</h1>
 <p class="lead2">{{ _('All the notes on Studiamo, in every course. You can edit any of them at any time; your changes are published without review.') }}</p>
-{% include "partials/admin_menu.html" %}
 </section>
 <section class="section pt-[8px]">
 <form class="card row gap-[10px] items-end mb-[20px]" method="get">
@@ -18,7 +17,7 @@
 {% if page.items %}<div class="card"><ul class="list">
 {% for n in page.items %}<li><span class="flex-1 min-w-[300px]">
 <span class="row gap-[6px] mb-[4px]">{% if n.review_status == 'pending' %}<span class="tag draft">{{ _('WAITING FOR REVIEW') }}</span>{% elif n.review_status == 'rejected' %}<span class="tag bg-danger text-white">{{ _('SENT BACK') }}</span>{% elif n.published %}<span class="tag ok">{{ _('PUBLISHED') }}</span>{% else %}<span class="tag draft">{{ _('DRAFT') }}</span>{% endif %}</span>
-<a class="underline text-[1.1875rem] font-bold" href="{{ url_for('studio.edit_note', note_id=n.id) }}">{{ n.title }}</a><br>
+<a class="underline text-[1rem] font-bold" href="{{ url_for('studio.edit_note', note_id=n.id) }}">{{ n.title }}</a><br>
 <span class="muted text-[0.95rem]">{{ n.course_code }} · {{ n.topic_title }} · {{ n.author or '–' }} · {{ _('%(n)s exp', n=n.max_exp) }}{% if n.proposed_exp is not none and n.proposed_exp != n.max_exp %} {{ _('(proposed %(n)s)', n=n.proposed_exp) }}{% endif %} · {{ ngettext('%(num)s reader', '%(num)s readers', n.readers) }}</span></span>
 <span class="row gap-[6px]"><a class="btn xs" href="{{ url_for('studio.edit_note', note_id=n.id) }}">{{ _('EDIT »') }}</a><a class="btn xs ghost" href="{{ url_for('learn.note', note_id=n.id) }}">{{ _('READ') }}</a></span></li>{% endfor %}
 </ul></div>{{ pager(page) }}{% else %}<p class="empty">{{ _('No notes match.') if filtered else _('No notes yet.') }}</p>{% endif %}

@@ -4,11 +4,10 @@
 {% from "partials/pager.html" import pager %}
 <section class="wrap">
 <p class="crumbs"><a href="{{ url_for('admin.index') }}">{{ _('ADMIN') }}</a> / {{ _('LECTURER REQUESTS') }}</p><h1 class="pagetitle">{{ _('LECTURER REQUESTS') }}</h1>
-{% include "partials/admin_menu.html" %}
 </section>
 <section class="section pt-[8px]">
 {% if page.items %}<div class="card"><ul class="list">
-{% for a in page.items %}{% set u = people[a.user_id] %}<li><span class="flex-1 min-w-[280px]"><strong class="text-[1.25rem]">{{ u.name }}</strong> · {{ u.email }}{% if not u.email_verified %} <span class="tag draft">{{ _('EMAIL NOT VERIFIED') }}</span>{% endif %}<br><span class="muted">{{ _('%(institution)s · teaches: %(courses_taught)s · asked %(value)s', institution=a.institution, courses_taught=a.courses_taught, value=(a.created_at|datetimeformat('d MMM y'))) }}</span></span>
+{% for a in page.items %}{% set u = people[a.user_id] %}<li><span class="flex-1 min-w-[280px]"><strong class="text-[1rem]">{{ u.name }}</strong> · {{ u.email }}{% if not u.email_verified %} <span class="tag draft">{{ _('EMAIL NOT VERIFIED') }}</span>{% endif %}<br><span class="muted">{{ _('%(institution)s · teaches: %(courses_taught)s · asked %(value)s', institution=a.institution, courses_taught=a.courses_taught, value=(a.created_at|datetimeformat('d MMM y'))) }}</span></span>
 <form class="inline-form" method="post" action="{{ url_for('admin.review', application_id=a.id) }}">{{ csrf_field() }}<button class="btn xs" name="decision" value="approve">{{ _('APPROVE') }}</button><button class="btn xs danger" name="decision" value="reject" onclick="return confirm('{{ _("Reject this request?") }}')">{{ _('REJECT') }}</button></form></li>{% endfor %}
 </ul></div>{{ pager(page) }}{% else %}<p class="empty">{{ _('No requests waiting.') }}</p>{% endif %}
 </section>

@@ -160,7 +160,7 @@ def main() -> int:
         t.section("admins review past-paper questions")
         page = adm.get("/admin/bank").get_data(as_text=True)
         t.check("the review queue shows it with its tags", f"past {run}" in page and "PAST PAPER" in page and "2023" in page)
-        t.check("the admin menu links to it with the count", "QUESTIONS TO REVIEW <span class=\"tag draft\">" in adm.get("/admin/").get_data(as_text=True))
+        t.check("the admin menu links to it with the count", re.search(r'href="/admin/bank"><svg.*?<span>Questions to review</span><span class="count"', adm.get("/admin/").get_data(as_text=True), re.S) is not None)
         btok = token(adm, "/admin/bank")
         adm.post(f"/admin/bank/{past}", data={"csrf_token": btok, "decision": "reject", "comment": ""})
         t.check("sending back needs a comment", question(past)["bank_status"] == "pending")

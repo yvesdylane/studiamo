@@ -4,11 +4,10 @@
 {% from "partials/pager.html" import pager %}
 <section class="wrap">
 <p class="crumbs"><a href="{{ url_for('admin.index') }}">{{ _('ADMIN') }}</a> / {{ _('REVIEW') }}</p><h1 class="pagetitle">{{ _('WAITING FOR REVIEW') }}</h1>
-{% include "partials/admin_menu.html" %}
 </section>
 <section class="section pt-[8px]">
 {% if page.items %}<div class="card"><ul class="list">
-{% for r in page.items %}<li><span class="flex-1 min-w-[280px]"><span class="tag g">{{ r.kind|upper }}</span> <strong class="text-[1.1875rem]">{{ r.title }}</strong><br><span class="muted">{{ _('%(course_code)s · %(course_title)s · %(max_exp)s exp now', course_code=r.course_code, course_title=r.course_title, max_exp=r.max_exp) }}{% if r.proposed_exp is not none %} {{ _('· the lecturer proposes %(n)s', n=r.proposed_exp) }}{% endif %}{% if r.submitted_at %} {{ _('· sent %(value)s', value=(r.submitted_at|datetimeformat('d MMM, HH:mm'))) }}{% endif %}</span></span>
+{% for r in page.items %}<li><span class="flex-1 min-w-[280px]"><span class="tag g">{{ r.kind|upper }}</span> <strong class="text-[1rem]">{{ r.title }}</strong><br><span class="muted">{{ _('%(course_code)s · %(course_title)s · %(max_exp)s exp now', course_code=r.course_code, course_title=r.course_title, max_exp=r.max_exp) }}{% if r.proposed_exp is not none %} {{ _('· the lecturer proposes %(n)s', n=r.proposed_exp) }}{% endif %}{% if r.submitted_at %} {{ _('· sent %(value)s', value=(r.submitted_at|datetimeformat('d MMM, HH:mm'))) }}{% endif %}</span></span>
 <a class="btn xs" href="{{ url_for('admin.review_item', kind=r.kind, item_id=r.id) }}">{{ _('REVIEW »') }}</a></li>{% endfor %}
 </ul></div>{{ pager(page) }}{% else %}<p class="empty">{{ _('Nothing waiting for review.') }}</p>{% endif %}
 </section>

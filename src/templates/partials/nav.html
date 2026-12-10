@@ -25,7 +25,7 @@
 {% if g.user %}
 {% if L.player and acting_as('student') %}<a class="chip lvlchip wide-only-flex" href="{{ url_for('learn.dashboard') }}" title="{{ _('Your level and exp') }}">{{ icon('star', 14) }}{{ _('LV %(n)s', n=L.player.level) }} · {{ _('%(n)s exp', n=L.player.total_exp) }}</a>{% endif %}
 <details class="menu">
-<summary class="avatar" aria-label="{{ _('Account menu for %(name)s', name=g.user.name) }}">{% if g.user.avatar_url %}<img src="{{ g.user.avatar_url }}" alt="" width="30" height="30" class="nav-photo">{% else %}<span class="initials">{{ (g.user.name.split()|map('first')|join(''))[:2]|upper }}</span>{% endif %}{% if L.player %}<span class="hex navhex" style="{{ rank_style(L.player.rank_label) }}">{{ L.player.rank_label }}</span>{% endif %}{{ icon('down', 14) }}</summary>
+<summary class="avatar" aria-label="{{ _('Account menu for %(name)s', name=g.user.name) }}">{% if g.user.avatar_url %}<img src="{{ g.user.avatar_url }}" alt="" width="30" height="30" class="nav-photo">{% else %}<span class="initials">{{ (g.user.name.split()|map('first')|join(''))[:2]|upper }}</span>{% endif %}{% if L.player and acting_as('student') %}<span class="hex navhex" style="{{ rank_style(L.player.rank_label) }}">{{ L.player.rank_label }}</span>{% endif %}{{ icon('down', 14) }}</summary>
 <div class="menu-list">
 <p class="menu-who"><strong>{{ g.user.player_name or g.user.name }}</strong><br><span>{{ g.user.email }}</span></p>
 <a href="{{ url_for('learn.dashboard') }}">{{ icon('home') }}{{ _('Lobby') }}</a>
