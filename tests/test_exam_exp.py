@@ -1,4 +1,5 @@
-"""Only admins set an exam's exp; students who took it earlier get it then.
+"""Only admins set an exam's exp; students who took it earlier get it then,
+and later changes adjust it both ways.
 
     uv run python -m tests.test_exam_exp
 
@@ -118,8 +119,9 @@ def main() -> int:
         progress.set_exam_exp(exam_id, 150)
         t.check("raised to 150: student 1 gets the difference (+40, +34)", stats(s1.id) == (120, Decimal("102.00")), stats(s1.id))
         progress.set_exam_exp(exam_id, 50)
-        t.check("lowered to 50: nothing taken back", stats(s1.id) == (120, Decimal("102.00")), stats(s1.id))
+        t.check("lowered to 50: the difference is taken back (80% of 50 = 40 exp, 34 Xexp)", stats(s1.id) == (40, Decimal("34.00")), stats(s1.id))
         progress.set_exam_exp(exam_id, 150)
+        t.check("raised to 150 again: back to 120", stats(s1.id) == (120, Decimal("102.00")), stats(s1.id))
         take(s2, exam_id, 90)
         t.check("a retry after it is set pays at once (90% of 150 = 135)", stats(s2.id)[0] == 135, stats(s2.id))
 

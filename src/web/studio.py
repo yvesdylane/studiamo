@@ -240,9 +240,14 @@ def edit_note(note_id: int):
             errors.update(field_errors(exc) if isinstance(exc, ValidationError) else {"max_exp": _("Enter a whole number.")})
         if not errors:
             changed = body != _read(note_id) or update.title != note.title
+            old_exp = note.max_exp
             deps.notes().save_content(note_id, body)
             note = deps.notes().update(note_id, update)
             msg = _("Saved.")
+            if admin and note.max_exp != old_exp:   # everyone who read it gets the new value, up or down
+                n = deps.progress().reprice_note(note_id)
+                if n:
+                    msg += " " + _("The exp of %(n)s student(s) who read it was updated.", n=n)
             if admin:
                 deps.review().publish_direct("note", note_id, published=request.form.get("published") == "on")
             elif changed and deps.review().reopen_after_edit("note", note_id):

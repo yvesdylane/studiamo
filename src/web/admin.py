@@ -128,7 +128,7 @@ def set_exam_exp(exam_id: int):
     except ServiceError:
         abort(404)
     else:
-        flash(_("Exp set. %(n)s student(s) who took the exam received theirs.", n=paid))
+        flash(_("Exp set. The exp of %(n)s student(s) who took the exam was updated.", n=paid))
     return redirect(request.referrer if (request.referrer or "").startswith(request.host_url) else url_for("admin.exam_exp"))
 
 
@@ -152,6 +152,8 @@ def review_item(kind: str, item_id: int):
                     deps.progress().set_exam_exp(item_id, max(0, exp))
                 else:
                     rv.approve(kind, item_id, reviewer_id=g.user.id, max_exp=exp)
+                    # anyone who already earned it (an approved item edited again) gets the new value
+                    (deps.progress().reprice_note if kind == "note" else deps.progress().reprice_exercise)(item_id)
                 flash(_("Approved and published."))
             elif decision == "reject":
                 rv.reject(kind, item_id, reviewer_id=g.user.id, comment=request.form.get("comment", ""))

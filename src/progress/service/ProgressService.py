@@ -160,15 +160,30 @@ def settle_exam_mark(session: Session, student_id: int, exam: Exam) -> None:
     if best is None:            # every attempt now waits for a lecturer: keep the mark as it is
         return
     mark.best_score_pct = best
-    if exam.exp_set_at is None:
-        return
-    exp_target = math.floor(Decimal(exam.max_exp) * Decimal(best) / 100)
-    xexp_target = ExpRules.task_xexp(exam.max_exp, best)
-    exp_delta = exp_target - mark.exp_earned
-    xexp_delta = xexp_target - Decimal(mark.xexp_earned or 0)
-    mark.exp_earned, mark.xexp_earned = exp_target, xexp_target
-    adjust_exp(session, student_id, "exam", exam.id, exp_delta, xexp_delta)
+    _settle_exam_exp(session, mark, exam)
+
+
+def _settle(session: Session, mark, student_id: int, source: str, source_id: int, exp_target: int, xexp_target: Decimal,
+            exp_attr: str = "exp_earned", xexp_attr: str = "xexp_earned") -> bool:
+    """Bring what a student earned from one item to its target, up or down. True if it changed."""
+    exp_delta = exp_target - (getattr(mark, exp_attr) or 0)
+    xexp_delta = Decimal(xexp_target) - Decimal(getattr(mark, xexp_attr) or 0)
+    if exp_delta == 0 and xexp_delta == 0:
+        return False
+    setattr(mark, exp_attr, exp_target)
+    setattr(mark, xexp_attr, Decimal(xexp_target))
+    adjust_exp(session, student_id, source, source_id, exp_delta, xexp_delta)
     refresh_rank(session, student_id)
+    return True
+
+
+def _settle_exam_exp(session: Session, mark: StudentMarkForExam, exam: Exam) -> bool:
+    """Exp and Xexp for an exam are what the best score earns at its current exp."""
+    if exam.exp_set_at is None:
+        return False
+    best = Decimal(mark.best_score_pct)
+    return _settle(session, mark, mark.student_id, "exam", exam.id,
+                   math.floor(Decimal(exam.max_exp) * best / 100), ExpRules.task_xexp(exam.max_exp, best))
 
 
 def _pay_exam_mark(session: Session, mark: StudentMarkForExam, exam: Exam) -> int:
@@ -276,9 +291,9 @@ class ProgressService:
     # ------------------------------------------------ exam exp (admins only)
     def set_exam_exp(self, exam_id: int, max_exp: int) -> int:
         """Set an exam's exp (the routes let only admins call this). Everyone who
-        already took it gets what their best score earns now; a higher value later
-        adds the difference, a lower one takes nothing back. Returns how many
-        students received exp or Xexp."""
+        already took it gets what their best score earns now: a higher value later
+        adds the difference, a lower one takes the difference back. Returns how
+        many students' exp or Xexp changed."""
         if max_exp < 0:
             raise ValueError("exp cannot be negative")
         with self._db.session() as session:
@@ -290,12 +305,38 @@ class ProgressService:
                 sa.select(StudentMarkForExam).where(StudentMarkForExam.exam_id == exam_id)
                 .order_by(StudentMarkForExam.student_id).with_for_update()
             ).all()
-            paid = 0
+            return sum(_settle_exam_exp(session, mark, exam) for mark in marks)
+
+    def reprice_exercise(self, exercise_id: int) -> int:
+        """After an exercise's exp changed: everyone who took it gets what their
+        attempts earn at the new value, up or down. Returns how many changed."""
+        with self._db.session() as session:
+            exercise = session.get(Exercise, exercise_id)
+            if exercise is None:
+                return 0
+            marks = session.scalars(sa.select(StudentMarkForExercise).where(StudentMarkForExercise.exercise_id == exercise_id)
+                                    .order_by(StudentMarkForExercise.student_id).with_for_update()).all()
+            changed = 0
             for mark in marks:
-                before = (mark.exp_earned, mark.xexp_earned)
-                _pay_exam_mark(session, mark, exam)
-                paid += (mark.exp_earned, mark.xexp_earned) != before
-            return paid
+                scores = session.execute(sa.select(ExerciseAttempt.attempt_no, ExerciseAttempt.score_pct).where(
+                    ExerciseAttempt.exercise_id == exercise_id, ExerciseAttempt.student_id == mark.student_id,
+                    ExerciseAttempt.status == AttemptStatus.GRADED)).all()
+                exp_target = sum(ExpRules.exercise_exp(exercise.max_exp, s, exercise.retake_decay, n) for n, s in scores)
+                changed += _settle(session, mark, mark.student_id, "exercise", exercise_id, exp_target,
+                                   ExpRules.task_xexp(exercise.max_exp, mark.best_score_pct))
+            return changed
+
+    def reprice_note(self, note_id: int) -> int:
+        """After a note's exp changed: everyone who read it gets the new value,
+        up or down. Returns how many changed."""
+        with self._db.session() as session:
+            note = session.get(Note, note_id)
+            if note is None:
+                return 0
+            done = session.scalars(sa.select(StudentCompletedNote).where(StudentCompletedNote.note_id == note_id)
+                                   .order_by(StudentCompletedNote.student_id).with_for_update()).all()
+            return sum(_settle(session, c, c.student_id, "note", note_id, note.max_exp, ExpRules.note_xexp(note.max_exp),
+                               exp_attr="exp_awarded", xexp_attr="xexp_awarded") for c in done)
 
     def exams_awaiting_exp(self) -> list[dict]:
         """Exams whose exp no admin has set yet, oldest first, with how many
