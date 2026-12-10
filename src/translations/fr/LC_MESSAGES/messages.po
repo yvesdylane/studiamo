@@ -4448,6 +4448,65 @@ msgstr "se termine dans %(span)s"
 msgid "You supervise this exam, so you cannot take it."
 msgstr "Vous surveillez cet examen, vous ne pouvez donc pas le passer."
 
+msgid "STATS"
+msgstr "STATISTIQUES"
+
+msgid "Study time"
+msgstr "Temps d’étude"
+
+#, python-format
+msgid "%(value)s h"
+msgstr "%(value)s h"
+
+msgid "Notes read"
+msgstr "Notes lues"
+
+msgid "Exercises taken"
+msgstr "Exercices faits"
+
+#, python-format
+msgid "average %(value)s%%"
+msgstr "moyenne %(value)s%%"
+
+msgid "Exams taken"
+msgstr "Examens passés"
+
+msgid "Courses started"
+msgstr "Cours commencés"
+
+#, python-format
+msgid "%(value)s%% done"
+msgstr "%(value)s%% terminé"
+
+msgid "BADGES"
+msgstr "BADGES"
+
+msgid "Not earned yet"
+msgstr "Pas encore obtenu"
+
+#, python-format
+msgid "%(left)s attempt%(value)s left. Your best score counts."
+msgstr "Tentative(s) restante(s) : %(left)s. Votre meilleure note compte."
+
+#, python-format
+msgid "Skill graph of %(name)s"
+msgstr "Graphe de compétences de %(name)s"
+
+msgid "Attempts each student may make (1 to 10), each a full new attempt within the opening times. Their best score counts."
+msgstr "Nombre de tentatives par étudiant (1 à 10), chacune une nouvelle tentative complète pendant les heures d’ouverture. Sa meilleure note compte."
+
+msgid "Best score: this attempt counts"
+msgstr "Meilleure note : cette tentative compte"
+
+msgid "BEST"
+msgstr "MEILLEURE"
+
+msgid "your best score counts"
+msgstr "votre meilleure note compte"
+
+msgid "Counts (best)"
+msgstr "Compte (meilleure)"
+
 #~ msgid "SIGN UP"
 #~ msgstr "INSCRIPTION"
 

@@ -49,8 +49,9 @@ def profile(user_id: int):
     private = user.ranking_visibility != "public" and not me and not g.is_admin
     from src.web.security import admin_emails
 
+    skills = None if private or level is None else deps.progress().skill_graph(user_id, own=me)
     return render_template("account/profile.html", user=user, level=level, position=position, teaching=teaching,
-                           me=me, private=private, is_admin_account=user.email in admin_emails(), done_notes=len(deps.progress().completed_notes(user_id)),
+                           me=me, private=private, skills=skills, is_admin_account=user.email in admin_emails(), done_notes=len(deps.progress().completed_notes(user_id)),
                            good_marks=sum(1 for m in marks if m.best_score_pct >= 75), marks=len(marks))
 
 

@@ -238,12 +238,14 @@ def check_badges(session: Session, student_id: int) -> None:
 
 
 # ------------------------------------------------------------ for pages
-def summary(session: Session, student_id: int) -> dict:
-    """Today's tasks, the streak, study time and badges, for the dashboard and the skill graph."""
-    ensure_tasks(session, student_id)
+def summary(session: Session, student_id: int, *, own: bool = True) -> dict:
+    """Today's tasks, the streak, study time and badges, for the dashboard and the skill graph.
+    own=False (someone else's profile): reads only, so no daily tasks are chosen for them, and none are listed."""
+    if own:
+        ensure_tasks(session, student_id)
     rows = session.execute(sa.text("""select task_key, target, progress, completed_at from student_daily_tasks
                                       where student_id = :s and day = :d order by id"""),
-                           {"s": student_id, "d": today()}).all()
+                           {"s": student_id, "d": today()}).all() if own else []
     by_key = {t.key: t for t in TASKS}
     tasks = [{"title": by_key[r.task_key].title, "target": r.target, "progress": r.progress, "done": r.completed_at is not None,
               "unit": by_key[r.task_key].unit} for r in rows if r.task_key in by_key]

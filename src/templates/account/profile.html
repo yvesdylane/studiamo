@@ -2,6 +2,7 @@
 {% block title %}{{ user.player_name or user.name }}{% endblock %}
 {% block content %}
 {% from "partials/role.html" import role_tag %}
+{% from "partials/skill_graph.html" import skill_graph %}
 {% set lecturer = 'lecturer' in user.roles|map(attribute='value')|list %}
 <section class="wrap">
 <p class="crumbs">{{ _('PROFILE') }}</p>
@@ -21,6 +22,30 @@
 <div class="card stat"><span class="small">{{ _('LEADERBOARD') }}</span>{% if user.ranking_visibility == 'hidden' %}<span class="big">–</span><span class="small">{{ _('hidden from the ranking') }}{% if me %} {{ _('(you would be #%(position)s)', position=position) }}{% endif %}</span>{% else %}<span class="big">#{{ position }}</span><span class="small">{{ _('by exp') }}{% if user.ranking_visibility == 'anonymous' %}{{ _(', shown anonymously') }}{% endif %}</span>{% endif %}</div>
 <div class="card stat"><span class="small">{{ _('WORK') }}</span><span class="big">{{ done_notes }}</span><span class="small">{{ _('notes read · %(good_marks)s of %(marks)s tests at 75%%+', good_marks=good_marks, marks=marks) }}</span></div>
 </div>
+{% if skills %}{% set eng = skills.engagement %}
+<div class="mb-[28px]" id="stats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px">
+<div class="card"><h2 class="text-[1.6rem] text-accent m-0">{{ _('SKILL GRAPH') }}</h2>
+{{ skill_graph(skills, level.rank_label, whose=(user.player_name or user.name)) }}</div>
+<div class="card"><h2 class="text-[1.6rem] text-accent m-0">{{ _('STATS') }}</h2>
+<ul class="list mt-[10px]">
+<li><span>{{ _('Streak') }}</span><strong>{{ eng.streak }} {{ _('day%(value)s', value='s' if eng.streak != 1) }}</strong></li>
+<li><span>{{ _('Study time') }}</span><strong>{{ _('%(value)s h', value=skills.counts.hours) }}</strong></li>
+<li><span>{{ _('Notes read') }}</span><strong>{{ done_notes }}</strong></li>
+<li><span>{{ _('Exercises taken') }}</span><strong>{{ skills.counts.exercises }}{% if skills.practice is not none %} · {{ _('average %(value)s%%', value='%g' % skills.practice) }}{% endif %}</strong></li>
+<li><span>{{ _('Exams taken') }}</span><strong>{{ skills.counts.exams }}{% if skills.exams is not none %} · {{ _('average %(value)s%%', value='%g' % skills.exams) }}{% endif %}</strong></li>
+<li><span>{{ _('Courses started') }}</span><strong>{{ skills.counts.courses }}{% if skills.subjects is not none %} · {{ _('%(value)s%% done', value='%g' % skills.subjects) }}{% endif %}</strong></li>
+<li><span>{{ _('Badges') }}</span><strong>{{ eng.badges_earned }}/{{ eng.badges|length }}</strong></li>
+</ul></div>
+</div>
+<h2 id="achievements">{{ _('BADGES') }} <span class="muted text-[1.2rem]">{{ eng.badges_earned }}/{{ eng.badges|length }}</span></h2>
+<ul class="achievements mb-[28px]">
+{% for b in eng.badges|sort(attribute='earned', reverse=true) %}
+<li class="{{ 'got' if b.earned else 'locked' }}"><span class="hex badge-hex" aria-hidden="true">{{ b.name[0] }}</span>
+<span><strong>{{ b.name }}</strong><br><span class="muted">{{ b.description }}</span><br>
+<span class="psmall {{ '' if b.earned else 'muted' }}">{% if b.earned %}{{ _('Earned %(value)s', value=(b.earned_at|datetimeformat('d MMM y'))) }}{% else %}{{ _('Not earned yet') }}{% endif %}</span></span></li>
+{% endfor %}
+</ul>
+{% endif %}
 {% endif %}
 {% if teaching %}<h2>{{ _('TEACHES') }}</h2><div class="cols-3">{% for c in teaching %}<article class="card relative"><h3 class="text-[1.5rem]"><a class="stretch" href="{{ url_for('learn.course', course_id=c.id) }}">{{ c.title|upper }}</a></h3><p class="muted d">{{ c.code }}</p></article>{% endfor %}</div>{% endif %}
 </section>

@@ -370,7 +370,7 @@ class ProgressService:
             return int(row[0])
 
     # --------------------------------------------------------- skill graph
-    def skill_graph(self, student_id: int) -> dict:
+    def skill_graph(self, student_id: int, *, own: bool = True) -> dict:
         """The four axes of the skill graph, each 0-100 (None = nothing to measure yet).
 
           reading   per note opened: time spent / (3 x estimated reading time), capped at 1
@@ -411,7 +411,7 @@ class ProgressService:
             return None if v is None else round(float(v), 1)
 
         with self._db.session() as session:
-            eng = Engagement.summary(session, student_id)
+            eng = Engagement.summary(session, student_id, own=own)
         return {
             "streak": pct(min(100.0, 100 * eng["streak"] / Engagement.STREAK_FULL)),
             "time": pct(min(100.0, 100 * eng["seconds"] / Engagement.TIME_FULL_SECONDS)),

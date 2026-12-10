@@ -36,7 +36,7 @@
 <div class="card">
 <h2 class="text-[1.5rem] text-accent">{{ _('YOUR BEST SCORE') }}</h2>
 {% if mark %}<p class="d text-[3rem] text-accent">{{ '%g' % mark.best_score_pct }}%</p><p class="muted">{% if exam.exp_set_at %}{{ _('%(exp_earned)s exp · %(value)s Xexp', exp_earned=mark.exp_earned, value='%g' % mark.xexp_earned) }}{% else %}{{ _('Exp and Xexp: waiting for an admin') }}{% endif %}</p>{% else %}<p class="muted">{{ _('None yet.') }}</p>{% endif %}
-{% if left is not none and acting_as('student') %}<p class="muted">{{ _('%(left)s attempt%(value)s left', left=left, value='s' if left != 1) }}</p>{% endif %}
+{% if left is not none and acting_as('student') %}<p class="muted">{{ _('%(left)s attempt%(value)s left', left=left, value='s' if left != 1) }}{% if exam.max_attempts and exam.max_attempts > 1 %} · {{ _('your best score counts') }}{% endif %}</p>{% endif %}
 {% if attempts %}<ul class="list mt-[10px]">{% for a in attempts %}<li><span>{{ _('Attempt %(attempt_no)s', attempt_no=a.attempt_no) }}</span>{% if a.status.value == 'in_progress' %}<span class="tag draft">{{ _('IN PROGRESS') }}</span>{% else %}<a class="underline" href="{{ url_for('tests.result', kind='exam', attempt_id=a.id) }}">{{ ('%g' % a.score_pct) ~ '%' if a.score_pct is not none else _('waiting for grading') }}</a>{% endif %}</li>{% endfor %}</ul>{% endif %}
 </div>
 </div>

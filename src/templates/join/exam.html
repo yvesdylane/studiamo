@@ -13,7 +13,7 @@
 <li>{{ _('%(value)s questions', value=exam.questions_per_attempt or pool) }}{% if exam.duration_minutes %} {{ _('· %(duration_minutes)s minutes', duration_minutes=exam.duration_minutes) }}{% endif %}{% if exam.max_attempts %} {{ _('· %(max_attempts)s attempt%(value)s', max_attempts=exam.max_attempts, value='s' if exam.max_attempts != 1) }}{% endif %}</li>
 {% if exam.opens_at %}<li>{{ _('Open from %(value)s to %(value2)s (%(zone)s)', zone=zone_name(), value=(exam.opens_at|datetimeformat('d MMM y, HH:mm')), value2=(exam.closes_at|datetimeformat('d MMM y, HH:mm'))) }}</li>{% endif %}
 {% if exam.duration_minutes %}<li>{{ _('The timer starts when you press Start and keeps running if you leave the page.') }}</li>{% endif %}
-<li>{{ _('Reloading the page keeps your attempt; answers are saved when you submit.') }}</li></ul>
+<li>{{ _('Your answers are saved as you go: reloading the page keeps your attempt and your answers.') }}</li>{% if attempts and left %}<li>{{ _('%(left)s attempt%(value)s left. Your best score counts.', left=left, value='s' if left != 1) }}</li>{% endif %}</ul>
 <div class="row">
 {% if open_attempt %}<a class="btn" href="{{ url_for('join.guest_attempt', attempt_id=open_attempt.id) }}">{{ _('CONTINUE YOUR ATTEMPT »') }}</a>
 {% elif not is_open and opens_in %}<p class="muted" data-opens-in="{{ opens_in }}">{{ _('This exam opens in') }} <strong class="text-accent" data-countdown></strong>. {{ _('Keep this page open: the Start button appears by itself.') }}</p>

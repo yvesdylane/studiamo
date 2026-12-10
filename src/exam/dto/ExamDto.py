@@ -12,6 +12,9 @@ from src.exam.dto.ExamQuestionDto import ExamQuestionRead
 from src.exam.dto.ExamTopicDto import ExamTopicRead
 
 
+
+MAX_SCHEDULED_ATTEMPTS = 10   # a timed exam allows 1 to this many attempts; the best score counts
+
 class ExamBase(DTO):
     title: str = Field(min_length=1, max_length=200)
     kind: ExamKind
@@ -34,8 +37,8 @@ class ExamBase(DTO):
                 raise ValueError("scheduled exams need opens_at and closes_at")
             if self.max_attempts is None:
                 self.max_attempts = 1
-            elif self.max_attempts != 1:
-                raise ValueError("scheduled exams allow exactly one attempt")
+            elif not 1 <= self.max_attempts <= MAX_SCHEDULED_ATTEMPTS:
+                raise ValueError(f"a timed exam allows 1 to {MAX_SCHEDULED_ATTEMPTS} attempts")
         return self
 
 
@@ -77,6 +80,7 @@ class ExamUpdate(DTO):
     questions_per_attempt: int | None = Field(default=None, gt=0)
     shuffle_questions: bool | None = None
     shuffle_options: bool | None = None
+    max_attempts: int | None = Field(default=None, gt=0)   # timed exams: 1 to MAX_SCHEDULED_ATTEMPTS
     max_exp: int | None = Field(default=None, ge=0)
     published: bool | None = None
 
