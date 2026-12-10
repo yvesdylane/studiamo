@@ -824,3 +824,14 @@ body.game .home-cta{border-color:#f8d981;box-shadow:4px 4px 0 #f8d981}
 .footer .base{padding:14px var(--gutter) 20px}
 @media (max-width:1000px){.lobby-hero,.lobby-two{padding-left:var(--gutter);padding-right:var(--gutter)}}
 @media (max-width:600px){:root{--gutter:16px}}
+
+/* ---------- the logo (#74): mark + name, no pill ---------- */
+.brand,body.game .brand{display:inline-flex;align-items:center;gap:10px;background:transparent;color:var(--ink);padding:0;border:0;border-radius:0;box-shadow:none;font:1.3125rem/1 var(--font-display);letter-spacing:.02em}
+.brand:hover{color:var(--ink)}
+.brand:hover .logo-hex{fill:color-mix(in srgb, var(--purple) 85%, #000)}
+.logo-mark{flex:none;display:block}
+.logo-shadow{fill:#111}
+html[data-theme="dark"] .logo-shadow{display:none}
+.footer .cols a.brand{color:var(--ink);padding:0;font-size:1.3125rem}
+@media (max-width:600px){.brand span{display:inline}}
+@media (max-width:380px){.brand span{display:none}}

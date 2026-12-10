@@ -14,7 +14,7 @@
 <a class="toplink" href="{{ url_for('pages.home') }}#faq">{{ _('FAQ') }}</a>
 {% endmacro %}
 <div class="bar">
-<a class="brand" href="{{ url_for('pages.home') }}" aria-label="{{ _('Studiamo, home') }}">{{ icon('chart', 18) }}<span>{{ _('STUDIAMO') }}</span></a>
+<a class="brand" href="{{ url_for('pages.home') }}" aria-label="{{ _('Studiamo, home') }}">{% with size=34 %}{% include "partials/logo_mark.html" %}{% endwith %}<span>{{ _('STUDIAMO') }}</span></a>
 {% if L.areas|length > 1 %}
 <nav class="areas wide-only-flex" aria-label="{{ _('Area') }}">{% for a in L.areas %}<a href="{{ a.href }}"{% if a.key == L.area %} aria-current="page"{% endif %}>{{ a.label }}</a>{% endfor %}</nav>
 {% endif %}

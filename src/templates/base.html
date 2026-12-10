@@ -21,6 +21,9 @@ window.tr = function (s, v) { s = window.I18N[s] || s; for (var k in v || {}) s 
 <title>{% block title %}{{ _('Studiamo') }}{% endblock %} {{ _('· Studiamo') }}</title>
 {% set ps = page_style() %}
 {% set L = layout() %}
+<link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+<link rel="icon" href="{{ url_for('static', filename='favicon-32.png') }}" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
 <link rel="preload" href="{{ url_for('static', filename='fonts/tac-one.woff2') }}" as="font" type="font/woff2" crossorigin>
 {% if ps.font_url %}<link href="{{ ps.font_url }}" rel="stylesheet">{% endif %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
