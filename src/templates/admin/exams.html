@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Exams') }} · {{ _('Admin') }}{% endblock %}
+{% block content %}
+{% from "partials/pager.html" import pager %}
+<section class="wrap">
+<p class="crumbs"><a href="{{ url_for('admin.index') }}">{{ _('ADMIN') }}</a> / {{ _('EXAMS') }}</p><h1 class="pagetitle">{{ _('EVERY EXAM') }}</h1>
+<p class="lead2">{{ _('All the exams on Studiamo, from every lecturer and course. You can edit any of them at any time.') }}</p>
+{% include "partials/admin_menu.html" %}
+</section>
+<section class="section pt-[8px]">
+<form class="card row gap-[10px] items-end mb-[20px]" method="get">
+<div class="field flex-1 min-w-[240px]"><label class="lab" for="q">{{ _('SEARCH') }}</label><input class="input w-full" id="q" name="q" value="{{ f.search }}" placeholder="{{ _('Title, course, lecturer or join code') }}"></div>
+<div class="field"><label class="lab" for="state">{{ _('WHEN') }}</label><select class="input" id="state" name="state"><option value="">{{ _('All') }}</option>
+{% for v, label in [('running', _('Running now')), ('upcoming', _('Upcoming')), ('closed', _('Closed')), ('always', _('Practice (no times)'))] %}<option value="{{ v }}"{% if f.state == v %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+<div class="field"><label class="lab" for="kind">{{ _('KIND') }}</label><select class="input" id="kind" name="kind"><option value="">{{ _('All') }}</option><option value="scheduled"{% if f.kind == 'scheduled' %} selected{% endif %}>{{ _('Timed') }}</option><option value="system"{% if f.kind == 'system' %} selected{% endif %}>{{ _('Practice') }}</option></select></div>
+<div class="field"><label class="lab" for="published">{{ _('PUBLISHED') }}</label><select class="input" id="published" name="published"><option value="">{{ _('All') }}</option><option value="yes"{% if f.published == 'yes' %} selected{% endif %}>{{ _('Published') }}</option><option value="no"{% if f.published == 'no' %} selected{% endif %}>{{ _('Draft') }}</option></select></div>
+<button class="btn s" type="submit">{{ _('FILTER') }}</button>{% if filtered %}<a class="underline" href="{{ url_for('admin.exams') }}">{{ _('Clear') }}</a>{% endif %}
+</form>
+{% if page.items %}<div class="card"><ul class="list">
+{% for x in page.items %}<li><span class="flex-1 min-w-[300px]">
+<span class="row gap-[6px] mb-[4px]">{% if x.state == 'running' %}<span class="tag bg-danger text-white">● {{ _('RUNNING') }}{% if x.writing %} · {{ x.writing }}{% endif %}</span>{% elif x.state == 'upcoming' %}<span class="tag">{{ _('UPCOMING') }}</span>{% elif x.state == 'closed' %}<span class="tag g">{{ _('CLOSED') }}</span>{% else %}<span class="tag g">{{ _('PRACTICE') }}</span>{% endif %}{% if not x.published %}<span class="tag draft">{{ _('DRAFT') }}</span>{% endif %}{% if x.review_status == 'pending' %}<span class="tag draft">{{ _('WAITING FOR REVIEW') }}</span>{% endif %}</span>
+<a class="underline text-[1.1875rem] font-bold" href="{{ url_for('studio_tests.edit_exam', exam_id=x.id) }}">{{ x.title }}</a><br>
+<span class="muted text-[0.95rem]">{{ x.course_code or _('No course') }} · {{ x.author or '–' }}{% if x.opens_at %} · {{ x.opens_at|datetimeformat('d MMM y, HH:mm') }}{% if x.closes_at %}–{{ x.closes_at|datetimeformat('HH:mm') }}{% endif %}{% endif %}{% if x.duration_minutes %} · {{ _('%(n)s min', n=x.duration_minutes) }}{% endif %}
+· {{ _('%(pool)s questions', pool=x.pool) }}{% if x.questions_per_attempt %} {{ _('(%(n)s each)', n=x.questions_per_attempt) }}{% endif %} · {{ ngettext('%(num)s attempt', '%(num)s attempts', x.attempts) }}
+· {% if x.exp_set_at %}{{ _('%(n)s exp', n=x.max_exp) }}{% else %}{{ _('exp not set') }}{% if x.proposed_exp is not none %} {{ _('(proposed %(n)s)', n=x.proposed_exp) }}{% endif %}{% endif %}{% if x.join_code and x.join_enabled %} · {{ _('code %(code)s', code=x.join_code) }}{% endif %}</span></span>
+<span class="row gap-[6px]"><a class="btn xs" href="{{ url_for('studio_tests.edit_exam', exam_id=x.id) }}">{{ _('EDIT »') }}</a><a class="btn xs ghost" href="{{ url_for('studio_tests.exam_results', exam_id=x.id) }}">{{ _('RESULTS') }}</a></span></li>{% endfor %}
+</ul></div>{{ pager(page) }}{% else %}<p class="empty">{{ _('No exams match.') if filtered else _('No exams yet.') }}</p>{% endif %}
+</section>
+{% endblock %}

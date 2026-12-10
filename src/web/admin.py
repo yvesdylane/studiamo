@@ -72,6 +72,39 @@ def lecturer_requests():
     return render_template("admin/lecturers.html", page=page, people={a.user_id: deps.users().get(a.user_id) for a in page.items})
 
 
+def _lists():
+    from src.admin.AdminListService import AdminListService
+
+    return AdminListService(deps.db())
+
+
+@bp.get("/exams")
+def exams():
+    """Every exam on Studiamo: search, filters, pages; edit or open its results."""
+    from src.admin.AdminListService import EXAM_STATES
+
+    f = {"search": request.args.get("q", "").strip(),
+         "state": request.args.get("state") if request.args.get("state") in EXAM_STATES else None,
+         "kind": request.args.get("kind") if request.args.get("kind") in ("scheduled", "system") else None,
+         "published": request.args.get("published") if request.args.get("published") in ("yes", "no") else None}
+    page = paged(lambda limit, offset: _lists().exams(**f, limit=limit, offset=offset), lambda: _lists().count_exams(**f), per_page=25)
+    return render_template("admin/exams.html", page=page, f=f, filtered=any(f.values()))
+
+
+@bp.get("/notes")
+def notes():
+    """Every note on Studiamo: search, filters, pages; edit or read it."""
+    from src.admin.AdminListService import REVIEW_STATES
+
+    course = request.args.get("course", "")
+    f = {"search": request.args.get("q", "").strip(),
+         "status": request.args.get("status") if request.args.get("status") in REVIEW_STATES else None,
+         "course_id": int(course) if course.isdigit() else None}
+    page = paged(lambda limit, offset: _lists().notes(**f, limit=limit, offset=offset), lambda: _lists().count_notes(**f), per_page=25)
+    return render_template("admin/notes.html", page=page, f=f, filtered=any(v is not None and v != "" for v in f.values()),
+                           courses=_lists().courses())
+
+
 @bp.get("/users")
 def users():
     query = request.args.get("q", "").strip()
