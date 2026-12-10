@@ -197,7 +197,7 @@ def main() -> int:
         r = open_link(c, mailer, student_email)
         t.check("link -> verified and logged in", r.status_code == 302 and users.get(amina.id).email_verified)
         home = text(c, "/")
-        t.check("logged in (initials + log out) and welcomed", "AT <span" in home and "Log out</button>" in home and "email is verified" in home)
+        t.check("logged in (initials + log out) and welcomed", 'class="initials">AT<' in home and "Log out</button>" in home and "email is verified" in home)
         t.check("link works only for its account (opening it again is harmless)", open_link(c, mailer, student_email).status_code == 302)
         t.check("sign-up page redirects when logged in", c.get("/register").status_code == 302)
         logout(c)

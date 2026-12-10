@@ -31,7 +31,7 @@ SECONDARY_PALETTE = [  # course strip, footer, rank badge (tinted; any colour re
 DEFAULT_SECONDARY = None   # the design's greys
 THEMES = ("system", "light", "dark")
 FONTS = {  # key: (label, display stack, body stack, Google Fonts families or None)
-    "studiamo": ("Studiamo (Tac One + Tagesschrift)", "'Tac One',Arial,sans-serif", "'Tagesschrift',Georgia,serif", "family=Tac+One&family=Tagesschrift"),
+    "studiamo": ("Studiamo (Tac One + Tagesschrift)", "'Tac One',Arial,sans-serif", "'Tagesschrift',Georgia,serif", None),  # served from static/fonts
     "modern":   ("Modern (Space Grotesk + Inter)", "'Space Grotesk',Arial,sans-serif", "'Inter',Arial,sans-serif", "family=Space+Grotesk:wght@500;700&family=Inter:wght@400;700"),
     "readable": ("Very readable (Atkinson Hyperlegible)", "'Atkinson Hyperlegible',Arial,sans-serif", "'Atkinson Hyperlegible',Arial,sans-serif", "family=Atkinson+Hyperlegible:wght@400;700"),
     "lexend":   ("Lexend (easier for some dyslexic readers)", "'Lexend',Arial,sans-serif", "'Lexend',Arial,sans-serif", "family=Lexend:wght@400;600"),
