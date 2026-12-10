@@ -4,6 +4,7 @@
 <section class="wrap">
 <p class="crumbs"><a href="{{ url_for('admin.index') }}">{{ _('ADMIN') }}</a> / <a href="{{ url_for('admin_catalog.catalogue') }}">{{ _('OFFICIAL EXAMS') }}</a>{% for p in path %} / {{ p|upper }}{% endfor %}</p>
 <h1 class="pagetitle">{{ (node.name if node else _('NEW %(kind)s', kind=_(kind_name)))|upper }}</h1>
+{% include "partials/admin_menu.html" %}
 </section>
 <section class="section pt-[8px]">
 <form class="card form max-w-[760px]" method="post" novalidate>

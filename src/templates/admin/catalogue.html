@@ -6,6 +6,7 @@
 <div class="row justify-between items-end"><h1 class="pagetitle">{{ _('OFFICIAL EXAMS') }}</h1>
 <div class="row"><a class="btn s o" href="{{ url_for('admin_catalog.bank') }}">{{ _('QUESTIONS TO REVIEW') }}</a><a class="btn s" href="{{ url_for('admin_catalog.edit', kind='exam') }}">{{ _('+ EXAM') }}</a></div></div>
 <p class="lead2">{{ _('Each exam has levels or specialties, each level has subjects, each subject has papers. Lecturers tag their questions with a subject and a paper; mock papers are built from them. Give each paper its real time, number of questions and sections from the official regulations.') }}</p>
+{% include "partials/admin_menu.html" %}
 </section>
 <section class="section pt-[8px] grid gap-[18px]">
 {% for e in tree %}

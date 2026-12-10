@@ -1,9 +1,11 @@
 {% extends "base.html" %}
 {% block title %}{{ _('Leaderboard') }}{% endblock %}
 {% block content %}
+{% from "partials/pager.html" import pager %}
 <section class="wrap">
 <h1 class="pagetitle">{{ _('LEADERBOARD') }}</h1>
-<p class="lead2">{{ _('Ordered by exp. The rank (F1 to S5) comes from Xexp: the quality of the work.') }}</p>
+<p class="lead2">{{ _('Ordered by rank (F1 to S5), which comes from Xexp: the quality of the work. Equal ranks are ordered by Xexp, then exp.') }}</p>
+<p class="row gap-[4px] mb-[18px]" aria-label="{{ _('Rank colours, from F1 to S5') }}">{% for letter in 'FEDCBAS' %}{% for n in range(1, 6) %}<span class="tag" style="{{ rank_style(letter ~ n) }};min-width:2.4em;text-align:center">{{ letter }}{{ n }}</span>{% endfor %}{% endfor %}</p>
 {% if me %}<p class="notice mb-[20px]">{% if me.ranking_visibility == 'hidden' %}{{ _('You are hidden from the ranking.') }}{% elif me.ranking_visibility == 'anonymous' %}{{ _('You appear as “Anonymous player”.') }}{% else %}{{ _('You appear as') }} <strong>{{ me.player_name or me.name }}</strong>.{% endif %} <a class="underline text-accent" href="{{ url_for('account.settings') }}#ranking">{{ _('Change how you appear »') }}</a></p>{% endif %}
 {% if board %}
 <div class="card p-0 overflow-x-auto">
@@ -15,10 +17,11 @@
 <td class="py-[10px] px-[16px]">{{ e.position }}</td>
 <td>{% if e.anonymous %}<span class="muted">{{ _('Anonymous player') }}</span>{% else %}<a class="underline" href="{{ url_for('account.profile', user_id=e.user.id) }}">{{ e.user.player_name or e.user.name }}</a>{% endif %}{% if e.you %} <span class="tag">{{ _('YOU') }}</span>{% endif %}</td>
 <td class="text-center">{{ e.level }}</td><td class="text-center">{{ e.total_exp }}</td>
-<td class="text-center"><span class="tag">{{ e.rank_label }}</span></td><td class="text-center">{{ '%g' % e.total_xexp }}</td>
+<td class="text-center"><span class="tag" style="{{ rank_style(e.rank_label) }}">{{ e.rank_label }}</span></td><td class="text-center">{{ '%g' % e.total_xexp }}</td>
 </tr>
 {% endfor %}
 </tbody></table></div>
+{{ pager(page) }}
 {% else %}<p class="empty">{{ _('Nobody has earned exp yet.') }}</p>{% endif %}
 </section>
 {% endblock %}

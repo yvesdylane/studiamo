@@ -25,7 +25,7 @@
 <div class="meter" role="img" aria-label="{{ lvl_pct }}% of the way to level {{ (level.level if level else 0) + 1 }}"><i style="width:{{ lvl_pct }}%"></i></div>
 <span class="muted psmall">{% if level %}{{ _('%(exp_in_level)s / %(exp_to_next_level)s exp · %(total_exp)s in total', exp_in_level=level.exp_in_level, exp_to_next_level=level.exp_to_next_level, total_exp=level.total_exp) }}{% else %}{{ _('0 exp') }}{% endif %}</span></div>
 
-<div class="pstat"><span class="lab">{{ _('RANK') }}</span><span class="row gap-[10px] items-center"><span class="hex w-[52px] h-[52px] text-[1.3rem]">{{ level.rank_label if level else 'F1' }}</span><span class="psmall">{{ _('%(value)s Xexp', value='%g' % level.total_xexp if level else 0) }}</span></span>
+<div class="pstat"><span class="lab">{{ _('RANK') }}</span><span class="row gap-[10px] items-center"><span class="hex w-[52px] h-[52px] text-[1.3rem]" style="{{ rank_style(level.rank_label if level else 'F1') }}">{{ level.rank_label if level else 'F1' }}</span><span class="psmall">{{ _('%(value)s Xexp', value='%g' % level.total_xexp if level else 0) }}</span></span>
 <div class="meter" role="img" aria-label="{{ rank_pct }}% of the way to the next rank"><i class="bg-badge" style="width:{{ rank_pct }}%"></i></div>
 <span class="muted psmall">{% if level and level.xexp_to_next_rank %}{{ _('%(value)s / %(value2)s Xexp to the next rank', value='%g' % level.xexp_in_rank, value2='%g' % level.xexp_to_next_rank) }}{% else %}{{ _('Top rank') }}{% endif %}</span></div>
 

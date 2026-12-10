@@ -27,6 +27,7 @@ class Note(Base):
     md_path: Mapped[str] = mapped_column(sa.Text)  # path/key of the .md file
     position: Mapped[int]
     max_exp: Mapped[int] = mapped_column(server_default="0")
+    proposed_exp: Mapped[int | None]   # what the lecturer proposes; only an admin sets max_exp (0029)
     reading_seconds: Mapped[int | None]   # estimated time to read it once (migration 0015)
     published: Mapped[bool] = mapped_column(server_default=sa.false())
     # admin review (migration 0008, src/review/ReviewService.py)

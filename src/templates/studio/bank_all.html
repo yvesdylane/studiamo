@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ _('Question bank') }}{% endblock %}
 {% block content %}
+{% from "partials/pager.html" import pager %}
 <section class="wrap">
 <p class="crumbs"><a href="{{ url_for('studio.index') }}">{{ _('STUDIO') }}</a> {{ _('/ QUESTION BANK') }}</p>
 <div class="row justify-between items-end"><h1 class="pagetitle">{{ _('QUESTION BANK') }}</h1>
@@ -19,7 +20,7 @@
 <div class="field"><label class="lab" for="f-status">{{ _('REVIEW') }}</label><select class="input" id="f-status" name="status"><option value="">{{ _('All') }}</option>{% for s, label in [('approved', _('approved')), ('pending', _('waiting')), ('rejected', _('sent back'))] %}<option value="{{ s }}"{% if args.status == s %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
 <button class="btn s" type="submit">{{ _('FILTER') }}</button>{% if filtered %}<a class="underline" href="{{ url_for('studio_tests.bank_all') }}">{{ _('Clear') }}</a>{% endif %}
 </form>
-<p class="muted">{{ ngettext('%(num)s question', '%(num)s questions', questions|length) }}{% if questions|length == 200 %} {{ _('(the first 200; filter to see others)') }}{% endif %}</p>
+<p class="muted">{{ ngettext('%(num)s question', '%(num)s questions', page.total) }}{% if page.pages > 1 %} · {{ _('page %(page)s of %(pages)s', page=page.page, pages=page.pages) }}{% endif %}</p>
 {% if questions %}<div class="card py-[8px] px-[24px]"><ul class="list">
 {% for q in questions %}<li><span class="flex-1 min-w-[260px]"><a class="text-[1.125rem] underline" href="{{ url_for('studio_tests.edit_question', question_id=q.id) }}">{{ q.body_md.split('\n')[0][:110] }}</a><br>
 <span class="row gap-[6px] mt-[4px] text-[0.9rem]"><span class="tag g">{{ {'mcq': _('MCQ'), 'short_answer': _('SHORT'), 'essay': _('ESSAY'), 'code': _('CODE')}[q.type.value] }}</span>
@@ -28,6 +29,6 @@
 {% if q.bank_status == 'pending' %}<span class="tag draft">{{ _('WAITING FOR REVIEW') }}</span>{% elif q.bank_status == 'rejected' %}<span class="tag bg-danger text-white" title="{{ q.bank_comment or '' }}">{{ _('SENT BACK') }}</span>{% endif %}
 {% if not q.is_active %}<span class="tag g">{{ _('HIDDEN') }}</span>{% endif %}</span></span>
 <a class="btn xs" href="{{ url_for('studio_tests.edit_question', question_id=q.id) }}">{{ _('EDIT »') }}</a></li>{% endfor %}
-</ul></div>{% else %}<p class="empty">{{ _('No questions match.') if filtered else _('No questions yet.') }}</p>{% endif %}
+</ul></div>{{ pager(page) }}{% else %}<p class="empty">{{ _('No questions match.') if filtered else _('No questions yet.') }}</p>{% endif %}
 </section>
 {% endblock %}

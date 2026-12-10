@@ -1,10 +1,12 @@
 {% extends "base.html" %}
 {% block title %}{{ _('Questions to review') }}{% endblock %}
 {% block content %}
+{% from "partials/pager.html" import pager %}
 <section class="wrap">
 <p class="crumbs"><a href="{{ url_for('admin.index') }}">{{ _('ADMIN') }}</a> / <a href="{{ url_for('admin_catalog.catalogue') }}">{{ _('OFFICIAL EXAMS') }}</a> {{ _('/ QUESTIONS TO REVIEW') }}</p>
 <h1 class="pagetitle">{{ _('QUESTIONS TO REVIEW') }}</h1>
 <p class="lead2">{{ _('Questions taken from past papers or drafted by AI wait here before mock papers can use them. Check the question, its answers and its tags.') }}</p>
+{% include "partials/admin_menu.html" %}
 </section>
 <section class="section pt-[8px] grid gap-[18px]">
 {% for q in questions %}{% set s = subjects.get(q.subject_id) %}{% set p = papers.get(q.paper_id) %}
@@ -23,5 +25,6 @@
 <a class="underline self-center" href="{{ url_for('studio_tests.edit_question', question_id=q.id) }}">{{ _('Edit') }}</a></form>
 </article>
 {% else %}<p class="empty">{{ _('Nothing waiting for review.') }}</p>{% endfor %}
+{{ pager(page) }}
 </section>
 {% endblock %}

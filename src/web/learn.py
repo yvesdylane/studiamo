@@ -254,6 +254,11 @@ def reading_time(note_id: int):
 # -------------------------------------------------------------- leaderboard
 @bp.get("/leaderboard")
 def leaderboard():
-    board = deps.players().leaderboard(limit=50, viewer_id=g.user.id if g.user else None)
+    from src.web.paging import paged
+
+    viewer = g.user.id if g.user else None
+    page = paged(lambda limit, offset: deps.players().leaderboard(limit=limit, offset=offset, viewer_id=viewer),
+                 deps.players().count_listed, per_page=50)
+    board = page.items
     me = deps.users().get(g.user.id) if g.user else None
-    return render_template("learn/leaderboard.html", board=board, me=me)
+    return render_template("learn/leaderboard.html", board=board, page=page, me=me)

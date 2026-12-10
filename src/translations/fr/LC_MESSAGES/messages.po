@@ -4507,6 +4507,98 @@ msgstr "votre meilleure note compte"
 msgid "Counts (best)"
 msgstr "Compte (meilleure)"
 
+msgid "by rank"
+msgstr "par rang"
+
+msgid "Exam exp"
+msgstr "Exp des examens"
+
+msgid "EXAM EXP"
+msgstr "EXP DES EXAMENS"
+
+msgid "Lecturers cannot set the exp of their exams; they can propose an amount, shown here. Until you set it, an exam gives no exp or Xexp; when you set it, every student who already took it gets what their best score earns."
+msgstr "Les enseignants ne peuvent pas fixer l’exp de leurs examens ; ils peuvent proposer un montant, affiché ici. Tant que vous ne l’avez pas fixée, un examen ne donne ni exp ni Xexp ; quand vous la fixez, chaque étudiant qui l’a déjà passé reçoit ce que sa meilleure note rapporte."
+
+#, python-format
+msgid "the lecturer proposes %(n)s"
+msgstr "l’enseignant propose %(n)s"
+
+msgid "notes, exercises and practice exams waiting"
+msgstr "notes, exercices et examens d’entraînement en attente"
+
+msgid "exams waiting for their exp"
+msgstr "examens en attente de leur exp"
+
+msgid "people asking to teach"
+msgstr "personnes demandant à enseigner"
+
+msgid "past-paper and AI questions waiting"
+msgstr "questions d’annales et d’IA en attente"
+
+#, python-format
+msgid "USERS (%(n)s)"
+msgstr "UTILISATEURS (%(n)s)"
+
+msgid "Lecturer requests"
+msgstr "Demandes d’enseignant"
+
+#, python-format
+msgid "The lecturer proposes %(n)s exp."
+msgstr "L’enseignant propose %(n)s exp."
+
+msgid "Review"
+msgstr "Relecture"
+
+#, python-format
+msgid "· the lecturer proposes %(n)s"
+msgstr "· l’enseignant propose %(n)s"
+
+msgid "Users"
+msgstr "Utilisateurs"
+
+msgid "Ordered by rank (F1 to S5), which comes from Xexp: the quality of the work. Equal ranks are ordered by Xexp, then exp."
+msgstr "Classé par rang (F1 à S5), qui vient de l’Xexp : la qualité du travail. À rang égal, classé par Xexp, puis par exp."
+
+msgid "Rank colours, from F1 to S5"
+msgstr "Couleurs des rangs, de F1 à S5"
+
+msgid "OVERVIEW"
+msgstr "VUE D’ENSEMBLE"
+
+msgid "Admin sections"
+msgstr "Sections d’administration"
+
+#, python-format
+msgid "%(first)s–%(last)s of %(total)s"
+msgstr "%(first)s–%(last)s sur %(total)s"
+
+msgid "Pages"
+msgstr "Pages"
+
+#, python-format
+msgid "Page %(n)s"
+msgstr "Page %(n)s"
+
+#, python-format
+msgid "page %(page)s of %(pages)s"
+msgstr "page %(page)s sur %(pages)s"
+
+msgid "PROPOSED EXP"
+msgstr "EXP PROPOSÉE"
+
+msgid "An admin sets the exp and Xexp this exam gives; you can propose an amount. Students who take it before then receive them once it is set."
+msgstr "Un administrateur fixe l’exp et l’Xexp que donne cet examen ; vous pouvez proposer un montant. Les étudiants qui le passent avant les reçoivent une fois fixées."
+
+#, python-format
+msgid "Set to %(n)s exp."
+msgstr "Fixée à %(n)s exp."
+
+msgid "The exp you propose; an admin decides"
+msgstr "L’exp que vous proposez ; un administrateur décide"
+
+msgid "PROPOSE"
+msgstr "PROPOSER"
+
 #~ msgid "SIGN UP"
 #~ msgstr "INSCRIPTION"
 

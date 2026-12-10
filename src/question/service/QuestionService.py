@@ -123,8 +123,25 @@ class QuestionService:
             found = {q.id: q for q in self._load(session, question_ids)}
             return [QuestionRead.model_validate(found[i]) for i in question_ids if i in found]
 
-    def list(
-        self,
+    def list(self, *, limit: int = DEFAULT_PAGE_SIZE, offset: int = 0, **filters) -> list[QuestionRead]:
+        """Search the bank (filters: see _filtered). Every filter is optional; newest first."""
+        limit, offset = clamp(limit, offset)
+        query = self._filtered(sa.select(Question).options(*_WITH_CHILDREN), **filters)
+        with self._db.session() as session:
+            questions = session.scalars(
+                query.order_by(Question.id.desc()).limit(limit).offset(offset)
+            ).all()
+            return [QuestionRead.model_validate(q) for q in questions]
+
+    def count(self, **filters) -> int:
+        """How many questions list() would find with the same filters, over every page."""
+        query = self._filtered(sa.select(sa.func.count(sa.distinct(Question.id))).select_from(Question), **filters)
+        with self._db.session() as session:
+            return session.scalar(query) or 0
+
+    @staticmethod
+    def _filtered(
+        query,
         *,
         topic_id: int | None = None,
         course_id: int | None = None,
@@ -137,12 +154,7 @@ class QuestionService:
         exam_year: int | None = None,
         source: str | None = None,
         bank_status: str | None = None,
-        limit: int = DEFAULT_PAGE_SIZE,
-        offset: int = 0,
-    ) -> list[QuestionRead]:
-        """Search the bank. Every filter is optional; newest first."""
-        limit, offset = clamp(limit, offset)
-        query = sa.select(Question).options(*_WITH_CHILDREN)
+    ):
         if topic_id is not None:
             query = query.where(Question.topic_id == topic_id)
         if course_id is not None:
@@ -169,11 +181,7 @@ class QuestionService:
             query = query.where(Question.source == source)
         if bank_status is not None:
             query = query.where(Question.bank_status == bank_status)
-        with self._db.session() as session:
-            questions = session.scalars(
-                query.order_by(Question.id.desc()).limit(limit).offset(offset)
-            ).all()
-            return [QuestionRead.model_validate(q) for q in questions]
+        return query
 
     # ------------------------------------------------------------- update
     def update(self, question_id: int, data: QuestionUpdate, *, reviewed: bool = False) -> QuestionRead:

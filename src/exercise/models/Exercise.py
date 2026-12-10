@@ -31,6 +31,7 @@ class Exercise(Base):
     )
     title: Mapped[str] = mapped_column(sa.String(200))
     max_exp: Mapped[int] = mapped_column(server_default="0")
+    proposed_exp: Mapped[int | None]   # what the lecturer proposes; only an admin sets max_exp (0029)
     retake_decay: Mapped[Decimal] = mapped_column(sa.Numeric(3, 2), server_default="0.50")
     published: Mapped[bool] = mapped_column(server_default=sa.false())
     # admin review (migration 0008, src/review/ReviewService.py)

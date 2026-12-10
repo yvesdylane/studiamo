@@ -1,5 +1,7 @@
-"""Admin pages (admin sessions only, see security.py): the review queue
-(lecturers' notes, exercises and practice exams), lecturer requests and users.
+"""Admin pages (admin sessions only, see security.py), one per job, with a
+shared menu (partials/admin_menu.html): overview, the review queue (lecturers'
+notes, exercises and practice exams), exams waiting for their exp, lecturer
+requests and users. Official exams and the bank are in admin_catalog.py.
 
 Admins never appear in the database as admins. From here they can approve or
 reject lecturer requests and give or take the lecturer role.
@@ -17,6 +19,7 @@ from src.user.models.User import UserRole
 from src.user.service.LecturerApplicationErrors import LecturerApplicationNotFoundError, LecturerApplicationReviewedError
 from src.user.service.UserErrors import UserNotFoundError
 from src.web import deps
+from src.web.paging import paged, paged_list
 from src.web.security import admin_required
 
 bp = Blueprint("admin", __name__, url_prefix="/admin")
@@ -28,17 +31,56 @@ def _only_admins():
     return None
 
 
+def _counts() -> dict:
+    """How much waits in each section: the admin menu shows it."""
+    return {"review": len(deps.review().pending()), "exam_exp": len(deps.progress().exams_awaiting_exp()),
+            "lecturers": len(deps.lecturer_apps().list(status=LecturerApplicationStatus.PENDING, limit=100)),
+            "bank": len(deps.catalog().pending_questions())}
+
+
+@bp.app_context_processor
+def _admin_menu():
+    """admin_counts for the admin menu (partials/admin_menu.html), on admin pages only."""
+    if request.blueprint not in ("admin", "admin_catalog"):
+        return {}
+    try:
+        return {"admin_counts": _counts()}
+    except Exception:  # noqa: BLE001  the menu never breaks a page
+        return {"admin_counts": {}}
+
+
 @bp.get("/")
 def index():
-    pending = deps.lecturer_apps().list(status=LecturerApplicationStatus.PENDING, limit=100)
-    people = {a.user_id: deps.users().get(a.user_id) for a in pending}
-    query = request.args.get("q", "").strip()
-    found = deps.users().search(query, limit=50) if query else deps.users().list(limit=50)
-    return render_template("admin/index.html", pending=pending, people=people, query=query, found=found,
-                           user_count=deps.users().count(), course_count=deps.courses().count(),
-                           queue=deps.review().pending(), exam_exp=deps.progress().exams_awaiting_exp(),
-                           bank_pending=len(deps.catalog().pending_questions()),
+    """Overview: what is waiting, with a link to each section."""
+    return render_template("admin/index.html", user_count=deps.users().count(), course_count=deps.courses().count())
+
+
+@bp.get("/review")
+def review_queue():
+    return render_template("admin/review_queue.html", page=paged_list(deps.review().pending(), per_page=25))
+
+
+@bp.get("/exam-exp")
+def exam_exp():
+    return render_template("admin/exam_exp.html", page=paged_list(deps.progress().exams_awaiting_exp(), per_page=25),
                            default_exam_exp={"scheduled": DEFAULT_EXP["scheduled_exam"], "system": DEFAULT_EXP["system_exam"]})
+
+
+@bp.get("/lecturers")
+def lecturer_requests():
+    page = paged_list(deps.lecturer_apps().list(status=LecturerApplicationStatus.PENDING, limit=100), per_page=25)
+    return render_template("admin/lecturers.html", page=page, people={a.user_id: deps.users().get(a.user_id) for a in page.items})
+
+
+@bp.get("/users")
+def users():
+    query = request.args.get("q", "").strip()
+    if query:
+        page = paged(lambda limit, offset: deps.users().search(query, limit=limit, offset=offset),
+                     lambda: deps.users().count_search(query), per_page=50)
+    else:
+        page = paged(lambda limit, offset: deps.users().list(limit=limit, offset=offset), deps.users().count, per_page=50)
+    return render_template("admin/users.html", page=page, query=query)
 
 
 @bp.post("/exams/<int:exam_id>/exp")
@@ -54,7 +96,7 @@ def set_exam_exp(exam_id: int):
         abort(404)
     else:
         flash(_("Exp set. %(n)s student(s) who took the exam received theirs.", n=paid))
-    return redirect(url_for("admin.index") + "#exam-exp")
+    return redirect(request.referrer if (request.referrer or "").startswith(request.host_url) else url_for("admin.exam_exp"))
 
 
 # ------------------------------------------------------------------ review
@@ -83,7 +125,7 @@ def review_item(kind: str, item_id: int):
                 flash(_("Sent back to the lecturer with your comment."))
             else:
                 abort(400)
-            return redirect(url_for("admin.index") + "#review")
+            return redirect(url_for("admin.review_queue"))
         except ValueError:
             error = _("Exp must be a whole number.")
         except ServiceError as exc:
@@ -134,7 +176,7 @@ def review(application_id: int):
         abort(404)
     except LecturerApplicationReviewedError as exc:
         flash(str(exc))
-    return redirect(url_for("admin.index"))
+    return redirect(url_for("admin.lecturer_requests"))
 
 
 @bp.post("/users/<int:user_id>/roles")
@@ -147,4 +189,4 @@ def set_roles(user_id: int):
     except UserNotFoundError:
         abort(404)
     flash(_('%(name)s is now: %(value)s.', name=user.name, value=', '.join(r.value for r in user.roles)))
-    return redirect(url_for("admin.index", q=request.form.get("q", "")))
+    return redirect(request.referrer if (request.referrer or "").startswith(request.host_url) else url_for("admin.users"))

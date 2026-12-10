@@ -69,6 +69,7 @@ class PendingItem:
     author_id: int | None
     submitted_at: datetime | None
     max_exp: int
+    proposed_exp: int | None = None   # what the lecturer proposes
 
 
 def _now() -> datetime:
@@ -152,7 +153,7 @@ class ReviewService:
                     q = q.join(Topic, Topic.id == model.topic_id).join(Course, Course.id == Topic.course_id)
                 for item, course in session.execute(q).all():
                     out.append(PendingItem(kind, item.id, item.title, course.id, course.code, course.title,
-                                           course.created_by, item.submitted_at, item.max_exp))
+                                           course.created_by, item.submitted_at, item.max_exp, item.proposed_exp))
         return sorted(out, key=lambda p: (p.submitted_at or _now(), p.kind, p.id))
 
     def approve(self, kind: Kind, item_id: int, reviewer_id: int, max_exp: int | None = None) -> None:

@@ -146,18 +146,23 @@ class UserService:
         with self._db.session() as session:
             return self._find(session, user_id).password_hash is not None
 
-    def search(self, text: str, limit: int = DEFAULT_PAGE_SIZE) -> list[UserRead]:
+    def search(self, text: str, limit: int = DEFAULT_PAGE_SIZE, offset: int = 0) -> list[UserRead]:
         """Users whose name or email contains text (case ignored), by id."""
-        limit, _ = clamp(limit, 0)
-        pattern = "%" + text.strip().lower().replace("%", r"\%").replace("_", r"\_") + "%"
+        limit, offset = clamp(limit, offset)
         with self._db.session() as session:
             rows = session.scalars(
-                sa.select(User)
-                .where(sa.or_(sa.func.lower(User.name).like(pattern), User.email.like(pattern)))
-                .order_by(User.id)
-                .limit(limit)
+                sa.select(User).where(self._matching(text)).order_by(User.id).limit(limit).offset(offset)
             ).all()
             return [UserRead.model_validate(u) for u in rows]
+
+    def count_search(self, text: str) -> int:
+        with self._db.session() as session:
+            return session.scalar(sa.select(sa.func.count()).select_from(User).where(self._matching(text))) or 0
+
+    @staticmethod
+    def _matching(text: str):
+        pattern = "%" + text.strip().lower().replace("%", r"\%").replace("_", r"\_") + "%"
+        return sa.or_(sa.func.lower(User.name).like(pattern), User.email.like(pattern))
 
     def set_avatar(self, user_id: int, avatar_path: str | None) -> str | None:
         """Set (or clear, with None) the profile photo; returns the previous file name."""

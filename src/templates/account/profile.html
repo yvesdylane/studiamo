@@ -18,8 +18,8 @@
 {% elif level %}
 <div class="cols-4 mb-[28px]">
 <div class="card stat"><span class="small">{{ _('LEVEL') }}</span><span class="big">{{ level.level }}</span><span class="small">{{ _('%(total_exp)s exp', total_exp=level.total_exp) }}</span></div>
-<div class="card stat bg-purple text-white"><span class="small text-[#eee]">{{ _('RANK') }}</span><span class="big text-white">{{ level.rank_label }}</span><span class="small text-[#eee]">{{ _('%(value)s Xexp', value='%g' % level.total_xexp) }}</span></div>
-<div class="card stat"><span class="small">{{ _('LEADERBOARD') }}</span>{% if user.ranking_visibility == 'hidden' %}<span class="big">–</span><span class="small">{{ _('hidden from the ranking') }}{% if me %} {{ _('(you would be #%(position)s)', position=position) }}{% endif %}</span>{% else %}<span class="big">#{{ position }}</span><span class="small">{{ _('by exp') }}{% if user.ranking_visibility == 'anonymous' %}{{ _(', shown anonymously') }}{% endif %}</span>{% endif %}</div>
+{% set rc = rank_colors(level.rank_label) %}<div class="card stat" style="background:{{ rc.bg }};color:{{ rc.fg }}"><span class="small" style="color:{{ rc.fg }}">{{ _('RANK') }}</span><span class="big" style="color:{{ rc.fg }}">{{ level.rank_label }}</span><span class="small" style="color:{{ rc.fg }}">{{ _('%(value)s Xexp', value='%g' % level.total_xexp) }}</span></div>
+<div class="card stat"><span class="small">{{ _('LEADERBOARD') }}</span>{% if user.ranking_visibility == 'hidden' %}<span class="big">–</span><span class="small">{{ _('hidden from the ranking') }}{% if me %} {{ _('(you would be #%(position)s)', position=position) }}{% endif %}</span>{% else %}<span class="big">#{{ position }}</span><span class="small">{{ _('by rank') }}{% if user.ranking_visibility == 'anonymous' %}{{ _(', shown anonymously') }}{% endif %}</span>{% endif %}</div>
 <div class="card stat"><span class="small">{{ _('WORK') }}</span><span class="big">{{ done_notes }}</span><span class="small">{{ _('notes read · %(good_marks)s of %(marks)s tests at 75%%+', good_marks=good_marks, marks=marks) }}</span></div>
 </div>
 {% if skills %}{% set eng = skills.engagement %}

@@ -1,0 +1,15 @@
+{# The admin menu, on every admin page. admin_counts: what waits in each section. #}
+{% set c = admin_counts or {} %}
+{% set items = [
+  ('admin.index', _('OVERVIEW'), none),
+  ('admin.review_queue', _('REVIEW'), c.get('review')),
+  ('admin.exam_exp', _('EXAM EXP'), c.get('exam_exp')),
+  ('admin.lecturer_requests', _('LECTURER REQUESTS'), c.get('lecturers')),
+  ('admin.users', _('USERS'), none),
+  ('admin_catalog.catalogue', _('OFFICIAL EXAMS'), none),
+  ('admin_catalog.bank', _('QUESTIONS TO REVIEW'), c.get('bank')),
+] %}
+<nav class="row gap-[8px] mt-[14px]" aria-label="{{ _('Admin sections') }}">
+{% for endpoint, label, n in items %}{% set here = request.endpoint == endpoint or (endpoint == 'admin_catalog.catalogue' and request.endpoint == 'admin_catalog.edit') or (endpoint == 'admin.review_queue' and request.endpoint == 'admin.review_item') %}
+<a class="btn xs{{ '' if here else ' ghost' }}" href="{{ url_for(endpoint) }}"{% if here %} aria-current="page"{% endif %}>{{ label }}{% if n %} <span class="tag draft">{{ n }}</span>{% endif %}</a>{% endfor %}
+</nav>

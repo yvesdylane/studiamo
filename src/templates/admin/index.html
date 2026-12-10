@@ -4,34 +4,20 @@
 <section class="wrap">
 <p class="crumbs">{{ _('ADMIN') }}</p><h1 class="pagetitle">{{ _('ADMIN') }}</h1>
 <p class="lead2">{{ _('%(user_count)s accounts · %(course_count)s courses. You are acting as an admin: no student or lecturer rights in this session.', user_count=user_count, course_count=course_count) }} <a class="underline text-accent" href="{{ url_for('studio.index') }}">{{ _('Every course is editable in the studio »') }}</a></p>
-<p class="row gap-[10px] mt-[10px] mb-0"><a class="btn s" href="{{ url_for('admin_catalog.catalogue') }}">{{ _('OFFICIAL EXAMS') }}</a><a class="btn s o" href="{{ url_for('admin_catalog.bank') }}">{{ _('QUESTIONS TO REVIEW (%(n)s)', n=bank_pending) }}</a></p>
+{% include "partials/admin_menu.html" %}
 </section>
 <section class="section pt-[8px]">
-<h2 id="review">{{ _('WAITING FOR REVIEW') }}</h2>
-{% if queue %}<div class="card mb-[32px]"><ul class="list">
-{% for r in queue %}<li><span class="flex-1 min-w-[280px]"><span class="tag g">{{ r.kind|upper }}</span> <strong class="text-[1.1875rem]">{{ r.title }}</strong><br><span class="muted">{{ _('%(course_code)s · %(course_title)s · %(max_exp)s exp now', course_code=r.course_code, course_title=r.course_title, max_exp=r.max_exp) }}{% if r.submitted_at %} {{ _('· sent %(value)s', value=(r.submitted_at|datetimeformat('d MMM, HH:mm'))) }}{% endif %}</span></span>
-<a class="btn xs" href="{{ url_for('admin.review_item', kind=r.kind, item_id=r.id) }}">{{ _('REVIEW »') }}</a></li>{% endfor %}
-</ul></div>{% else %}<p class="empty mb-[32px]">{{ _('Nothing waiting for review.') }}</p>{% endif %}
-
-<h2 id="exam-exp">{{ _('EXAMS WAITING FOR THEIR EXP') }}</h2>
-<p class="muted mb-[12px]">{{ _('Lecturers cannot set the exp of their exams. Until you set it, an exam gives no exp or Xexp; when you set it, every student who already took it gets what their best score earns.') }}</p>
-{% if exam_exp %}<div class="card mb-[32px]"><ul class="list">
-{% for x in exam_exp %}<li><span class="flex-1 min-w-[280px]"><span class="tag g">{{ _('SCHEDULED') if x.kind == 'scheduled' else _('PRACTICE') }}</span>{% if not x.published %} <span class="tag draft">{{ _('DRAFT') }}</span>{% endif %} <a class="underline text-[1.1875rem] font-bold" href="{{ url_for('studio_tests.edit_exam', exam_id=x.id) }}">{{ x.title }}</a><br><span class="muted">{{ x.course_code or _('No course') }} · {{ x.author or '–' }} · {{ _('%(n)s student(s) took it', n=x.takers) }}</span></span>
-<form class="inline-form" method="post" action="{{ url_for('admin.set_exam_exp', exam_id=x.id) }}">{{ csrf_field() }}<label class="sr-only" for="xe{{ x.id }}">{{ _('Exp for %(title)s', title=x.title) }}</label><input class="input w-[110px]" id="xe{{ x.id }}" name="max_exp" type="number" min="0" required value="{{ default_exam_exp[x.kind] }}"><button class="btn xs" type="submit">{{ _('SET EXP') }}</button></form></li>{% endfor %}
-</ul></div>{% else %}<p class="empty mb-[32px]">{{ _('Every exam has its exp.') }}</p>{% endif %}
-
-<h2>{{ _('LECTURER REQUESTS') }}</h2>
-{% if pending %}<div class="card mb-[32px]"><ul class="list">
-{% for a in pending %}{% set u = people[a.user_id] %}<li><span class="flex-1 min-w-[280px]"><strong class="text-[1.25rem]">{{ u.name }}</strong> · {{ u.email }}{% if not u.email_verified %} <span class="tag draft">{{ _('EMAIL NOT VERIFIED') }}</span>{% endif %}<br><span class="muted">{{ _('%(institution)s · teaches: %(courses_taught)s · asked %(value)s', institution=a.institution, courses_taught=a.courses_taught, value=(a.created_at|datetimeformat('d MMM y'))) }}</span></span>
-<form class="inline-form" method="post" action="{{ url_for('admin.review', application_id=a.id) }}">{{ csrf_field() }}<button class="btn xs" name="decision" value="approve">{{ _('APPROVE') }}</button><button class="btn xs danger" name="decision" value="reject" onclick="return confirm('{{ _("Reject this request?") }}')">{{ _('REJECT') }}</button></form></li>{% endfor %}
-</ul></div>{% else %}<p class="empty mb-[32px]">{{ _('No requests waiting.') }}</p>{% endif %}
-
-<h2>{{ _('USERS') }}</h2>
-<form method="get" class="inline-form mb-[14px]"><label class="sr-only" for="q">{{ _('Search users') }}</label><input class="input min-w-[300px]" id="q" name="q" value="{{ query }}" placeholder="{{ _('Name or email') }}"><button class="btn xs" type="submit">{{ _('SEARCH') }}</button></form>
-<div class="card p-0 overflow-x-auto"><table class="w-full border-collapse text-[1.0625rem]">
-<thead><tr class="bg-purple text-white font-display"><th class="text-left py-[10px] px-[16px]" scope="col">{{ _('NAME') }}</th><th class="text-left" scope="col">{{ _('EMAIL') }}</th><th scope="col">{{ _('VERIFIED') }}</th><th scope="col">{{ _('LECTURER') }}</th></tr></thead><tbody>
-{% for u in found %}{% set lec = 'lecturer' in u.roles|map(attribute='value')|list %}<tr class="border-t-[2px] border-solid border-t-line border-r-0 border-b-0 border-l-0"><td class="py-[8px] px-[16px]"><a class="underline" href="{{ url_for('account.profile', user_id=u.id) }}">{{ u.name }}</a></td><td>{{ u.email }}</td><td class="text-center">{{ '✓' if u.email_verified else '–' }}</td>
-<td class="text-center"><form class="inline-form" method="post" action="{{ url_for('admin.set_roles', user_id=u.id) }}">{{ csrf_field() }}<input type="hidden" name="q" value="{{ query }}"><input type="hidden" name="lecturer" value="{{ '' if lec else 'on' }}"><button class="btn xs {{ 'ghost' if lec else '' }}" type="submit">{{ _('REMOVE LECTURER') if lec else _('MAKE LECTURER') }}</button></form></td></tr>{% else %}<tr><td class="p-[16px]" colspan="4">{{ _('No users found.') }}</td></tr>{% endfor %}
-</tbody></table></div>
+{% set c = admin_counts or {} %}
+<div class="cols-4">
+{% for endpoint, label, n, what in [
+  ('admin.review_queue', _('REVIEW'), c.get('review', 0), _('notes, exercises and practice exams waiting')),
+  ('admin.exam_exp', _('EXAM EXP'), c.get('exam_exp', 0), _('exams waiting for their exp')),
+  ('admin.lecturer_requests', _('LECTURER REQUESTS'), c.get('lecturers', 0), _('people asking to teach')),
+  ('admin_catalog.bank', _('QUESTIONS TO REVIEW'), c.get('bank', 0), _('past-paper and AI questions waiting')),
+] %}
+<a class="card stat relative no-underline" href="{{ url_for(endpoint) }}"><span class="small">{{ label }}</span><span class="big">{{ n }}</span><span class="small">{{ what }}</span></a>
+{% endfor %}
+</div>
+<p class="mt-[24px]"><a class="btn s o" href="{{ url_for('admin.users') }}">{{ _('USERS (%(n)s)', n=user_count) }}</a> <a class="btn s o" href="{{ url_for('admin_catalog.catalogue') }}">{{ _('OFFICIAL EXAMS') }}</a></p>
 </section>
 {% endblock %}

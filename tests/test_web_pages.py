@@ -194,8 +194,12 @@ def main() -> int:
         lec.post(f"/studio/notes/{note_id}", data={"csrf_token": tok, "title": "Pure functions", "body": NOTE, "action": "submit"})
         t.check("save and submit -> in review", db.scalar("select review_status from topic_notes where id = :i", {"i": note_id}) == "pending")
         t.check("still hidden from students while in review", stu.get(f"/notes/{note_id}").status_code == 404)
-        queue = text(adm, "/admin/")
+        queue = text(adm, "/admin/review")
         t.check("admin queue lists the note", f"/admin/review/note/{note_id}" in queue)
+        overview = text(adm, "/admin/")
+        t.check("admin overview: one section per job, with what waits", all(u in overview for u in (
+            "/admin/review", "/admin/exam-exp", "/admin/lecturers", "/admin/users", "/admin/catalogue", "/admin/bank"))
+                and f"/admin/review/note/{note_id}" not in overview)
         page = text(adm, f"/admin/review/note/{note_id}")
         t.check("review page shows the note and an exp field", 'class="smd-run"' in page and 'name="max_exp" type="number" min="0" value="20"' in page)
         t.check("lecturers cannot open the review page (404)", lec.get(f"/admin/review/note/{note_id}").status_code == 404)
@@ -497,7 +501,7 @@ def main() -> int:
         r = stu.post("/settings", data={"csrf_token": token(stu, "/settings"), "section": "lecturer", "institution": "IUT", "courses_taught": "HCI"})
         t.check("student requests lecturer", r.status_code == 302 and "pending" in text(stu, "/settings"))
         t.check("students get 404 on /admin", stu.get("/admin/").status_code == 404)
-        page = text(adm, "/admin/")
+        page = text(adm, "/admin/lecturers")
         t.check("admin page lists the request", "Sami Student" in page and "APPROVE" in page)
         mine = page[page.index(stu_user.email):]        # this run's request, not an older one
         app_id = int(re.search(r"/admin/applications/(\d+)", mine).group(1))
