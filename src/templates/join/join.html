@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% block title %}{{ _('Join an exam') }}{% endblock %}
 {% block content %}
-<section class="grid-bg auth center">
-<div class="panel"><p class="d text-[1.25rem]">{{ _('HAVE AN EXAM CODE?') }}</p><h1>{{ _('JOIN YOUR EXAM') }}</h1>
+<section class="auth center">
+<div class="panel"><p class="d text-[1rem]">{{ _('HAVE AN EXAM CODE?') }}</p><h1>{{ _('JOIN YOUR EXAM') }}</h1>
 <ul class="mt-0"><li>{{ _('Your lecturer gives you the code, like') }} <strong>{{ _('K7P-4QX') }}</strong>.</li>
 {% if not g.user %}<li>{{ _('No account needed: give your name and email, and we email you the link to your exam.') }}</li><li>{{ _('Your result is emailed to you.') }}</li>
 <li>{{ _('Have an account?') }} <a class="underline text-white" href="{{ url_for('auth.login', next=request.path) }}">{{ _('Log in') }}</a> {{ _('first: your result then counts for your exp and rank.') }}</li>

@@ -1,17 +1,17 @@
 {% extends "base.html" %}
 {% block title %}{{ _('Create your account') }}{% endblock %}
 {% block content %}
-<section class="grid-bg auth reg">
+<section class="auth reg">
 {# left panel: follows the role box that is checked (CSS :has) #}
-<div class="panel only-none"><p class="d text-[1.25rem]">{{ _('CREATE AN ACCOUNT') }}</p><h1>{{ _('START LEVELLING UP TODAY') }}</h1>
-<p class="d text-[1.25rem] mb-[8px]">{{ _('CLIMB THE RANKS') }}</p>
+<div class="panel only-none"><p class="lab panel-eyebrow">{{ _('CREATE AN ACCOUNT') }}</p><h1>{{ _('START LEVELLING UP TODAY') }}</h1>
+<p class="lab panel-eyebrow mb-[8px]">{{ _('CLIMB THE RANKS') }}</p>
 <div class="ranks">{% for r in ranks %}<span{% if loop.last %} class="top"{% endif %}>{{ r }}</span>{% endfor %}</div>
 <ul><li>{{ _('Students: read, practise and sit exams that move your rank.') }}</li><li>{{ _('Lecturers: write the course and build its exams.') }}</li></ul></div>
-<div class="panel only-student"><p class="d text-[1.25rem]">{{ _('JOIN AS A STUDENT') }}</p><h1>{{ _('START LEVELLING UP TODAY') }}</h1>
-<p class="d text-[1.25rem] mb-[8px]">{{ _('CLIMB THE RANKS') }}</p>
+<div class="panel only-student"><p class="lab panel-eyebrow">{{ _('JOIN AS A STUDENT') }}</p><h1>{{ _('START LEVELLING UP TODAY') }}</h1>
+<p class="lab panel-eyebrow mb-[8px]">{{ _('CLIMB THE RANKS') }}</p>
 <div class="ranks">{% for r in ranks %}<span{% if loop.last %} class="top"{% endif %}>{{ r }}</span>{% endfor %}</div>
 <ul><li>{{ _('Read lessons topic by topic.') }}</li><li>{{ _('Practise, then sit exams that move your rank.') }}</li><li>{{ _('Earn exp and level up as you go.') }}</li></ul></div>
-<div class="panel only-lecturer"><p class="d text-[1.25rem]">{{ _('JOIN AS A LECTURER') }}</p><h1>{{ _('CREATE EXAMS FOR YOUR CLASSES') }}</h1>
+<div class="panel only-lecturer"><p class="lab panel-eyebrow">{{ _('JOIN AS A LECTURER') }}</p><h1>{{ _('CREATE EXAMS FOR YOUR CLASSES') }}</h1>
 <ul class="mt-0"><li>{{ _('Build exams with multiple choice, short answer and code questions.') }}</li><li>{{ _('Write notes and exercises for each topic of your course.') }}</li><li>{{ _("Grade short answers and see every student's scores.") }}</li></ul></div>
 
 <div class="card formcard">
@@ -34,7 +34,7 @@
 <div class="step form" data-step="1">
 {% if google_profile %}
 <div class="gfrom">{% include "partials/google_g.html" %}<span>{{ _('Signing up with Google as') }} <strong>{{ google_profile.email }}</strong>{{ _('. No password needed.') }}</span></div>
-<button class="linkbtn self-start text-[1.0625rem] p-0" type="submit" formaction="{{ url_for('auth.register_google_cancel') }}" formnovalidate>{{ _('Use another account') }}</button>
+<button class="linkbtn self-start text-[0.9375rem] p-0" type="submit" formaction="{{ url_for('auth.register_google_cancel') }}" formnovalidate>{{ _('Use another account') }}</button>
 {% elif google_enabled() %}
 {% with g_href=(url_for('google.start', intent='register', role=role) if role else url_for('google.start', intent='register')), g_label=_('SIGN UP WITH GOOGLE'), g_id='google-signup', g_base=url_for('google.start', intent='register') %}{% include "partials/google_button.html" %}{% endwith %}
 <p class="or my-[4px] mx-0">{{ _('OR WITH YOUR EMAIL') }}</p>
@@ -72,7 +72,7 @@
 </div>
 </div>
 </form>
-<p class="alt">{{ _('Already have an account?') }} <a href="{{ url_for('auth.login') }}" class="d">{{ _('Log in') }}</a></p>
+<p class="alt">{{ _('Already have an account?') }} <a href="{{ url_for('auth.login') }}" class="font-semibold">{{ _('Log in') }}</a></p>
 </div>
 </section>
 <script src="{{ url_for('static', filename='js/register.js') }}"></script>

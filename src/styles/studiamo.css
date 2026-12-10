@@ -722,3 +722,83 @@ body.game .brand{border:2px solid var(--ink);box-shadow:3px 3px 0 var(--shadow)}
 .footer .cols a.brand{display:inline-flex;color:#fff;padding:6px 12px;font-size:1.0625rem}
 .footer .langpick a{display:inline-flex;padding:6px 12px;font-size:.8125rem;color:var(--ink)}
 .footer .langpick a[aria-current]{color:#fff}
+
+/* ---------- shared by the redesigned pages ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:.875rem}
+.tbl th{text-align:left;font:500 .6875rem/1.4 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:8px 12px}
+.tbl td{padding:11px 12px;border-top:1px solid var(--line);vertical-align:middle}
+.tbl td.num,.tbl th.num{text-align:right;font-family:var(--font-mono);font-size:.8125rem}
+.tbl tbody tr:hover{background:color-mix(in srgb, var(--accent-soft) 50%, transparent)}
+.iconbox{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;flex:none;border-radius:10px;background:var(--purple);color:#fff}
+body.game .iconbox{border:2px solid var(--ink)}
+.sec-head .lab{color:var(--accent-text)}
+.sec-head h2{font-size:1.375rem;margin-top:4px}
+.sec-intro{margin-top:6px;color:var(--muted);max-width:68ch}
+.page-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:20px}
+.page-head h1{font-size:1.625rem;line-height:1.15}
+.page-head .sub{color:var(--muted);margin-top:4px;max-width:68ch}
+
+/* ---------- home page (#31) ---------- */
+.home{max-width:1200px;margin:0 auto;padding:44px 24px 24px;display:flex;flex-direction:column;gap:56px}
+.home h3{font-size:1.0625rem}
+.home-hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px;align-items:center}
+.home-hero-text{display:flex;flex-direction:column;gap:16px}
+.home-hero h1{font-size:2.5rem;line-height:1.05}
+.home-lead{font-size:1.0625rem;color:var(--muted);max-width:52ch}
+.home-join{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;border-top:1px solid var(--line);padding-top:16px}
+.home-join .field{flex:1 1 200px;display:flex;flex-direction:column;gap:6px}
+.home-hero-card{display:flex;justify-content:center}
+.player-preview{padding:0;overflow:hidden;width:100%;max-width:380px}
+.pp-banner{height:72px;background:var(--purple);background-image:repeating-linear-gradient(135deg,rgb(255 255 255 / .1) 0 2px,transparent 2px 14px);border-bottom:2px solid var(--ink)}
+.pp-body{padding:0 18px 18px;display:flex;flex-direction:column;gap:12px}
+.pp-top{display:flex;gap:12px;align-items:flex-end;margin-top:-30px}
+.pp-avatar{width:64px;height:64px;flex:none;border:2px solid var(--ink);border-radius:14px;background:var(--code-bg);display:inline-flex;align-items:center;justify-content:center;color:var(--muted)}
+.pp-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pp-stats > div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column}
+.pp-stats b{font-size:1.25rem;font-weight:400}
+.home-sec{display:flex;flex-direction:column;gap:16px;scroll-margin-top:calc(var(--header-h) + 16px)}
+.home-grid-2,.home-grid-3,.home-grid-4{display:grid;gap:16px}
+.home-grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.home-grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.home-grid-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.home-grid-3 .card,.home-steps .card,.course-tile{display:flex;flex-direction:column;gap:10px}
+.home-grid-3 ul{margin:0;padding-left:18px;font-size:.875rem;line-height:1.7}
+.home-steps{list-style:none;margin:0;padding:0}
+.home-steps p{font-size:.875rem}
+.home-feats{list-style:none;margin:0;padding:0}
+.home-feats li{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:.9375rem}
+.home-game{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px}
+.home-ranks{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+.home-ranks > div{display:flex;flex-direction:column;align-items:center;gap:6px}
+.guide{list-style:none;counter-reset:g;margin:10px 0 0;padding:0}
+.guide li{counter-increment:g;display:grid;grid-template-columns:30px 1fr;column-gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.guide li::before{content:counter(g);grid-row:span 2;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;background:var(--purple);color:#fff;font:.875rem var(--font-display);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+.guide b{font-weight:600;font-size:.9375rem}
+.guide span{font-size:.8125rem;color:var(--muted)}
+.faq{display:flex;flex-direction:column;gap:10px;max-width:900px}
+.faq details{border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+body.game .faq details{border:2px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;gap:10px;padding:8px 16px;font-weight:600;font-size:.9375rem}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary .ic{color:var(--accent-text);flex:none;transition:transform .2s}
+.faq details[open] summary .ic{transform:rotate(45deg)}
+.faq details p{padding:0 16px 14px 42px;color:var(--muted);font-size:.875rem;line-height:1.6}
+.home-cta{display:flex;flex-wrap:wrap;gap:20px;align-items:center;padding:28px}
+body.game .home-cta{border-color:#f8d981;box-shadow:4px 4px 0 #f8d981}
+.home-cta h2{font-size:1.625rem}
+@media (max-width:1000px){
+  .home-hero,.home-game{grid-template-columns:1fr}
+  .home-grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .home-grid-3{grid-template-columns:1fr}
+}
+@media (max-width:600px){
+  .home{padding:24px 16px 16px;gap:40px}
+  .home-hero h1{font-size:2rem}
+  .home-grid-2,.home-grid-4{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){.faq summary .ic{transition:none}}
+.pp-top{margin-top:0;align-items:center;padding-top:10px}
+.pp-avatar{margin-top:-34px;align-self:flex-start}
+.panel .lab,.panel .d{color:#fff}
+.auth{padding:40px 28px 56px;max-width:1100px;margin:0 auto}
+.footer .brand span{display:inline}
