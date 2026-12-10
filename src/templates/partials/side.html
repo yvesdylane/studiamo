@@ -1,0 +1,17 @@
+{# The side menu of the learn, studio and admin areas (layout() in src/web/layout.py). #}
+{% from "partials/icons.html" import icon %}
+{% set L = layout() %}
+<nav class="sidenav" aria-label="{{ {'learn': _('Learn'), 'studio': _('Studio'), 'admin': _('Admin')}[L.area] }}">
+<p class="lab">{{ {'learn': _('Learn'), 'studio': _('Studio'), 'admin': _('Admin')}[L.area] }}</p>
+{% for it in L.side %}<a href="{{ it.href }}"{% if it.here %} aria-current="page"{% endif %}>{{ icon(it.icon) }}<span>{{ it.label }}</span>{% if it.count %}<span class="count" aria-label="{{ _('%(n)s waiting', n=it.count) }}">{{ it.count }}</span>{% endif %}</a>{% endfor %}
+{% if L.area == 'learn' and L.player %}
+<div class="sidecard">
+<div class="row gap-[10px]"><span class="hex" style="width:38px;height:38px;font-size:.95rem;{{ rank_style(L.player.rank_label) }}">{{ L.player.rank_label }}</span><div><div>{{ _('Level %(n)s', n=L.player.level) }}</div><div class="lab">{{ _('%(a)s / %(b)s exp', a=L.player.exp_in_level, b=L.player.exp_to_next_level) }}</div></div></div>
+<div class="meter" role="progressbar" aria-label="{{ _('Level progress') }}" aria-valuemin="0" aria-valuemax="{{ L.player.exp_to_next_level }}" aria-valuenow="{{ L.player.exp_in_level }}"><i style="width:{{ (100 * L.player.exp_in_level / (L.player.exp_to_next_level or 1))|round|int }}%"></i></div>
+</div>
+{% elif L.area == 'studio' %}
+<a class="btn s o side-btn" href="{{ url_for('learn.dashboard') }}">{{ icon('eye') }}{{ _('View as student') }}</a>
+{% elif L.area == 'admin' %}
+<p class="sidenote">{{ icon('shield', 14) }} {{ _('What you change here reaches every student.') }}</p>
+{% endif %}
+</nav>

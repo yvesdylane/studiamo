@@ -4819,6 +4819,101 @@ msgstr "Rouvert pour tous jusqu’au %(value)s, %(n)s tentative(s) chacun."
 msgid "Reopened for %(n)s person(s) until %(value)s. They were sent an email."
 msgstr "Rouvert pour %(n)s personne(s) jusqu’au %(value)s. Un email leur a été envoyé."
 
+msgid "Learn, practise, level up. Notes, exercises and exams for your course, in one place."
+msgstr "Apprendre, s’entraîner, monter de niveau. Notes, exercices et examens de votre cours, au même endroit."
+
+msgid "Language"
+msgstr "Langue"
+
+msgid "Learn"
+msgstr "Apprendre"
+
+msgid "Teach"
+msgstr "Enseigner"
+
+msgid "Become a lecturer"
+msgstr "Devenir enseignant"
+
+msgid "Lecturer guide"
+msgstr "Guide de l’enseignant"
+
+msgid "Writing notes"
+msgstr "Écrire des notes"
+
+msgid "AI assistant"
+msgstr "Assistant IA"
+
+msgid "Help"
+msgstr "Aide"
+
+msgid "How it works"
+msgstr "Comment ça marche"
+
+msgid "Student guide"
+msgstr "Guide de l’étudiant"
+
+msgid "FAQ"
+msgstr "FAQ"
+
+msgid "© 2026 Studiamo · Built by"
+msgstr "© 2026 Studiamo · Réalisé par"
+
+msgid "Made in Cameroon"
+msgstr "Fait au Cameroun"
+
+msgid "Back to top ↑"
+msgstr "Haut de page ↑"
+
+msgid "Area"
+msgstr "Espace"
+
+msgid "Your level and exp"
+msgstr "Votre niveau et votre exp"
+
+#, python-format
+msgid "LV %(n)s"
+msgstr "NIV %(n)s"
+
+#, python-format
+msgid "Account menu for %(name)s"
+msgstr "Menu du compte de %(name)s"
+
+msgid "Lobby"
+msgstr "Accueil"
+
+msgid "Sign up"
+msgstr "S’inscrire"
+
+#, python-format
+msgid "%(n)s waiting"
+msgstr "%(n)s en attente"
+
+#, python-format
+msgid "Level %(n)s"
+msgstr "Niveau %(n)s"
+
+#, python-format
+msgid "%(a)s / %(b)s exp"
+msgstr "%(a)s / %(b)s exp"
+
+msgid "Level progress"
+msgstr "Progression du niveau"
+
+msgid "View as student"
+msgstr "Voir comme un étudiant"
+
+msgid "What you change here reaches every student."
+msgstr "Ce que vous changez ici touche tous les étudiants."
+
+msgid "Studio home"
+msgstr "Accueil du Studio"
+
+msgid "Supervise"
+msgstr "Surveiller"
+
+msgid "Writing guide"
+msgstr "Guide d’écriture"
+
 #~ msgid "SIGN UP"
 #~ msgstr "INSCRIPTION"
 

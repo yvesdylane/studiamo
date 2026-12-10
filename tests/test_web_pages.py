@@ -228,10 +228,10 @@ def main() -> int:
         gnote = text(guest, f"/notes/{note_id}")
         t.check("guest: reads the note, asked to log in for exp", 'class="smd-run"' in gnote and "LOG IN TO EARN" in gnote)
         t.check("guest: cannot mark as read", guest.post(f"/notes/{note_id}/complete").status_code in (302, 400))
-        t.check("strip lists the course and links to its start", f"/courses/{course_id}/start" in text(guest, "/courses"))
+        t.check("courses page links to the course", f"/courses/{course_id}" in text(guest, "/courses"))
         r = guest.get(f"/courses/{course_id}/start")
         t.check("strip link -> first note", r.status_code == 302 and r.headers["Location"].endswith(f"/notes/{note_id}"))
-        t.check("header has the main links for guests", all(f'href="/{p}"' in gnote for p in ("courses", "exercises", "exams")) and "LOG IN" in gnote)
+        t.check("header has the main links for guests", all(f'href="/{p}"' in gnote for p in ("courses", "leaderboard", "join")) and ">Log in</a>" in gnote)
 
         t.section("AI assistant over MCP")
         page = text(lec, "/settings?tab=ai")
@@ -470,7 +470,7 @@ def main() -> int:
                 users.get(stu_user.id).secondary_color) == ("lexend", "large", "#047857"))
         t.check("pages use them", "family=Lexend" in mine and "font-size:106.25%" in mine and "--badge:#047857" in mine)
         t.check("another user is not affected", "Lexend" not in theirs and "font-size:93.75%" in theirs and "#047857" not in theirs
-                and "Tac+One" in theirs)
+                and "fonts/tac-one.woff2" in theirs and "fonts.googleapis" not in theirs)
         r = stu.post("/settings", data={"csrf_token": token(stu, "/settings"), "section": "appearance", "accent": "#722f99",
                                         "secondary": "custom", "custom_secondary": "not-a-colour", "font": "studiamo", "text_size": "normal"})
         t.check("bad secondary colour refused (400)", r.status_code == 400)
