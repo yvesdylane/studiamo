@@ -4,7 +4,6 @@
 <section class="wrap">
 <p class="crumbs">{{ _('ADMIN') }}</p><h1 class="pagetitle">{{ _('ADMIN') }}</h1>
 <p class="lead2">{{ _('%(user_count)s accounts · %(course_count)s courses. You are acting as an admin: no student or lecturer rights in this session.', user_count=user_count, course_count=course_count) }} <a class="underline text-accent" href="{{ url_for('studio.index') }}">{{ _('Every course is editable in the studio »') }}</a></p>
-{% include "partials/admin_menu.html" %}
 </section>
 <section class="section pt-[8px]">
 {% set c = admin_counts or {} %}

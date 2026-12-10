@@ -6,19 +6,18 @@
 <div class="row justify-between items-end"><h1 class="pagetitle">{{ _('OFFICIAL EXAMS') }}</h1>
 <div class="row"><a class="btn s o" href="{{ url_for('admin_catalog.bank') }}">{{ _('QUESTIONS TO REVIEW') }}</a><a class="btn s" href="{{ url_for('admin_catalog.edit', kind='exam') }}">{{ _('+ EXAM') }}</a></div></div>
 <p class="lead2">{{ _('Each exam has levels or specialties, each level has subjects, each subject has papers. Lecturers tag their questions with a subject and a paper; mock papers are built from them. Give each paper its real time, number of questions and sections from the official regulations.') }}</p>
-{% include "partials/admin_menu.html" %}
 </section>
 <section class="section pt-[8px] grid gap-[18px]">
 {% for e in tree %}
 <details class="card" id="exam-{{ e.id }}"{% if loop.first %} open{% endif %}>
-<summary class="cursor-pointer row justify-between gap-[10px]"><span class="text-[1.5rem] font-display text-accent">{{ e.name }}</span>
+<summary class="cursor-pointer row justify-between gap-[10px]"><span class="text-[1.0625rem] font-display text-accent">{{ e.name }}</span>
 <span class="row gap-[8px]"><span class="tag g font-mono">{{ e.code }}</span><span class="tag g">{{ {'en': _('English'), 'fr': _('French'), 'both': _('English and French')}[e.language] }}</span></span></summary>
 <p class="row gap-[14px] mt-[10px] mb-[6px]"><a class="underline" href="{{ url_for('admin_catalog.edit', kind='exam', item_id=e.id) }}">{{ _('Edit exam') }}</a><a class="underline" href="{{ url_for('admin_catalog.edit', kind='level', parent=e.id) }}">{{ _('+ level or specialty') }}</a></p>
 {% for l in e.levels %}
-<div class="border-t-[2px] border-solid border-t-line border-r-0 border-b-0 border-l-0 pt-[12px] mt-[12px]" id="level-{{ l.id }}">
-<p class="row justify-between m-0"><strong class="text-[1.2rem]">{{ l.name }}</strong><span class="row gap-[14px]"><a class="underline" href="{{ url_for('admin_catalog.edit', kind='level', item_id=l.id) }}">{{ _('Edit') }}</a><a class="underline" href="{{ url_for('admin_catalog.edit', kind='subject', parent=l.id) }}">{{ _('+ subject') }}</a></span></p>
+<div class="border-t-[1px] border-solid border-t-line border-r-0 border-b-0 border-l-0 pt-[12px] mt-[12px]" id="level-{{ l.id }}">
+<p class="row justify-between m-0"><strong class="text-[1rem]">{{ l.name }}</strong><span class="row gap-[14px]"><a class="underline" href="{{ url_for('admin_catalog.edit', kind='level', item_id=l.id) }}">{{ _('Edit') }}</a><a class="underline" href="{{ url_for('admin_catalog.edit', kind='subject', parent=l.id) }}">{{ _('+ subject') }}</a></span></p>
 {% if l.subjects %}<ul class="list mt-[6px]">
-{% for s in l.subjects %}<li id="subject-{{ s.id }}"><span class="flex-1 min-w-[220px]"><a class="underline text-[1.1rem]" href="{{ url_for('admin_catalog.edit', kind='subject', item_id=s.id) }}">{{ s.name }}</a> <span class="muted text-[0.95rem]">· {{ ngettext('%(num)s question', '%(num)s questions', s.questions) }}</span>
+{% for s in l.subjects %}<li id="subject-{{ s.id }}"><span class="flex-1 min-w-[220px]"><a class="underline text-[0.9375rem]" href="{{ url_for('admin_catalog.edit', kind='subject', item_id=s.id) }}">{{ s.name }}</a> <span class="muted text-[0.95rem]">· {{ ngettext('%(num)s question', '%(num)s questions', s.questions) }}</span>
 {% if s.papers %}<br>{% for p in s.papers %}<a class="tag{% if not p.duration_minutes %} g{% endif %} mr-[6px] mt-[4px] no-underline" id="paper-{{ p.id }}" href="{{ url_for('admin_catalog.edit', kind='paper', item_id=p.id) }}" title="{{ ngettext('%(num)s question tagged', '%(num)s questions tagged', p.questions) }}">{{ p.name }}{% if p.duration_minutes %} · {{ p.duration_minutes }} min{% endif %}{% if p.question_count %} · {{ p.question_count }} q{% endif %}</a>{% endfor %}{% endif %}</span>
 <a class="btn xs ghost" href="{{ url_for('admin_catalog.edit', kind='paper', parent=s.id) }}">{{ _('+ PAPER') }}</a></li>{% endfor %}
 </ul>{% else %}<p class="empty my-[8px]">{{ _('No subjects yet.') }}</p>{% endif %}

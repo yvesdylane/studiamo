@@ -5,7 +5,6 @@
 <section class="wrap">
 <p class="crumbs"><a href="{{ url_for('admin.index') }}">{{ _('ADMIN') }}</a> / {{ _('EXAMS') }}</p><h1 class="pagetitle">{{ _('EVERY EXAM') }}</h1>
 <p class="lead2">{{ _('All the exams on Studiamo, from every lecturer and course. You can edit any of them at any time.') }}</p>
-{% include "partials/admin_menu.html" %}
 </section>
 <section class="section pt-[8px]">
 <form class="card row gap-[10px] items-end mb-[20px]" method="get">
@@ -19,7 +18,7 @@
 {% if page.items %}<div class="card"><ul class="list">
 {% for x in page.items %}<li><span class="flex-1 min-w-[300px]">
 <span class="row gap-[6px] mb-[4px]">{% if x.state == 'running' %}<span class="tag bg-danger text-white">● {{ _('RUNNING') }}{% if x.writing %} · {{ x.writing }}{% endif %}</span>{% elif x.state == 'upcoming' %}<span class="tag">{{ _('UPCOMING') }}</span>{% elif x.state == 'closed' %}<span class="tag g">{{ _('CLOSED') }}</span>{% else %}<span class="tag g">{{ _('PRACTICE') }}</span>{% endif %}{% if not x.published %}<span class="tag draft">{{ _('DRAFT') }}</span>{% endif %}{% if x.review_status == 'pending' %}<span class="tag draft">{{ _('WAITING FOR REVIEW') }}</span>{% endif %}</span>
-<a class="underline text-[1.1875rem] font-bold" href="{{ url_for('studio_tests.edit_exam', exam_id=x.id) }}">{{ x.title }}</a><br>
+<a class="underline text-[1rem] font-bold" href="{{ url_for('studio_tests.edit_exam', exam_id=x.id) }}">{{ x.title }}</a><br>
 <span class="muted text-[0.95rem]">{{ x.course_code or _('No course') }} · {{ x.author or '–' }}{% if x.opens_at %} · {{ x.opens_at|datetimeformat('d MMM y, HH:mm') }}{% if x.closes_at %}–{{ x.closes_at|datetimeformat('HH:mm') }}{% endif %}{% endif %}{% if x.duration_minutes %} · {{ _('%(n)s min', n=x.duration_minutes) }}{% endif %}
 · {{ _('%(pool)s questions', pool=x.pool) }}{% if x.questions_per_attempt %} {{ _('(%(n)s each)', n=x.questions_per_attempt) }}{% endif %} · {{ ngettext('%(num)s attempt', '%(num)s attempts', x.attempts) }}
 · {% if x.exp_set_at %}{{ _('%(n)s exp', n=x.max_exp) }}{% else %}{{ _('exp not set') }}{% if x.proposed_exp is not none %} {{ _('(proposed %(n)s)', n=x.proposed_exp) }}{% endif %}{% endif %}{% if x.join_code and x.join_enabled %} · {{ _('code %(code)s', code=x.join_code) }}{% endif %}</span></span>

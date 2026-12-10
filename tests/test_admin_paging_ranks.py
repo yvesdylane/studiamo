@@ -90,7 +90,7 @@ def main() -> int:
         for path in ("/admin/review", "/admin/exam-exp", "/admin/lecturers", "/admin/users", "/admin/catalogue", "/admin/bank"):
             page = adm.get(path)
             t.check(f"{path}: opens with the menu, current section marked", page.status_code == 200
-                    and 'aria-label="Admin sections"' in page.get_data(as_text=True) and 'aria-current="page"' in page.get_data(as_text=True))
+                    and 'class="sidenav" aria-label="Admin"' in page.get_data(as_text=True) and f'href="{path}" aria-current="page"' in page.get_data(as_text=True))
         t.check("lecturers cannot open them (404)", all(lec.get(p).status_code == 404 for p in ("/admin/", "/admin/users", "/admin/exam-exp")))
         found = text(adm, f"/admin/users?q=piapager-{run}")
         rows = found[found.find("<tbody"):found.find("</tbody")]

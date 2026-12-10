@@ -6,7 +6,6 @@
 <p class="crumbs"><a href="{{ url_for('admin.index') }}">{{ _('ADMIN') }}</a> / <a href="{{ url_for('admin_catalog.catalogue') }}">{{ _('OFFICIAL EXAMS') }}</a> {{ _('/ QUESTIONS TO REVIEW') }}</p>
 <h1 class="pagetitle">{{ _('QUESTIONS TO REVIEW') }}</h1>
 <p class="lead2">{{ _('Questions taken from past papers or drafted by AI wait here before mock papers can use them. Check the question, its answers and its tags.') }}</p>
-{% include "partials/admin_menu.html" %}
 </section>
 <section class="section pt-[8px] grid gap-[18px]">
 {% for q in questions %}{% set s = subjects.get(q.subject_id) %}{% set p = papers.get(q.paper_id) %}
@@ -15,7 +14,7 @@
 {% if s %}<span class="tag g">{{ s.group }} · {{ s.label }}</span>{% endif %}{% if p %}<span class="tag g">{{ p.name }}{% if q.section %} · {{ q.section }}{% endif %}</span>{% endif %}{% if q.exam_year %}<span class="tag g">{{ q.exam_year }}</span>{% endif %}
 <span class="muted">{{ _('by %(name)s · %(value)s pt', name=authors[q.author_id], value='%g' % q.points) }}</span></p>
 <div class="prose max-w-none mt-[10px]">{{ rendered[q.id]|safe }}</div>
-{% if q.options %}<ol class="list-[upper-alpha] pl-[26px] text-[1.1rem]">{% for o in q.options %}<li{% if o.is_correct %} class="font-bold text-ok"{% endif %}>{{ o.label }}{% if o.is_correct %} ✓{% endif %}</li>{% endfor %}</ol>{% endif %}
+{% if q.options %}<ol class="list-[upper-alpha] pl-[26px] text-[0.9375rem]">{% for o in q.options %}<li{% if o.is_correct %} class="font-bold text-ok"{% endif %}>{{ o.label }}{% if o.is_correct %} ✓{% endif %}</li>{% endfor %}</ol>{% endif %}
 {% if q.explanation_md %}<p class="muted"><strong>{{ _('Explanation:') }}</strong> {{ q.explanation_md }}</p>{% endif %}
 {% for problem in problems[q.id] %}<p class="notice mt-[6px]">{{ problem }}</p>{% endfor %}
 <form class="row gap-[10px] mt-[12px] items-start" method="post" action="{{ url_for('admin_catalog.decide', question_id=q.id) }}">{{ csrf_field() }}

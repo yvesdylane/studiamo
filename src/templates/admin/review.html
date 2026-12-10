@@ -6,19 +6,18 @@
 <p class="crumbs"><a href="{{ url_for('admin.index') }}">{{ _('ADMIN') }}</a> / <a href="{{ url_for('admin.review_queue') }}">{{ _('REVIEW') }}</a> / {{ course.code }} / {{ kind|upper }}</p>
 <h1 class="pagetitle">{{ item.title|upper }}</h1>
 <p class="row"><span class="tag">{{ item.review_status|upper }}</span><span class="muted">{{ course.title }}</span>{% if item.submitted_at %}<span class="muted">{{ _('· submitted %(value)s', value=(item.submitted_at|datetimeformat('d MMM y, HH:mm'))) }}</span>{% endif %}</p>
-{% include "partials/admin_menu.html" %}
 </section>
 <section class="section pt-[12px]">
 <div class="split grid max-[1000px]:grid-cols-1 grid-cols-[2fr_1fr] gap-[28px] items-start">
 <div>
 {% if body %}<div class="card"><div class="prose max-w-none">{{ body.html|safe }}</div>{% if body.problems %}<div class="problems mt-[16px]">{% for p in body.problems %}<div>⚠ {{ p }}</div>{% endfor %}</div>{% endif %}</div>{% endif %}
-{% if kind == 'exam' %}<div class="card mb-[22px]"><ul class="text-[1.1875rem] leading-[1.7] m-0 pl-[22px]">
+{% if kind == 'exam' %}<div class="card mb-[22px]"><ul class="text-[1rem] leading-[1.7] m-0 pl-[22px]">
 <li>{{ 'Practice exam: open to everyone, retakes allowed' if item.kind.value == 'system' else _('Scheduled exam') }}</li>
 <li>{{ _('%(value)s questions per attempt, from a pool of %(questions)s', value=item.questions_per_attempt or questions|length, questions=questions|length) }}{% if item.duration_minutes %} {{ _('· %(duration_minutes)s minutes', duration_minutes=item.duration_minutes) }}{% endif %}{% if item.max_attempts %} {{ _('· %(max_attempts)s attempts', max_attempts=item.max_attempts) }}{% endif %}</li></ul></div>{% endif %}
 {% for q in questions %}
 <div class="card mb-[18px]"><p class="lab">{{ _('QUESTION %(index)s · %(value)s · %(value2)s PT', index=loop.index, value=q.type.value.replace('_', ' ')|upper, value2='%g' % q.points) }}</p>
 <div class="prose max-w-none">{{ rendered[q.id][0]|safe }}</div>
-{% if q.options %}<ul class="text-[1.125rem]">{% for o in q.options %}<li>{% if o.is_correct %}<strong>✔ {{ o.label }}</strong>{% else %}{{ o.label }}{% endif %}</li>{% endfor %}</ul>{% endif %}
+{% if q.options %}<ul class="text-[0.9375rem]">{% for o in q.options %}<li>{% if o.is_correct %}<strong>✔ {{ o.label }}</strong>{% else %}{{ o.label }}{% endif %}</li>{% endfor %}</ul>{% endif %}
 {% if q.test_cases %}<p class="muted">{{ _('%(test_cases)s test(s), %(test_cases2)s hidden', test_cases=q.test_cases|length, test_cases2=q.test_cases|selectattr('is_hidden')|list|length) }}</p>{% endif %}
 {% if q.explanation_md %}<div class="notice mt-[10px]">{{ rendered[q.id][1]|safe }}</div>{% endif %}</div>
 {% endfor %}
@@ -26,7 +25,7 @@
 </div>
 <form class="card form sticky top-[calc(var(--header-h)_+_12px)]" method="post" novalidate>
 {{ csrf_field() }}
-<h2 class="text-[1.5rem] text-accent m-0">{{ _('DECISION') }}</h2>
+<h2 class="text-[1.0625rem] text-accent m-0">{{ _('DECISION') }}</h2>
 {% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
 <div class="field"><label class="lab" for="exp">{{ _('EXP IT GIVES') }}</label><input class="input w-[140px]" id="exp" name="max_exp" type="number" min="0" value="{{ request.form.get('max_exp', item.proposed_exp if item.proposed_exp is not none and not (kind == 'exam' and item.exp_set_at) else (item.max_exp if kind != 'exam' or item.exp_set_at else default_exp['system_exam'])) }}">{% if item.proposed_exp is not none %} <span class="muted">{{ _('The lecturer proposes %(n)s exp.', n=item.proposed_exp) }}</span>{% endif %}</div>
 <p class="muted text-[0.9375rem]">{{ _('Students get it in full for a note, and by score for exercises and exams. 75%% or more also gives Xexp.') }}</p>
