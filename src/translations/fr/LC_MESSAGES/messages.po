@@ -4914,6 +4914,373 @@ msgstr "Surveiller"
 msgid "Writing guide"
 msgstr "Guide d’écriture"
 
+msgid "Your course, played like a game"
+msgstr "Votre cours, joué comme un jeu"
+
+#, python-format
+msgid "Studiamo is where your lecturer's course lives: notes to read, exercises to practise and timed exams to sit. Every step earns exp, and your rank climbs from %(low)s to %(high)s."
+msgstr "Studiamo rassemble le cours de votre enseignant : des notes à lire, des exercices pour s’entraîner et des examens chronométrés. Chaque étape rapporte de l’exp, et votre rang monte de %(low)s à %(high)s."
+
+msgid "Go to my lobby"
+msgstr "Aller à mon accueil"
+
+msgid "Start learning"
+msgstr "Commencer"
+
+msgid "I teach: open the Studio"
+msgstr "J’enseigne : ouvrir le Studio"
+
+msgid "Have a join code?"
+msgstr "Vous avez un code ?"
+
+msgid "Join the exam"
+msgstr "Rejoindre l’examen"
+
+msgid "Guests can sit an exam with a code. No account needed."
+msgstr "Les invités peuvent passer un examen avec un code. Pas besoin de compte."
+
+msgid "YOUR NAME"
+msgstr "VOTRE NOM"
+
+#, python-format
+msgid "Student · Level %(n)s"
+msgstr "Étudiant · Niveau %(n)s"
+
+msgid "Exp"
+msgstr "Exp"
+
+msgid "Board"
+msgstr "Classement"
+
+#, python-format
+msgid "Level %(a)s → %(b)s"
+msgstr "Niveau %(a)s → %(b)s"
+
+#, python-format
+msgid "Rank %(a)s → %(b)s"
+msgstr "Rang %(a)s → %(b)s"
+
+msgid "What is Studiamo?"
+msgstr "Qu’est-ce que Studiamo ?"
+
+msgid "ONE PLACE FOR THE WHOLE COURSE"
+msgstr "TOUT LE COURS AU MÊME ENDROIT"
+
+msgid "Studiamo brings the course, the practice and the exams together, so students always know what to do next and lecturers see who needs help."
+msgstr "Studiamo réunit le cours, l’entraînement et les examens : les étudiants savent toujours quoi faire ensuite, et les enseignants voient qui a besoin d’aide."
+
+msgid "For students"
+msgstr "Pour les étudiants"
+
+msgid "Read notes written for your class, practise right after each lesson, sit exams, and watch your level, rank and badges grow."
+msgstr "Lisez les notes écrites pour votre classe, entraînez-vous après chaque leçon, passez des examens et voyez grandir votre niveau, votre rang et vos badges."
+
+msgid "Notes and exercises for each topic"
+msgstr "Des notes et des exercices pour chaque thème"
+
+msgid "Daily tasks and streaks"
+msgstr "Tâches du jour et séries"
+
+msgid "A skill graph of your strengths"
+msgstr "Un graphe de vos points forts"
+
+msgid "For lecturers"
+msgstr "Pour les enseignants"
+
+msgid "Write notes once, build exercises and exams from a question bank, supervise live and grade written answers in one place."
+msgstr "Écrivez vos notes une fois, créez exercices et examens depuis une banque de questions, surveillez en direct et corrigez les réponses écrites au même endroit."
+
+msgid "Question pools: each student gets different questions"
+msgstr "Des lots de questions : chaque étudiant a des questions différentes"
+
+msgid "Live supervision and an entry check before the exam"
+msgstr "Surveillance en direct et contrôle d’entrée avant l’examen"
+
+msgid "An AI assistant that drafts, you approve"
+msgstr "Un assistant IA qui propose, vous validez"
+
+msgid "For schools"
+msgstr "Pour les écoles"
+
+msgid "Admins review what goes live and set the exp of every exam before students see it."
+msgstr "Les admins vérifient ce qui est publié et fixent l’exp de chaque examen avant que les étudiants le voient."
+
+msgid "A review queue before anything goes live"
+msgstr "Une file de relecture avant toute publication"
+
+msgid "Past national papers for practice"
+msgstr "Des sujets nationaux pour s’entraîner"
+
+msgid "Four steps, every topic"
+msgstr "Quatre étapes, à chaque thème"
+
+msgid "1 · Read"
+msgstr "1 · Lire"
+
+msgid "Short notes, topic by topic, with examples and boxes to remember."
+msgstr "Des notes courtes, thème par thème, avec des exemples et des encadrés à retenir."
+
+msgid "2 · Practise"
+msgstr "2 · S’entraîner"
+
+msgid "Exercises after each lesson. Answers are checked at once, with an explanation."
+msgstr "Des exercices après chaque leçon. Les réponses sont corrigées tout de suite, avec une explication."
+
+msgid "3 · Evaluate"
+msgstr "3 · S’évaluer"
+
+msgid "Timed exams show what you really know. Results move your rank."
+msgstr "Les examens chronométrés montrent ce que vous savez vraiment. Les résultats font bouger votre rang."
+
+msgid "4 · Level up"
+msgstr "4 · Monter de niveau"
+
+msgid "Exp raises your level, Xexp your rank. Badges mark the milestones."
+msgstr "L’exp fait monter votre niveau, l’Xexp votre rang. Les badges marquent les étapes."
+
+msgid "Features"
+msgstr "Fonctionnalités"
+
+msgid "WHAT YOU GET"
+msgstr "CE QUE VOUS AVEZ"
+
+msgid "Notes made for your course"
+msgstr "Des notes faites pour votre cours"
+
+msgid "Headings, code you can run, tables, pictures and diagrams, readable on a phone."
+msgstr "Titres, code à exécuter, tableaux, images et schémas, lisibles sur téléphone."
+
+msgid "Instant feedback"
+msgstr "Correction immédiate"
+
+msgid "Each practice answer is marked at once, with the reason why."
+msgstr "Chaque réponse d’entraînement est corrigée tout de suite, avec la raison."
+
+msgid "Fair, supervised exams"
+msgstr "Des examens équitables et surveillés"
+
+msgid "Shuffled question pools, a timer, an entry check and live supervision."
+msgstr "Questions mélangées, minuteur, contrôle d’entrée et surveillance en direct."
+
+msgid "Exp, ranks and badges"
+msgstr "Exp, rangs et badges"
+
+#, python-format
+msgid "Seven ranks from %(low)s to %(high)s, five steps each, each with its own colour."
+msgstr "Sept rangs de %(low)s à %(high)s, cinq paliers chacun, chacun avec sa couleur."
+
+msgid "AI help for lecturers"
+msgstr "L’IA pour les enseignants"
+
+msgid "Drafts questions and notes from your own material. Nothing goes live unchecked."
+msgstr "Propose des questions et des notes à partir de vos documents. Rien n’est publié sans vérification."
+
+msgid "Guests welcome"
+msgstr "Invités bienvenus"
+
+msgid "Anyone can sit an exam with a join code and get the result by email."
+msgstr "Tout le monde peut passer un examen avec un code et recevoir le résultat par email."
+
+msgid "Switch language at any time, from the top bar or the footer."
+msgstr "Changez de langue à tout moment, depuis la barre du haut ou le pied de page."
+
+msgid "Make it yours"
+msgstr "À votre goût"
+
+msgid "Dark or light, your accent colour, your font and text size."
+msgstr "Sombre ou clair, votre couleur, votre police et la taille du texte."
+
+msgid "Exp, levels and ranks"
+msgstr "Exp, niveaux et rangs"
+
+msgid "THE GAME, EXPLAINED"
+msgstr "LE JEU, EXPLIQUÉ"
+
+msgid "Learning is the game: nothing is earned by clicking around, only by reading, practising and passing exams."
+msgstr "Apprendre, c’est le jeu : on ne gagne rien en cliquant au hasard, seulement en lisant, en s’entraînant et en réussissant des examens."
+
+msgid "HOW YOU EARN"
+msgstr "COMMENT GAGNER"
+
+msgid "You do"
+msgstr "Vous faites"
+
+msgid "You get"
+msgstr "Vous gagnez"
+
+msgid "Note"
+msgstr "Remarque"
+
+msgid "Read a note"
+msgstr "Lire une note"
+
+msgid "Once per note. Each note has its own amount."
+msgstr "Une fois par note. Chaque note a son propre montant."
+
+msgid "Finish an exercise"
+msgstr "Finir un exercice"
+
+msgid "Retakes give a little less each time."
+msgstr "Chaque nouvel essai rapporte un peu moins."
+
+msgid "Sit an exam"
+msgstr "Passer un examen"
+
+msgid "Both grow with your score. The best attempt counts."
+msgstr "Les deux grandissent avec votre note. La meilleure tentative compte."
+
+msgid "Daily tasks and badges"
+msgstr "Tâches du jour et badges"
+
+msgid "Do a little every day to keep your streak."
+msgstr "Faites un peu chaque jour pour garder votre série."
+
+msgid "Exp moves your level. Xexp moves your rank, and the leaderboard is sorted by rank."
+msgstr "L’exp fait bouger votre niveau. L’Xexp fait bouger votre rang, et le classement est trié par rang."
+
+msgid "THE RANKS"
+msgstr "LES RANGS"
+
+#, python-format
+msgid "Each letter has its own colour, light at step 1 and dark at step 5. Everyone starts at %(r)s."
+msgstr "Chaque lettre a sa couleur, claire au palier 1 et foncée au palier 5. Tout le monde commence à %(r)s."
+
+msgid "Open now"
+msgstr "Ouverts"
+
+msgid "All courses"
+msgstr "Tous les cours"
+
+#, python-format
+msgid "%(num)s note"
+msgid_plural "%(num)s notes"
+msgstr[0] "%(num)s note"
+msgstr[1] "%(num)s notes"
+
+#, python-format
+msgid "%(num)s exercise"
+msgid_plural "%(num)s exercises"
+msgstr[0] "%(num)s exercice"
+msgstr[1] "%(num)s exercices"
+
+#, python-format
+msgid "%(num)s exam"
+msgid_plural "%(num)s exams"
+msgstr[0] "%(num)s examen"
+msgstr[1] "%(num)s examens"
+
+msgid "Get started"
+msgstr "Pour commencer"
+
+msgid "GUIDES"
+msgstr "GUIDES"
+
+msgid "STUDENT · YOUR FIRST DAY"
+msgstr "ÉTUDIANT · VOTRE PREMIER JOUR"
+
+msgid "With Google or your email. We send a link to check your email."
+msgstr "Avec Google ou votre email. Nous envoyons un lien pour vérifier votre email."
+
+msgid "Open your course"
+msgstr "Ouvrez votre cours"
+
+msgid "Courses lists what is open. Start with the first topic."
+msgstr "La page Cours montre ce qui est ouvert. Commencez par le premier thème."
+
+msgid "Read, then practise"
+msgstr "Lisez, puis entraînez-vous"
+
+msgid "Mark a note as read, then do its exercise while it is fresh."
+msgstr "Marquez une note comme lue, puis faites son exercice pendant que c’est frais."
+
+msgid "Sit your exam"
+msgstr "Passez votre examen"
+
+msgid "Open it when it starts and stay on the page until you finish."
+msgstr "Ouvrez-le quand il commence et restez sur la page jusqu’à la fin."
+
+msgid "LECTURER · YOUR FIRST EXAM"
+msgstr "ENSEIGNANT · VOTRE PREMIER EXAMEN"
+
+msgid "Ask to teach"
+msgstr "Demandez à enseigner"
+
+msgid "Sign up as a lecturer. An admin checks and approves you."
+msgstr "Inscrivez-vous comme enseignant. Un admin vérifie et vous approuve."
+
+msgid "Create a course and notes"
+msgstr "Créez un cours et des notes"
+
+msgid "Write in the Studio, or let the assistant draft from your material."
+msgstr "Écrivez dans le Studio, ou laissez l’assistant proposer à partir de vos documents."
+
+msgid "Fill the question bank"
+msgstr "Remplissez la banque de questions"
+
+msgid "Write questions, or draft them with the AI assistant and check them."
+msgstr "Écrivez des questions, ou faites-les proposer par l’assistant IA puis vérifiez-les."
+
+msgid "Build the exam"
+msgstr "Créez l’examen"
+
+msgid "Choose the questions, the time, the attempts and the supervisors."
+msgstr "Choisissez les questions, la durée, les tentatives et les surveillants."
+
+msgid "Supervise and grade"
+msgstr "Surveillez et corrigez"
+
+msgid "Watch live, let people in, then grade written answers."
+msgstr "Suivez en direct, faites entrer les candidats, puis corrigez les réponses écrites."
+
+msgid "QUESTIONS PEOPLE ASK"
+msgstr "QUESTIONS FRÉQUENTES"
+
+msgid "Do I need an account to sit an exam?"
+msgstr "Faut-il un compte pour passer un examen ?"
+
+msgid "No. With a join code from your lecturer you can sit it as a guest and get your result by email. An account keeps your results and earns you exp."
+msgstr "Non. Avec le code de votre enseignant, vous pouvez le passer en invité et recevoir le résultat par email. Un compte garde vos résultats et vous fait gagner de l’exp."
+
+msgid "What is the difference between exp and Xexp?"
+msgstr "Quelle différence entre l’exp et l’Xexp ?"
+
+#, python-format
+msgid "Exp comes from everything you do and raises your level. Xexp moves your rank, from %(low)s to %(high)s. The leaderboard is sorted by rank."
+msgstr "L’exp vient de tout ce que vous faites et fait monter votre niveau. L’Xexp fait bouger votre rang, de %(low)s à %(high)s. Le classement est trié par rang."
+
+msgid "What is recorded during an exam?"
+msgstr "Qu’est-ce qui est enregistré pendant un examen ?"
+
+msgid "Leaving the exam page, leaving full screen, copying and pasting are recorded with the time, and the supervisor sees them. Before some exams you film your room for a few seconds: only the lecturer and admins can watch that video."
+msgstr "Quitter la page de l’examen, sortir du plein écran, copier et coller sont enregistrés avec l’heure, et le surveillant les voit. Avant certains examens, vous filmez votre pièce quelques secondes : seuls l’enseignant et les admins peuvent voir cette vidéo."
+
+msgid "What happens if my connection drops?"
+msgstr "Et si ma connexion coupe ?"
+
+msgid "Your answers are saved while you work. Open the exam again before the time runs out to carry on."
+msgstr "Vos réponses sont enregistrées pendant que vous travaillez. Rouvrez l’examen avant la fin du temps pour continuer."
+
+msgid "Who can see my profile and marks?"
+msgstr "Qui peut voir mon profil et mes notes ?"
+
+msgid "Your public profile shows your name, rank, level and badges, and you can hide yourself from the leaderboard. Your email, marks and answers stay private."
+msgstr "Votre profil public montre votre nom, votre rang, votre niveau et vos badges, et vous pouvez vous cacher du classement. Votre email, vos notes et vos réponses restent privés."
+
+msgid "Choose \"lecturer\" when you sign up. Your request is checked before you can create exams."
+msgstr "Choisissez « enseignant » à l’inscription. Votre demande est vérifiée avant que vous puissiez créer des examens."
+
+msgid "READY TO LEVEL UP?"
+msgstr "PRÊT À MONTER DE NIVEAU ?"
+
+msgid "Make an account in a minute, or join an exam with your code."
+msgstr "Créez un compte en une minute, ou rejoignez un examen avec votre code."
+
+msgid "Create my account"
+msgstr "Créer mon compte"
+
+msgid "Join with a code"
+msgstr "Rejoindre avec un code"
+
 #~ msgid "SIGN UP"
 #~ msgstr "INSCRIPTION"
 

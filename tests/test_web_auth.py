@@ -418,7 +418,7 @@ def main() -> int:
         course = courses.create(CourseCreate(code=f"T{run}", title=f"Test course {run}"), created_by=lecturer.id)
         course_ids.append(course.id)
         home = text(c, "/")
-        t.check("course listed, COMING SOON without material", f"TEST COURSE {run.upper()}" in home and f'id="course-{course.id}" class="card dim' in home)
+        t.check("course listed, COMING SOON without material", f"Test course {run}".lower() in home.lower() and f'id="course-{course.id}" class="card relative course-tile dim' in home)
     finally:
         app.extensions.pop("google", None)
         for cid in course_ids:

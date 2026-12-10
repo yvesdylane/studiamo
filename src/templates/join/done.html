@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% block title %}{{ _('Submitted') }}{% endblock %}
 {% block content %}
-<section class="grid-bg pt-[56px] px-[20px] pb-[64px]">
+<section class="pt-[56px] px-[20px] pb-[64px]">
 <div class="card formcard max-w-[640px] my-0 mx-auto">
-<h1 class="text-[2.8rem] leading-[1.05] text-accent mt-0 mx-0 mb-[14px]">{{ _('TIME WAS UP') if late else _('SUBMITTED') }}</h1>
+<h1 class="text-[1.5rem] leading-[1.05] text-accent mt-0 mx-0 mb-[14px]">{{ _('TIME WAS UP') if late else _('SUBMITTED') }}</h1>
 {% if auto_message %}<p class="notice mb-[12px]">{{ auto_message }}</p>{% endif %}
-{% if late %}<p class="text-[1.15rem]">{{ _('Your answers arrived after the time was up, so they could not be counted.') }}</p>{% endif %}
-<p class="text-[1.15rem] leading-[1.5]">{{ _('Your result for') }} <strong>{{ exam.title }}</strong> {{ _('will be emailed to') }} <strong>{{ guest.email }}</strong>{% if exam.guest_results == 'manual' %} {{ _('when your lecturer sends the results') }}{% else %} {{ _('as soon as it is graded') }}{% endif %}.</p>
+{% if late %}<p class="text-[1rem]">{{ _('Your answers arrived after the time was up, so they could not be counted.') }}</p>{% endif %}
+<p class="text-[1rem] leading-[1.5]">{{ _('Your result for') }} <strong>{{ exam.title }}</strong> {{ _('will be emailed to') }} <strong>{{ guest.email }}</strong>{% if exam.guest_results == 'manual' %} {{ _('when your lecturer sends the results') }}{% else %} {{ _('as soon as it is graded') }}{% endif %}.</p>
 <p class="muted mt-[14px]">{{ _('Want to keep your results and earn exp?') }} <a class="underline" href="{{ url_for('auth.register') }}">{{ _('Create a free account') }}</a> {{ _('with this email.') }}</p>
 </div>
 </section>

@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% block title %}{{ _('Check your email') }}{% endblock %}
 {% block content %}
-<section class="grid-bg pt-[48px] px-[20px] pb-[64px]">
+<section class="pt-[48px] px-[20px] pb-[64px]">
 <div class="card formcard max-w-[620px] my-0 mx-auto">
-<p class="d text-[1.1rem] text-accent">{{ _('ONE STEP LEFT') }}</p>
-<h1 class="text-[2.6rem] leading-[1.05] text-accent mt-[6px] mx-0 mb-[12px]">{{ _('OPEN THE LINK WE EMAILED') }}</h1>
-<p class="text-[1.15rem]">{{ _('We sent your link to the exam to') }} <strong>{{ email }}</strong>{{ _('. Click it to get to your exam: it works for %(hours)s hours.', hours=hours) }}</p>
+<p class="d text-[0.9375rem] text-accent">{{ _('ONE STEP LEFT') }}</p>
+<h1 class="text-[1.5rem] leading-[1.05] text-accent mt-[6px] mx-0 mb-[12px]">{{ _('OPEN THE LINK WE EMAILED') }}</h1>
+<p class="text-[1rem]">{{ _('We sent your link to the exam to') }} <strong>{{ email }}</strong>{{ _('. Click it to get to your exam: it works for %(hours)s hours.', hours=hours) }}</p>
 <p class="muted">{{ _('Open it on the device you will take the exam on. Not in your inbox? Look in spam, or send it again.') }}</p>
 <form class="mt-[16px]" method="post" action="{{ url_for('join.resend') }}">{{ csrf_field() }}<button class="linkbtn text-[1rem]" type="submit">{{ _('Send me the link again') }}</button></form>
 <p class="alt"><a href="{{ url_for('join.join') }}" class="d">{{ _('Wrong email? Start again') }}</a></p>

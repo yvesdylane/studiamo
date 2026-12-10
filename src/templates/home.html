@@ -1,72 +1,163 @@
 {% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
 {% block title %}{{ _('Learn, practise, level up') }}{% endblock %}
-
+{% macro iconbox(name) %}<span class="iconbox" aria-hidden="true">{{ icon(name, 18) }}</span>{% endmacro %}
+{% macro sec_head(eyebrow, title, id, intro=none) %}<div class="sec-head"><p class="lab">{{ eyebrow }}</p><h2 id="{{ id }}">{{ title }}</h2>{% if intro %}<p class="sec-intro">{{ intro }}</p>{% endif %}</div>{% endmacro %}
 
 {% block content %}
-<section class="grid-bg hero grid grid-cols-[1.1fr_1fr] max-[1000px]:grid-cols-1 gap-[48px] max-[600px]:gap-[28px] items-center pt-[64px] px-[40px] pb-[56px] max-[1000px]:px-[20px] max-[600px]:pt-[28px] max-[600px]:px-[16px] max-[600px]:pb-[40px]">
-<div><p class="d text-[1.375rem] text-accent">{{ _('LEARN. PRACTISE. LEVEL UP.') }}</p>
-<h1 class="text-[5.25rem] max-[1000px]:text-[3.5rem] max-[600px]:text-[2.625rem] leading-[1] text-accent mt-[12px] mx-0 mb-[22px]">{{ _('KNOWLEDGE AND PRACTICE ALWAYS PAY OFF') }}</h1>
-<p class="text-[1.5rem] max-[600px]:text-[1.1875rem] leading-[1.5] max-w-[560px] mb-[32px]">{{ _('Notes to read, exercises that stick and exams that show what you really know. Every step earns progress you can see.') }}</p>
-<div class="flex gap-[20px] flex-wrap">
-{% if g.user %}<a class="btn" href="{{ url_for('learn.dashboard') }}">{{ _('GO TO MY DASHBOARD »') }}</a>
-{% else %}<a class="btn" href="{{ url_for('auth.login') }}">{{ _('START LEARNING »') }}</a>{% endif %}
-<a class="btn o" href="{{ url_for('join.join') }}">{{ _('JOIN AN EXAM') }}</a>
-</div></div>
-<picture class="hero-photo">
-<source type="image/webp" srcset="{{ url_for('static', filename='img/hero-students-800.webp') }} 800w, {{ url_for('static', filename='img/hero-students-1400.webp') }} 1400w" sizes="(max-width: 900px) 100vw, 45vw">
-<img src="{{ url_for('static', filename='img/hero-students-1400.jpg') }}" width="1400" height="1045" fetchpriority="high" decoding="async"
-     alt="{{ _('Three students studying together at a library table: one points at a page in a textbook, one takes notes, one works on a laptop') }}">
-</picture>
+<div class="home">
+
+<section class="home-hero" aria-labelledby="hero">
+<div class="home-hero-text">
+<p class="lab text-accent">{{ _('Your course, played like a game') }}</p>
+<h1 id="hero">{{ _('LEARN. PRACTISE. LEVEL UP.') }}</h1>
+<p class="home-lead">{{ _("Studiamo is where your lecturer's course lives: notes to read, exercises to practise and timed exams to sit. Every step earns exp, and your rank climbs from %(low)s to %(high)s.", low=ranks[0], high=ranks[-1]) }}</p>
+<div class="row gap-[12px]">
+{% if g.user %}<a class="btn" href="{{ url_for('learn.dashboard') }}">{{ _('Go to my lobby') }} {{ icon('arrow') }}</a>
+{% else %}<a class="btn" href="{{ url_for('auth.register') }}">{{ _('Start learning') }} {{ icon('arrow') }}</a>
+<a class="btn o" href="{{ url_for('auth.register_lecturer') }}">{{ icon('pen') }} {{ _('I teach: open the Studio') }}</a>{% endif %}
+</div>
+<form class="home-join" method="get" action="{{ url_for('join.join') }}">
+<div class="field grow"><label for="home-code" class="lab">{{ _('Have a join code?') }}</label><input id="home-code" name="code" placeholder="ABC-123" autocomplete="off" maxlength="7"></div>
+<button class="btn o" type="submit">{{ icon('key') }} {{ _('Join the exam') }}</button>
+</form>
+<p class="text-[.8125rem] text-muted">{{ _('Guests can sit an exam with a code. No account needed.') }}</p>
+</div>
+<div class="home-hero-card" aria-hidden="true">
+<div class="card player-preview">
+<div class="pp-banner"></div>
+<div class="pp-body">
+<div class="pp-top"><span class="pp-avatar">{{ icon('user', 28) }}</span><div class="grow"><p class="d text-[1.25rem]">{{ _('YOUR NAME') }}</p><p class="lab">{{ _('Student · Level %(n)s', n=7) }}</p></div><span class="hex" style="width:44px;height:44px;font-size:1rem;{{ rank_style('E2') }}">E2</span></div>
+<div class="pp-stats"><div><b class="d">780</b><span class="lab">{{ _('Exp') }}</span></div><div><b class="d">#14</b><span class="lab">{{ _('Board') }}</span></div><div><b class="d">6</b><span class="lab">{{ _('Streak') }}</span></div></div>
+<div><div class="lab row justify-between"><span>{{ _('Level %(a)s → %(b)s', a=7, b=8) }}</span><span>80 / 100</span></div><div class="meter mt-[4px]"><i style="width:80%"></i></div></div>
+<div><div class="lab row justify-between"><span>{{ _('Rank %(a)s → %(b)s', a='E2', b='E3') }}</span><span>31 / 50</span></div><div class="meter mt-[4px]"><i style="width:62%;background:#71d692"></i></div></div>
+</div></div></div>
 </section>
 
-<section class="section pt-[24px]" id="how"><h2>{{ _('HOW IT WORKS') }}</h2>
-<div class="cols-3">
-<article class="card"><span class="tag">1</span><h3 class="text-[2.5rem] text-accent my-[10px] mx-0">{{ _('READ') }}</h3><p class="text-[1.25rem] leading-[1.5]">{{ _('Clear lessons, topic by topic, written for your course.') }}</p></article>
-<article class="card"><span class="tag">2</span><h3 class="text-[2.5rem] text-accent my-[10px] mx-0">{{ _('PRACTICE') }}</h3><p class="text-[1.25rem] leading-[1.5]">{{ _('Exercises after each lesson lock the idea in, and earn you exp.') }}</p></article>
-<article class="card bg-purple text-white"><span class="tag bg-bg text-accent">3</span><h3 class="text-[2.5rem] my-[10px] mx-0">{{ _('EVALUATE') }}</h3><p class="text-[1.25rem] leading-[1.5]">{{ _('Timed exams show what you really know, and move your rank up.') }}</p></article>
-</div></section>
+<section aria-labelledby="who" class="home-sec">
+{{ sec_head(_('What is Studiamo?'), _('ONE PLACE FOR THE WHOLE COURSE'), 'who', _('Studiamo brings the course, the practice and the exams together, so students always know what to do next and lecturers see who needs help.')) }}
+<div class="home-grid-3">
+<article class="card"><div class="row gap-[12px]">{{ iconbox('user') }}<h3>{{ _('For students') }}</h3></div><p class="text-muted">{{ _('Read notes written for your class, practise right after each lesson, sit exams, and watch your level, rank and badges grow.') }}</p><ul><li>{{ _('Notes and exercises for each topic') }}</li><li>{{ _('Daily tasks and streaks') }}</li><li>{{ _('A skill graph of your strengths') }}</li></ul></article>
+<article class="card"><div class="row gap-[12px]">{{ iconbox('pen') }}<h3>{{ _('For lecturers') }}</h3></div><p class="text-muted">{{ _('Write notes once, build exercises and exams from a question bank, supervise live and grade written answers in one place.') }}</p><ul><li>{{ _('Question pools: each student gets different questions') }}</li><li>{{ _('Live supervision and an entry check before the exam') }}</li><li>{{ _('An AI assistant that drafts, you approve') }}</li></ul></article>
+<article class="card"><div class="row gap-[12px]">{{ iconbox('shield') }}<h3>{{ _('For schools') }}</h3></div><p class="text-muted">{{ _('Admins review what goes live and set the exp of every exam before students see it.') }}</p><ul><li>{{ _('A review queue before anything goes live') }}</li><li>{{ _('Past national papers for practice') }}</li><li>{{ _('English and French') }}</li></ul></article>
+</div>
+</section>
 
-<section class="section pb-[64px]" id="courses"><h2>{{ _('COURSES') }}</h2>
+<section aria-labelledby="how" class="home-sec" id="how">
+{{ sec_head(_('Four steps, every topic'), _('HOW IT WORKS'), 'how-title') }}
+<ol class="home-grid-4 home-steps">
+<li class="card"><div class="row gap-[12px]">{{ iconbox('book') }}<h3>{{ _('1 · Read') }}</h3></div><p class="text-muted">{{ _('Short notes, topic by topic, with examples and boxes to remember.') }}</p></li>
+<li class="card"><div class="row gap-[12px]">{{ iconbox('pen') }}<h3>{{ _('2 · Practise') }}</h3></div><p class="text-muted">{{ _('Exercises after each lesson. Answers are checked at once, with an explanation.') }}</p></li>
+<li class="card"><div class="row gap-[12px]">{{ iconbox('clock') }}<h3>{{ _('3 · Evaluate') }}</h3></div><p class="text-muted">{{ _('Timed exams show what you really know. Results move your rank.') }}</p></li>
+<li class="card"><div class="row gap-[12px]">{{ iconbox('trophy') }}<h3>{{ _('4 · Level up') }}</h3></div><p class="text-muted">{{ _('Exp raises your level, Xexp your rank. Badges mark the milestones.') }}</p></li>
+</ol>
+</section>
+
+<section aria-labelledby="feat" class="home-sec">
+{{ sec_head(_('Features'), _('WHAT YOU GET'), 'feat') }}
+<ul class="home-grid-4 home-feats">
+{% for i, t, d in [
+  ('doc', _('Notes made for your course'), _('Headings, code you can run, tables, pictures and diagrams, readable on a phone.')),
+  ('check', _('Instant feedback'), _('Each practice answer is marked at once, with the reason why.')),
+  ('eye', _('Fair, supervised exams'), _('Shuffled question pools, a timer, an entry check and live supervision.')),
+  ('star', _('Exp, ranks and badges'), _('Seven ranks from %(low)s to %(high)s, five steps each, each with its own colour.', low='F', high='S')),
+  ('spark', _('AI help for lecturers'), _('Drafts questions and notes from your own material. Nothing goes live unchecked.')),
+  ('key', _('Guests welcome'), _('Anyone can sit an exam with a join code and get the result by email.')),
+  ('globe', _('English and French'), _('Switch language at any time, from the top bar or the footer.')),
+  ('gear', _('Make it yours'), _('Dark or light, your accent colour, your font and text size.')),
+] %}<li><span class="text-accent">{{ icon(i, 20) }}</span><div><p class="font-semibold">{{ t }}</p><p class="text-[.8125rem] text-muted">{{ d }}</p></div></li>{% endfor %}
+</ul>
+</section>
+
+<section aria-labelledby="game" class="home-sec">
+{{ sec_head(_('Exp, levels and ranks'), _('THE GAME, EXPLAINED'), 'game', _('Learning is the game: nothing is earned by clicking around, only by reading, practising and passing exams.')) }}
+<div class="home-game">
+<div class="card"><h3 class="mb-[8px]">{{ _('HOW YOU EARN') }}</h3>
+<div class="overflow-x-auto"><table class="tbl">
+<thead><tr><th>{{ _('You do') }}</th><th>{{ _('You get') }}</th><th>{{ _('Note') }}</th></tr></thead>
+<tbody>
+<tr><td>{{ _('Read a note') }}</td><td><span class="tag">EXP</span> <span class="tag ok">XEXP</span></td><td class="text-muted">{{ _('Once per note. Each note has its own amount.') }}</td></tr>
+<tr><td>{{ _('Finish an exercise') }}</td><td><span class="tag">EXP</span> <span class="tag ok">XEXP</span></td><td class="text-muted">{{ _('Retakes give a little less each time.') }}</td></tr>
+<tr><td>{{ _('Sit an exam') }}</td><td><span class="tag">EXP</span> <span class="tag ok">XEXP</span></td><td class="text-muted">{{ _('Both grow with your score. The best attempt counts.') }}</td></tr>
+<tr><td>{{ _('Daily tasks and badges') }}</td><td><span class="tag">EXP</span> <span class="tag ok">XEXP</span></td><td class="text-muted">{{ _('Do a little every day to keep your streak.') }}</td></tr>
+</tbody></table></div>
+<p class="text-[.8125rem] text-muted mt-[10px]">{{ _('Exp moves your level. Xexp moves your rank, and the leaderboard is sorted by rank.') }}</p>
+</div>
+<div class="card"><h3 class="mb-[12px]">{{ _('THE RANKS') }}</h3>
+<div class="home-ranks">{% for r in ranks %}<div><span class="hex" style="width:44px;height:44px;font-size:1rem;{{ rank_style(r ~ '3') }}">{{ r }}</span><span class="lab">{{ r }}1–{{ r }}5</span></div>{% endfor %}</div>
+<p class="text-[.8125rem] text-muted mt-[12px]">{{ _('Each letter has its own colour, light at step 1 and dark at step 5. Everyone starts at %(r)s.', r=ranks[0] ~ '1') }}</p>
+</div>
+</div>
+</section>
+
+<section aria-labelledby="courses-title" class="home-sec" id="courses">
+<div class="row justify-between items-end">{{ sec_head(_('Open now'), _('COURSES'), 'courses-title') }}<a class="linkbtn" href="{{ url_for('learn.courses') }}">{{ _('All courses') }}</a></div>
 {% if courses %}
-<div class="cols-4">
+<div class="home-grid-4">
 {% for c in courses %}
-<article id="course-{{ c.id }}" class="card{% if not c.available %} dim{% endif %} p-[20px] relative">
-<span class="d text-[2.75rem]" style="color:{{ 'var(--purple)' if c.available else 'var(--muted)' }}">{{ '%02d' % loop.index }}</span>
-<h3 class="text-[1.625rem] my-[8px] mx-0"><a href="{{ url_for('learn.course', course_id=c.id) }}" class="stretch">{{ c.title|upper }}</a></h3>
-<p class="text-[1.125rem] text-muted min-h-[50px]">
+<article id="course-{{ c.id }}" class="card relative course-tile{% if not c.available %} dim{% endif %}">
+<div class="row gap-[12px] flex-nowrap"><span class="hex" style="width:40px;height:40px;font-size:.875rem;flex:none;{{ '' if c.available else 'background:var(--line);color:var(--muted)' }}">{{ c.code[:2]|upper }}</span><h3 class="text-[1rem]"><a href="{{ url_for('learn.course', course_id=c.id) }}" class="stretch">{{ c.title }}</a></h3></div>
+<p class="text-[.8125rem] text-muted">
 {%- if c.available -%}
 {% set parts = [] %}
-{% if c.published_notes %}{% set _unused = parts.append(c.published_notes ~ (' note' if c.published_notes == 1 else ' notes')) %}{% endif %}
-{% if c.published_exercises %}{% set _unused = parts.append(c.published_exercises ~ (' exercise' if c.published_exercises == 1 else ' exercises')) %}{% endif %}
-{% if c.published_exams %}{% set _unused = parts.append(c.published_exams ~ (' exam' if c.published_exams == 1 else ' exams')) %}{% endif %}
-{{ _('%(parts)s open.', parts=parts|join(' · ')) }}
+{% if c.published_notes %}{% set _unused = parts.append(ngettext('%(num)s note', '%(num)s notes', c.published_notes)) %}{% endif %}
+{% if c.published_exercises %}{% set _unused = parts.append(ngettext('%(num)s exercise', '%(num)s exercises', c.published_exercises)) %}{% endif %}
+{% if c.published_exams %}{% set _unused = parts.append(ngettext('%(num)s exam', '%(num)s exams', c.published_exams)) %}{% endif %}
+{{ parts|join(' · ') }}
 {%- elif c.description -%}{{ c.description }}
 {%- else -%}{{ _('Notes, exercises and exams will be added here.') }}{%- endif -%}
 </p>
-<span class="tag{% if not c.available %} g{% endif %}">{{ _('AVAILABLE') if c.available else _('COMING SOON') }}</span>
-<p class="d text-[0.9375rem] text-muted mt-[10px]">{{ c.code }}</p>
+<span class="tag{% if not c.available %} g{% endif %} self-start">{{ _('AVAILABLE') if c.available else _('COMING SOON') }}</span>
 </article>
 {% endfor %}
 </div>
 {% else %}
-<div class="card dim max-w-[720px]"><h3 class="text-[1.75rem] text-accent">{{ _('NO COURSES YET') }}</h3><p class="text-[1.1875rem] leading-[1.5] mt-[8px]">{{ _('Courses will show up here as soon as a lecturer creates them.') }}</p></div>
+<div class="empty">{{ _('Courses will show up here as soon as a lecturer creates them.') }}</div>
 {% endif %}
 </section>
 
-<section class="section" id="find"><h2>{{ _("WHAT YOU'LL FIND HERE") }}</h2><div class="cols-4">
-<article class="bg-purple text-white p-[24px] shadow-[6px_6px_0_var(--shadow)]"><h3 class="text-[1.875rem]">{{ _('NOTES') }}</h3><p class="text-[1.1875rem] leading-[1.45] mt-[8px]">{{ _('Lessons to read week by week, topic by topic.') }}</p></article>
-<article class="bg-purple text-white p-[24px] shadow-[6px_6px_0_var(--shadow)]"><h3 class="text-[1.875rem]">{{ _('EXERCISES') }}</h3><p class="text-[1.1875rem] leading-[1.45] mt-[8px]">{{ _('Practice questions to check the notes really stuck.') }}</p></article>
-<article class="bg-purple text-white p-[24px] shadow-[6px_6px_0_var(--shadow)]"><h3 class="text-[1.875rem]">{{ _('EXAMS') }}</h3><p class="text-[1.1875rem] leading-[1.45] mt-[8px]">{{ _('Timed exams that move your rank.') }}</p></article>
-<article class="bg-purple text-white p-[24px] shadow-[6px_6px_0_var(--shadow)]"><h3 class="text-[1.875rem]">{{ _('RANKS') }}</h3><p class="text-[1.1875rem] leading-[1.45] mt-[8px]">{{ _('Earn exp, level up and climb from %(value)s to %(value2)s.', value=ranks[0], value2=ranks[-1]) }}</p></article>
-</div></section>
+<section aria-labelledby="guides" class="home-sec" id="guides">
+{{ sec_head(_('Get started'), _('GUIDES'), 'guides') }}
+<div class="home-grid-2">
+<div class="card"><h3>{{ _('STUDENT · YOUR FIRST DAY') }}</h3>
+<ol class="guide">
+<li><b>{{ _('Create your account') }}</b><span>{{ _('With Google or your email. We send a link to check your email.') }}</span></li>
+<li><b>{{ _('Open your course') }}</b><span>{{ _('Courses lists what is open. Start with the first topic.') }}</span></li>
+<li><b>{{ _('Read, then practise') }}</b><span>{{ _('Mark a note as read, then do its exercise while it is fresh.') }}</span></li>
+<li><b>{{ _('Sit your exam') }}</b><span>{{ _('Open it when it starts and stay on the page until you finish.') }}</span></li>
+</ol></div>
+<div class="card"><h3>{{ _('LECTURER · YOUR FIRST EXAM') }}</h3>
+<ol class="guide">
+<li><b>{{ _('Ask to teach') }}</b><span>{{ _('Sign up as a lecturer. An admin checks and approves you.') }}</span></li>
+<li><b>{{ _('Create a course and notes') }}</b><span>{{ _('Write in the Studio, or let the assistant draft from your material.') }}</span></li>
+<li><b>{{ _('Fill the question bank') }}</b><span>{{ _('Write questions, or draft them with the AI assistant and check them.') }}</span></li>
+<li><b>{{ _('Build the exam') }}</b><span>{{ _('Choose the questions, the time, the attempts and the supervisors.') }}</span></li>
+<li><b>{{ _('Supervise and grade') }}</b><span>{{ _('Watch live, let people in, then grade written answers.') }}</span></li>
+</ol></div>
+</div>
+</section>
 
-<section class="band bg-accent-soft border-t-[4px] border-solid border-t-purple border-b-[4px] border-b-purple pt-[48px] px-[40px] pb-[56px] mb-[56px] max-[1000px]:pt-[40px] max-[1000px]:px-[20px] max-[1000px]:pb-[48px] max-[600px]:pt-[32px] max-[600px]:px-[16px] max-[600px]:pb-[40px] max-[600px]:mb-[40px] border-r-0 border-l-0"><div class="split grid max-[1000px]:grid-cols-1 grid-cols-[1fr_1fr] gap-[48px] items-center"><div><h2 class="text-[2.75rem] max-[600px]:text-[2.125rem] text-accent">{{ _('CODE QUESTIONS, TOO') }}</h2><p class="text-[1.375rem] leading-[1.55] mt-[14px] mx-0 mb-[24px]">{{ _('Programming courses include code questions: write the program, and it is checked against the expected output.') }}</p>{% if not g.user %}<a class="btn" href="{{ url_for('auth.login') }}">{{ _('START LEARNING »') }}</a>{% endif %}</div><section class="border-[2px] border-solid border-ink shadow-[6px_6px_0_var(--purple)] my-[18px] mx-0" aria-label="{{ _('Example code question') }}"><div class="d flex justify-between items-center bg-ink text-bg py-[6px] px-[12px]"><span>{{ _('Example · JavaScript') }}</span></div><pre class="mono m-0 py-[14px] px-[18px] bg-code">const numbers = [1, 2, 3, 4, 5];
-console.log(numbers.map(n =&gt; n * 2));</pre><p class="lab pt-[8px] px-[18px] pb-0 text-[0.8125rem]">{{ _('EXPECTED OUTPUT') }}</p><p class="mono pt-0 px-[18px] pb-[12px]">[2,4,6,8,10]</p></section></div></section>
+<section aria-labelledby="faq" class="home-sec" id="faq">
+{{ sec_head(_('FAQ'), _('QUESTIONS PEOPLE ASK'), 'faq-title') }}
+<div class="faq">
+{% for q, a in [
+  (_('Who is this platform for?'), _('Students of the courses listed above. It follows the HND syllabus.')),
+  (_('Do I need an account to sit an exam?'), _('No. With a join code from your lecturer you can sit it as a guest and get your result by email. An account keeps your results and earns you exp.')),
+  (_('What is the difference between exp and Xexp?'), _('Exp comes from everything you do and raises your level. Xexp moves your rank, from %(low)s to %(high)s. The leaderboard is sorted by rank.', low=ranks[0] ~ '1', high=ranks[-1] ~ '5')),
+  (_('What is recorded during an exam?'), _('Leaving the exam page, leaving full screen, copying and pasting are recorded with the time, and the supervisor sees them. Before some exams you film your room for a few seconds: only the lecturer and admins can watch that video.')),
+  (_('What happens if my connection drops?'), _('Your answers are saved while you work. Open the exam again before the time runs out to carry on.')),
+  (_('Who can see my profile and marks?'), _('Your public profile shows your name, rank, level and badges, and you can hide yourself from the leaderboard. Your email, marks and answers stay private.')),
+  (_('Will it be used for CA?'), _('That is the plan, so it is worth getting used to the platform now.')),
+  (_('Do I need to install anything?'), _('No. Everything runs in your browser.')),
+  (_('I teach a course. How do I get a lecturer account?'), _('Choose "lecturer" when you sign up. Your request is checked before you can create exams.')),
+] %}<details{% if loop.first %} open{% endif %}><summary>{{ icon('plus') }}<span>{{ q }}</span></summary><p>{{ a }}</p></details>{% endfor %}
+</div>
+</section>
 
-<section class="section" id="faq"><h2>{{ _('QUESTIONS?') }}</h2><div class="flex flex-col gap-[16px] max-w-[900px]">
-<details class="border-[2px] border-solid border-ink bg-bg py-[16px] px-[20px]"><summary class="d text-[1.5rem] cursor-pointer">{{ _('Who is this platform for?') }}</summary><p class="text-[1.1875rem] leading-[1.55] mt-[10px]">{{ _('Students of the courses listed above. It follows the HND syllabus.') }}</p></details>
-<details class="border-[2px] border-solid border-ink bg-bg py-[16px] px-[20px]"><summary class="d text-[1.5rem] cursor-pointer">{{ _('Will it be used for CA?') }}</summary><p class="text-[1.1875rem] leading-[1.55] mt-[10px]">{{ _('That is the plan, so it is worth getting used to the platform now.') }}</p></details>
-<details class="border-[2px] border-solid border-ink bg-bg py-[16px] px-[20px]"><summary class="d text-[1.5rem] cursor-pointer">{{ _('Do I need to install anything?') }}</summary><p class="text-[1.1875rem] leading-[1.55] mt-[10px]">{{ _('No. Everything runs in your browser.') }}</p></details>
-<details class="border-[2px] border-solid border-ink bg-bg py-[16px] px-[20px]"><summary class="d text-[1.5rem] cursor-pointer">{{ _('I teach a course. How do I get a lecturer account?') }}</summary><p class="text-[1.1875rem] leading-[1.55] mt-[10px]"><a class="text-accent underline" href="{{ url_for('auth.login') }}">{{ _('Request a lecturer account') }}</a>{{ _('. It is checked before you can create exams.') }}</p></details>
-</div></section>
+<section class="card home-cta" aria-labelledby="cta">
+<div class="grow"><h2 id="cta">{{ _('READY TO LEVEL UP?') }}</h2><p class="text-muted">{{ _('Make an account in a minute, or join an exam with your code.') }}</p></div>
+<div class="row gap-[12px]">{% if g.user %}<a class="btn" href="{{ url_for('learn.dashboard') }}">{{ _('Go to my lobby') }} {{ icon('arrow') }}</a>{% else %}<a class="btn" href="{{ url_for('auth.register') }}">{{ _('Create my account') }} {{ icon('arrow') }}</a>{% endif %}<a class="btn o" href="{{ url_for('join.join') }}">{{ icon('key') }} {{ _('Join with a code') }}</a></div>
+</section>
+
+</div>
 {% endblock %}
