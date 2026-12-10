@@ -22,7 +22,7 @@
 </form>
 <p class="muted">{{ ngettext('%(num)s question', '%(num)s questions', page.total) }}{% if page.pages > 1 %} · {{ _('page %(page)s of %(pages)s', page=page.page, pages=page.pages) }}{% endif %}</p>
 {% if questions %}<div class="card py-[8px] px-[24px]"><ul class="list">
-{% for q in questions %}<li><span class="flex-1 min-w-[260px]"><a class="text-[1.125rem] underline" href="{{ url_for('studio_tests.edit_question', question_id=q.id) }}">{{ q.body_md.split('\n')[0][:110] }}</a><br>
+{% for q in questions %}<li><span class="flex-1 min-w-[260px]"><a class="text-[0.9375rem] underline" href="{{ url_for('studio_tests.edit_question', question_id=q.id) }}">{{ q.body_md.split('\n')[0][:110] }}</a><br>
 <span class="row gap-[6px] mt-[4px] text-[0.9rem]"><span class="tag g">{{ {'mcq': _('MCQ'), 'short_answer': _('SHORT'), 'essay': _('ESSAY'), 'code': _('CODE')}[q.type.value] }}</span>
 {% if q.subject_id %}<span class="tag g">{{ subject_names.get(q.subject_id, '') }}</span>{% endif %}{% if q.paper_id %}<span class="tag g">{{ paper_names.get(q.paper_id, '') }}{% if q.section %} · {{ q.section }}{% endif %}</span>{% endif %}{% if q.exam_year %}<span class="tag g">{{ q.exam_year }}</span>{% endif %}
 {% if q.source != 'lecturer' %}<span class="tag">{{ {'past_paper': _('PAST PAPER'), 'ai_draft': _('AI DRAFT')}[q.source] }}</span>{% endif %}

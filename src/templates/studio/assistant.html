@@ -11,7 +11,7 @@
 {% set first = ai.default if ai.default in ai.connected else (ai.connected|list)[0] %}
 <div class="card max-w-[900px]" id="assistant" data-url="{{ url_for('studio.assistant_send') }}" data-csrf="{{ csrf_token() }}">
 <div id="chat" class="grid gap-[14px] mb-[18px]" aria-live="polite">
-<div class="muted text-[1.05rem]">
+<div class="muted text-[0.9375rem]">
 <p class="m-0 mb-[6px]">{{ _('For example:') }}</p>
 <ul class="m-0 pl-[22px]">
 <li><button type="button" class="example underline text-left bg-transparent border-0 p-0 cursor-pointer text-[inherit] font-[inherit]">{{ _('Make a 10-question exam from my note on recursion, for next Monday at 9:00, 45 minutes.') }}</button></li>

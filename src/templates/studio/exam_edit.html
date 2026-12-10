@@ -14,15 +14,15 @@
 <form method="post" class="inline-form">{{ csrf_field() }}{% if exam.published %}<button class="btn s ghost" name="action" value="unpublish">{{ _('UNPUBLISH') if direct else _('HIDE') }}</button>{% elif not direct and exam.review_status == 'pending' %}<button class="btn s ghost" name="action" value="unpublish">{{ _('WITHDRAW FROM REVIEW') }}</button>{% else %}<button class="btn s" name="action" value="publish">{{ 'PUBLISH EXAM »' if direct else 'SUBMIT FOR REVIEW »' }}</button>{% endif %}</form></div>{% endif %}
 </div>
 </section>
-{% if not exam and not course %}<section class="section pt-0 pb-[16px]"><p class="muted text-[1.0625rem] max-w-[760px]">{{ _('An exam on its own, for your students: not part of any course. After you publish it, switch on its code below; students (with or without an account) join it from') }} <strong>{{ _('Join an exam') }}</strong>.</p></section>
+{% if not exam and not course %}<section class="section pt-0 pb-[16px]"><p class="muted text-[0.9375rem] max-w-[760px]">{{ _('An exam on its own, for your students: not part of any course. After you publish it, switch on its code below; students (with or without an account) join it from') }} <strong>{{ _('Join an exam') }}</strong>.</p></section>
 {% elif not exam %}<section class="section pt-0 pb-[16px]"><nav class="seg max-w-[640px]" aria-label="{{ _('Exam type') }}"><a href="{{ url_for('studio_tests.new_exam', course_id=course.id, kind='scheduled') }}"{% if kind.value == 'scheduled' %} aria-current="page"{% endif %}>{{ _('SCHEDULED') }}</a><a href="{{ url_for('studio_tests.new_exam', course_id=course.id, kind='system') }}"{% if kind.value == 'system' %} aria-current="page"{% endif %}>{{ _('PRACTICE (SYSTEM)') }}</a></nav>
-<p class="muted mt-[8px] text-[1.0625rem]">{{ _('One attempt, open between two dates, with the questions you pick. You publish it yourself.') if kind.value == 'scheduled' else _('Open to everyone any time, questions drawn at random from the chosen topics, retakes allowed. An admin reviews it before it is published.') }}</p></section>{% endif %}
+<p class="muted mt-[8px] text-[0.9375rem]">{{ _('One attempt, open between two dates, with the questions you pick. You publish it yourself.') if kind.value == 'scheduled' else _('Open to everyone any time, questions drawn at random from the chosen topics, retakes allowed. An admin reviews it before it is published.') }}</p></section>{% endif %}
 <form method="post" class="section pt-0" novalidate>
 {{ csrf_field() }}<input type="hidden" name="kind" value="{{ kind.value }}">
 {% if error %}<p class="alert mb-[16px]" role="alert">{{ _('Not saved: %(error)s', error=error) }}</p>{% endif %}
 <div class="split grid max-[1000px]:grid-cols-1 grid-cols-[1fr_2fr] gap-[28px] items-start">
 <div class="card form">
-<h2 class="text-[1.5rem] text-accent m-0">{{ _('DETAILS') }}</h2>
+<h2 class="text-[1.0625rem] text-accent m-0">{{ _('DETAILS') }}</h2>
 {% with name="title", label=_("TITLE"), maxlength=200, values={'title': f.get('title', exam.title if exam else '')} %}{% include "auth/_field.html" %}{% endwith %}
 {% if kind.value == 'scheduled' %}
 <div class="field"><label class="lab" for="o">{{ _('OPENS (%(tzname)s)', tzname=tzname) }}</label><input class="input w-full" id="o" type="datetime-local" name="opens_at" value="{{ f.get('opens_at', to_local(exam.opens_at) if exam else '') }}"></div>
@@ -37,26 +37,26 @@
 {% if kind.value == 'scheduled' %}<p class="muted text-[1rem] m-0" id="m-help">{{ _('Attempts each student may make (1 to 10), each a full new attempt within the opening times. Their best score counts.') }}</p>{% endif %}
 {% if acting_as('admin') %}<p class="muted text-[1rem] m-0">{{ _('Students who already took the exam get their exp and Xexp when you set it.') }}</p>
 {% else %}<p class="muted text-[1rem] m-0" id="px-help">{{ _('An admin sets the exp and Xexp this exam gives; you can propose an amount. Students who take it before then receive them once it is set.') }}{% if exam and exam.exp_set_at %} {{ _('Set to %(n)s exp.', n=exam.max_exp) }}{% endif %}</p>{% endif %}
-<label class="check text-[1.125rem]"><input type="checkbox" name="shuffle_questions"{% if (f.get('shuffle_questions') if f else (exam.shuffle_questions if exam else True)) %} checked{% endif %}>{{ _('Shuffle questions') }}</label>
-<label class="check text-[1.125rem]"><input type="checkbox" name="shuffle_options"{% if (f.get('shuffle_options') if f else (exam.shuffle_options if exam else True)) %} checked{% endif %}>{{ _('Shuffle answers') }}</label>
+<label class="check text-[0.9375rem]"><input type="checkbox" name="shuffle_questions"{% if (f.get('shuffle_questions') if f else (exam.shuffle_questions if exam else True)) %} checked{% endif %}>{{ _('Shuffle questions') }}</label>
+<label class="check text-[0.9375rem]"><input type="checkbox" name="shuffle_options"{% if (f.get('shuffle_options') if f else (exam.shuffle_options if exam else True)) %} checked{% endif %}>{{ _('Shuffle answers') }}</label>
 <button class="btn btn-block" type="submit" name="action" value="save">{{ _('SAVE') if exam else _('CREATE DRAFT') }} »</button>
 {% if exam %}<button class="btn danger xs" type="submit" name="action" value="delete" onclick="return confirm('{{ _("Delete this exam and every attempt at it?") }}')">{{ _('DELETE EXAM') }}</button>{% endif %}
 </div>
 <div class="card" id="questions">
 {% if kind.value == 'scheduled' %}
-<h2 class="text-[1.5rem] text-accent mt-0 mx-0 mb-[6px]">{{ _('QUESTIONS') }}</h2>
+<h2 class="text-[1.0625rem] text-accent mt-0 mx-0 mb-[6px]">{{ _('QUESTIONS') }}</h2>
 <p class="muted text-[1rem] mb-[10px]">{{ _("Tick the questions of the exam. Leave points empty to use the question's own.") }}</p>
 {% if bank %}<ul class="list">{% for q in bank %}{% set on = q.id in chosen or (q.id|string) in request.form.getlist('question_ids') %}
-<li><label class="check flex-1 min-w-[260px] text-[1.125rem]"><input type="checkbox" name="question_ids" value="{{ q.id }}"{% if on %} checked{% endif %}><span>{{ q.body_md.split('\n')[0][:100] }} <span class="muted text-[0.9375rem]">· {{ q.type.value.replace('_', ' ') }}</span></span></label>
+<li><label class="check flex-1 min-w-[260px] text-[0.9375rem]"><input type="checkbox" name="question_ids" value="{{ q.id }}"{% if on %} checked{% endif %}><span>{{ q.body_md.split('\n')[0][:100] }} <span class="muted text-[0.9375rem]">· {{ q.type.value.replace('_', ' ') }}</span></span></label>
 <span class="row"><label class="sr-only" for="p{{ q.id }}">{{ _('Points') }}</label><input class="input w-[90px]" id="p{{ q.id }}" name="points_{{ q.id }}" value="{{ '%g' % chosen[q.id] if chosen.get(q.id) else '' }}" placeholder="{{ '%g' % q.points }} pt"><a class="btn xs ghost" href="{{ url_for('studio_tests.edit_question', question_id=q.id, add_to=('exam:' ~ exam.id) if exam else '') }}">{{ _('EDIT') }}</a></span></li>{% endfor %}</ul>
 {% else %}<p class="empty">{{ _('The question bank is empty.') }}</p>{% endif %}
 {% if exam %}<div class="row mt-[14px]">{% for t, label in [('mcq', _('MULTIPLE CHOICE')), ('short_answer', _('SHORT ANSWER')), ('essay', _('ESSAY')), ('code', _('CODE'))] %}<a class="btn xs ghost" href="{{ (url_for('studio_tests.new_question', course_id=course.id, type=t, add_to='exam:' ~ exam.id) if course else url_for('studio_tests.new_free_question', type=t, add_to='exam:' ~ exam.id)) }}">{{ _('+ NEW %(label)s', label=label) }}</a>{% endfor %}</div>
 {% elif course %}<p class="muted mt-[12px]"><a class="underline" href="{{ url_for('studio_tests.bank', course_id=course.id) }}">{{ _('Add questions to the bank') }}</a> {{ _('first if it is empty.') }}</p>{% else %}<p class="muted mt-[12px]">{{ _('Write its questions first; you come back here after each one.') }}</p>
 <div class="row mt-[8px]">{% for t, label in [('mcq', _('MULTIPLE CHOICE')), ('short_answer', _('SHORT ANSWER')), ('essay', _('ESSAY')), ('code', _('CODE'))] %}<a class="btn xs ghost" href="{{ url_for('studio_tests.new_free_question', type=t, add_to='new-exam') }}">{{ _('+ NEW %(label)s', label=label) }}</a>{% endfor %}</div>{% endif %}
 {% else %}
-<h2 class="text-[1.5rem] text-accent mt-0 mx-0 mb-[6px]">{{ _('TOPICS') }}</h2>
+<h2 class="text-[1.0625rem] text-accent mt-0 mx-0 mb-[6px]">{{ _('TOPICS') }}</h2>
 <p class="muted text-[1rem] mb-[10px]">{{ _('Each attempt draws its questions at random from the active questions of these topics.') }}</p>
-{% for t in topics %}<label class="check text-[1.1875rem]"><input type="checkbox" name="topic_ids" value="{{ t.id }}"{% if t.id in chosen_topics or (t.id|string) in request.form.getlist('topic_ids') %} checked{% endif %}>{{ t.title }}</label>{% else %}<p class="empty">{{ _('Add topics to the course first.') }}</p>{% endfor %}
+{% for t in topics %}<label class="check text-[1rem]"><input type="checkbox" name="topic_ids" value="{{ t.id }}"{% if t.id in chosen_topics or (t.id|string) in request.form.getlist('topic_ids') %} checked{% endif %}>{{ t.title }}</label>{% else %}<p class="empty">{{ _('Add topics to the course first.') }}</p>{% endfor %}
 {% endif %}
 </div>
 </div>
@@ -64,14 +64,14 @@
 {% if exam and kind.value == 'scheduled' %}
 <section class="section pt-0" id="join">
 <form method="post" class="card form max-w-[980px]" novalidate>{{ csrf_field() }}
-<h2 class="text-[1.5rem] text-accent m-0">{{ _('JOIN WITH A CODE') }}</h2>
+<h2 class="text-[1.0625rem] text-accent m-0">{{ _('JOIN WITH A CODE') }}</h2>
 <p class="muted text-[1rem] m-0">{{ _('Students type the code in') }} <strong>{{ _('Join an exam') }}</strong>{{ _('. Without an account they give their name and email, and we email them the link to the exam; they get their result by email and earn no exp.') }}</p>
 {% if exam.join_code %}<div class="row gap-[18px] items-center"><span class="[font:700_2.2rem_ui-monospace,Menlo,monospace] tracking-[.12em] text-accent">{{ join_code }}</span>
 {% if exam.join_enabled %}<span class="tag ok">{{ _('ON') }}</span>{% else %}<span class="tag g">{{ _('OFF') }}</span>{% endif %}
 <button class="btn xs ghost" type="submit" name="action" value="new_code" onclick="return confirm('{{ _("Make a new code? The old one stops working.") }}')">{{ _('NEW CODE') }}</button></div>
 {% if join_url %}<p class="muted text-[0.95rem] m-0">{{ _('Link:') }} <code>{{ join_url }}</code></p>{% endif %}{% endif %}
 {% if not exam.published %}<p class="muted m-0">{{ _('Publish the exam first: the code only works for published exams.') }}</p>{% endif %}
-<label class="check text-[1.125rem]"><input type="checkbox" name="join_enabled"{% if exam.join_enabled %} checked{% endif %}>{{ _('The code works (switch it off to stop new people joining)') }}</label>
+<label class="check text-[0.9375rem]"><input type="checkbox" name="join_enabled"{% if exam.join_enabled %} checked{% endif %}>{{ _('The code works (switch it off to stop new people joining)') }}</label>
 <fieldset class="[border:0] p-0 m-0"><legend class="lab">{{ _('WHO CAN JOIN') }}</legend>
 <label class="check"><input type="radio" name="join_mode" value="anyone"{% if exam.join_mode != 'list' %} checked{% endif %}>{{ _('Anyone with the code') }}</label>
 <label class="check"><input type="radio" name="join_mode" value="list"{% if exam.join_mode == 'list' %} checked{% endif %}>{{ _('Only the emails on the class list') }}</label></fieldset>
@@ -87,7 +87,7 @@
 </form>
 {% if admin_view and kind.value == 'scheduled' %}
 <div class="card form max-w-[980px] mt-[24px]" id="reopen">
-<h2 class="text-[1.5rem] text-accent m-0">{{ _('REOPEN (ADMIN)') }}</h2>
+<h2 class="text-[1.0625rem] text-accent m-0">{{ _('REOPEN (ADMIN)') }}</h2>
 <p class="muted text-[1rem] m-0">{{ _('Let everyone sit it again with a new closing time, or give chosen people more attempts until a closing time of their own. The best score counts.') }}{% if exam.closes_at and exam.closes_at < now %} <strong>{{ _('This exam closed %(value)s.', value=(exam.closes_at|datetimeformat('d MMM y, HH:mm'))) }}</strong>{% endif %}</p>
 <form method="post" class="row gap-[10px] items-end">{{ csrf_field() }}
 <div class="field"><label class="lab" for="ro-closes">{{ _('EVERYONE: CLOSES (%(tzname)s)', tzname=tzname) }}</label><input class="input" id="ro-closes" type="datetime-local" name="closes_at" required></div>
@@ -98,7 +98,7 @@
 <div class="field"><label class="lab" for="ext-extra">{{ _('EXTRA ATTEMPTS') }}</label><input class="input w-[90px]" id="ext-extra" type="number" min="0" max="10" name="extra_attempts" value="1"></div>
 <div class="field"><label class="lab" for="ext-closes">{{ _('UNTIL (%(tzname)s)', tzname=tzname) }}</label><input class="input" id="ext-closes" type="datetime-local" name="closes_at" required></div>
 <button class="btn s" type="submit" name="action" value="extend">{{ _('REOPEN FOR THEM') }}</button></form>
-{% if extensions %}<ul class="list-none p-0 m-0">{% for x in extensions %}<li class="row justify-between gap-[12px] py-[6px] border-t-[2px] border-solid border-t-line border-r-0 border-b-0 border-l-0"><span>{{ x.student or x.guest or '' }} <span class="muted">{{ x.email }}</span> · {{ _('+%(n)s attempt(s) until %(value)s', n=x.extra_attempts, value=(x.closes_at|datetimeformat('d MMM y, HH:mm'))) }}</span>
+{% if extensions %}<ul class="list-none p-0 m-0">{% for x in extensions %}<li class="row justify-between gap-[12px] py-[6px] border-t-[1px] border-solid border-t-line border-r-0 border-b-0 border-l-0"><span>{{ x.student or x.guest or '' }} <span class="muted">{{ x.email }}</span> · {{ _('+%(n)s attempt(s) until %(value)s', n=x.extra_attempts, value=(x.closes_at|datetimeformat('d MMM y, HH:mm'))) }}</span>
 <form method="post" class="inline-form">{{ csrf_field() }}<input type="hidden" name="email" value="{{ x.email }}"><button class="btn xs danger" type="submit" name="action" value="unextend">{{ _('REMOVE') }}</button></form></li>{% endfor %}</ul>{% endif %}
 </div>
 {% endif %}
@@ -108,9 +108,9 @@
 {% for c in all_courses %}<option value="{{ c.id }}"{% if exam.course_id == c.id %} selected{% endif %}>{{ c.code }} · {{ c.title }}</option>{% endfor %}</select></div>
 <button class="btn s o" type="submit" name="action" value="move">{{ _('MOVE') }}</button></form>{% endif %}
 <div class="card form max-w-[980px] mt-[24px]" id="supervisors">
-<h2 class="text-[1.5rem] text-accent m-0">{{ _('SUPERVISORS') }}</h2>
+<h2 class="text-[1.0625rem] text-accent m-0">{{ _('SUPERVISORS') }}</h2>
 <p class="muted text-[1rem] m-0">{{ _('People who help you watch this exam. They see the Results page live, can watch or listen to a student, end an attempt, and use the waiting room. They cannot change the exam, grade, export or email results.') }}</p>
-{% if supervisors %}<ul class="list-none p-0 m-0">{% for p in supervisors %}<li class="row justify-between gap-[12px] py-[6px] border-t-[2px] border-solid border-t-line border-r-0 border-b-0 border-l-0"><span>{{ p.name }} <span class="muted">{{ p.email }}</span></span>
+{% if supervisors %}<ul class="list-none p-0 m-0">{% for p in supervisors %}<li class="row justify-between gap-[12px] py-[6px] border-t-[1px] border-solid border-t-line border-r-0 border-b-0 border-l-0"><span>{{ p.name }} <span class="muted">{{ p.email }}</span></span>
 <form method="post" class="inline-form">{{ csrf_field() }}<input type="hidden" name="user_id" value="{{ p.id }}"><button class="btn xs danger" type="submit" name="action" value="remove_supervisor" onclick="return confirm('{{ _("Remove this supervisor?") }}')">{{ _('REMOVE') }}</button></form></li>{% endfor %}</ul>
 {% else %}<p class="m-0">{{ _('Nobody yet: only you supervise this exam.') }}</p>{% endif %}
 <form method="post" class="row gap-[12px] items-end" novalidate>{{ csrf_field() }}

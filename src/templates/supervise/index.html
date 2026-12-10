@@ -7,7 +7,7 @@
 </section>
 <section class="section pt-[8px]">
 {% for e in exams %}<div class="card mb-[16px]"><div class="row justify-between">
-<div><h2 class="text-[1.5rem] text-accent m-0">{{ e.title }}</h2>
+<div><h2 class="text-[1.0625rem] text-accent m-0">{{ e.title }}</h2>
 <p class="muted m-0">{% if e.course_code %}{{ e.course_code }} · {% endif %}{% if e.lecturer %}{{ _('by %(name)s', name=e.lecturer) }} · {% endif %}{% if e.opens_at %}{{ e.opens_at|datetimeformat('d MMM y, HH:mm') }}{% if e.closes_at %} – {{ e.closes_at|datetimeformat('HH:mm') }}{% endif %}{% endif %}{% if e.duration_minutes %} · {{ _('%(n)s min', n=e.duration_minutes) }}{% endif %}</p></div>
 <a class="btn s" href="{{ url_for('studio_tests.exam_results', exam_id=e.id) }}">{{ _('OPEN RESULTS »') }}</a></div></div>
 {% else %}<p class="empty">{{ _('No lecturer has added you as a supervisor yet.') }}</p>{% endfor %}

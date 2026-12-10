@@ -805,3 +805,4 @@ body.game .home-cta{border-color:#f8d981;box-shadow:4px 4px 0 #f8d981}
 .topbar{padding:10px 24px;align-items:center}
 .topbar svg{width:34px;height:32px}
 .topbar .back{font:600 .875rem var(--font-ui);color:var(--accent-text)}
+.thead-calm th{font:500 .6875rem/1.4 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);background:transparent}

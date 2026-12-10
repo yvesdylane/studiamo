@@ -11,7 +11,7 @@
 <div class="card"><div class="prose max-w-none">{{ record.html|safe }}</div></div>
 <form class="card form sticky top-[calc(var(--header-h)_+_12px)]" method="post" novalidate>
 {{ csrf_field() }}
-<h2 class="text-[1.5rem] text-accent m-0">{{ _('POINTS') }}</h2>
+<h2 class="text-[1.0625rem] text-accent m-0">{{ _('POINTS') }}</h2>
 {% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
 {% if pending %}
 {% for qid in pending %}<div class="row"><label class="lab flex-1" for="p{{ qid }}">{{ _('QUESTION ID %(qid)s', qid=qid) }}{% if qid in suggested %}<br><span class="muted normal-case">{{ _('suggested: %(value)s', value='%g' % suggested[qid]) }}</span>{% endif %}</label><input class="input w-[100px]" id="p{{ qid }}" name="points_{{ qid }}" value="{{ request.form.get('points_' ~ qid, ('%g' % suggested[qid]) if qid in suggested else '') }}" inputmode="decimal" required></div>{% endfor %}
