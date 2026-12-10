@@ -806,3 +806,21 @@ body.game .home-cta{border-color:#f8d981;box-shadow:4px 4px 0 #f8d981}
 .topbar svg{width:34px;height:32px}
 .topbar .back{font:600 .875rem var(--font-ui);color:var(--accent-text)}
 .thead-calm th{font:500 .6875rem/1.4 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);background:transparent}
+
+/* ---------- one side spacing for every page (#72) ---------- */
+:root{--gutter:20px}
+.wrap{padding:20px var(--gutter) 0}
+.section{padding:0 var(--gutter) 40px}
+.lobby-hero{padding:20px var(--gutter) 8px}
+.bar{padding:10px var(--gutter)}
+.topbar{padding:10px var(--gutter)}
+.flash{margin:14px var(--gutter) 0}
+.shell{max-width:1600px}
+.sidenav{flex-basis:220px;padding:18px 8px 24px 12px}
+.home{padding:36px var(--gutter) 24px}
+.auth{padding:32px var(--gutter) 48px}
+.reader{padding:14px var(--gutter) 0}
+.footer .cols{padding:32px var(--gutter) 24px}
+.footer .base{padding:14px var(--gutter) 20px}
+@media (max-width:1000px){.lobby-hero,.lobby-two{padding-left:var(--gutter);padding-right:var(--gutter)}}
+@media (max-width:600px){:root{--gutter:16px}}
