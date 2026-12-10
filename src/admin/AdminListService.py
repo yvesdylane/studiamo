@@ -108,3 +108,8 @@ class AdminListService:
 
     def courses(self) -> list[dict]:
         return self._db.fetch_all("select id, code, title from courses order by code")
+
+    def topics(self) -> list[dict]:
+        """Every topic, with its course, for moving a note."""
+        return self._db.fetch_all("""select t.id, t.title, c.id as course_id, c.code as course_code, c.title as course_title
+                                       from course_topics t join courses c on c.id = t.course_id order by c.code, t.position, t.id""")

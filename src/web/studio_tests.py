@@ -567,6 +567,15 @@ def edit_exam(exam_id: int):
                                       guest_results=request.form.get("guest_results", "graded"), emails=emails,
                                       entry_check=request.form.get("entry_check") == "on")
                 flash(_("Join settings saved."))
+            elif action == "move":
+                if not deps.is_admin():
+                    abort(404)
+                target = request.form.get("course_id", "")
+                moved = deps.exams().move_to_course(exam_id, int(target) if target.isdigit() else None)
+                if moved.course_id is None and not moved.join_code:
+                    deps.exams().new_code(exam_id)
+                flash(_("Exam moved. Its attempts and marks went with it.") if moved.course_id
+                      else _("The exam is now on its own: students join it with its code."))
             elif action == "add_supervisor":
                 added = deps.supervisors().add(exam_id, request.form.get("supervisor_email", ""), g.user.id)
                 if added["new"]:
@@ -617,6 +626,12 @@ def _tell_supervisor(exam, person: dict) -> None:
         current_app.logger.warning("could not email the new supervisor", exc_info=True)
 
 
+def _all_courses() -> list[dict]:
+    from src.admin.AdminListService import AdminListService
+
+    return AdminListService(deps.db()).courses()
+
+
 def _exam_page(course, exam, kind, error):
     if course is not None:
         bank = deps.questions().list(course_id=course.id, active_only=True, limit=100)
@@ -634,6 +649,7 @@ def _exam_page(course, exam, kind, error):
         pool=deps.exams().pool_size(exam.id) if exam else None,
         allowed_emails=deps.exams().allowed_emails(exam.id) if exam else [],
         supervisors=deps.supervisors().list(exam.id) if exam else [],
+        all_courses=_all_courses() if exam and deps.is_admin() else [],
         join_code=deps.exams().display_code(exam.join_code) if exam else "",
         join_url=url_for("join.join", code=deps.exams().display_code(exam.join_code), _external=True) if exam and exam.join_code else "",
     ), (400 if error else 200)

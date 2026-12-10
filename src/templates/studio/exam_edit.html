@@ -85,6 +85,11 @@
 {% if exam.entry_check %}<p class="m-0"><a class="underline text-accent" href="{{ url_for('entry_check.waiting_room', exam_id=exam.id) }}">{{ _('Open the waiting room »') }}</a></p>{% endif %}</fieldset>
 <button class="btn self-start" type="submit" name="action" value="join">{{ _('SAVE JOIN SETTINGS »') }}</button>
 </form>
+{% if all_courses and kind.value == 'scheduled' %}<form method="post" class="card row gap-[10px] items-end max-w-[980px] mt-[24px]" id="move">{{ csrf_field() }}
+<div class="field flex-1 min-w-[280px]"><label class="lab" for="move-course">{{ _('MOVE THIS EXAM TO (ADMIN)') }}</label><select class="input w-full" id="move-course" name="course_id">
+<option value=""{% if not exam.course_id %} selected{% endif %}>{{ _('No course: on its own, joined with its code') }}</option>
+{% for c in all_courses %}<option value="{{ c.id }}"{% if exam.course_id == c.id %} selected{% endif %}>{{ c.code }} · {{ c.title }}</option>{% endfor %}</select></div>
+<button class="btn s o" type="submit" name="action" value="move">{{ _('MOVE') }}</button></form>{% endif %}
 <div class="card form max-w-[980px] mt-[24px]" id="supervisors">
 <h2 class="text-[1.5rem] text-accent m-0">{{ _('SUPERVISORS') }}</h2>
 <p class="muted text-[1rem] m-0">{{ _('People who help you watch this exam. They see the Results page live, can watch or listen to a student, end an attempt, and use the waiting room. They cannot change the exam, grade, export or email results.') }}</p>

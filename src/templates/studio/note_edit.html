@@ -87,6 +87,10 @@
 </div>
 </div>
 </form>
+{% if all_topics %}<form class="card row gap-[10px] items-end mt-[20px]" method="post" action="{{ url_for('studio.move_note_to', note_id=note.id) }}">{{ csrf_field() }}
+<div class="field flex-1 min-w-[280px]"><label class="lab" for="move-topic">{{ _('MOVE THIS NOTE TO (ADMIN)') }}</label><select class="input w-full" id="move-topic" name="topic_id">
+{% for course_code, items in all_topics|groupby('course_code') %}<optgroup label="{{ course_code }} · {{ items[0].course_title }}">{% for t in items %}<option value="{{ t.id }}"{% if t.id == note.topic_id %} selected{% endif %}>{{ t.title }}</option>{% endfor %}</optgroup>{% endfor %}</select></div>
+<button class="btn s o" type="submit">{{ _('MOVE') }}</button></form>{% endif %}
 <script src="{{ url_for('static', filename='js/smd.js') }}"></script>
 <script src="{{ url_for('static', filename='js/note-editor.js') }}"></script>
 {% endblock %}
