@@ -24,7 +24,7 @@
 </div>
 <form class="card form" method="post" novalidate>
 {{ csrf_field() }}
-<h2 class="text-[1.625rem] text-accent m-0">{{ _('SETTINGS') }}</h2>
+<h2 class="text-[1.25rem] text-accent m-0">{{ _('SETTINGS') }}</h2>
 {% with name="title", label=_("TITLE"), maxlength=200, values={'title': ex.title} %}{% include "auth/_field.html" %}{% endwith %}
 <p class="row">{{ review_tag(ex) }}{% if not acting_as('admin') %}<span class="muted">{{ _('%(max_exp)s exp (set by an admin)', max_exp=ex.max_exp) }}</span>{% endif %}</p>
 {% if ex.review_status == 'rejected' and ex.review_comment %}<p class="alert" role="status"><strong>{{ _('Sent back:') }}</strong> {{ ex.review_comment }}</p>{% endif %}
@@ -33,7 +33,7 @@
 <label class="lab" for="decay">{{ _('RETRY ×') }}</label><input class="input w-[80px]" id="decay" name="retake_decay" value="{{ ex.retake_decay }}" title="{{ _('exp multiplier for each retry') }}"></div>
 <p class="muted text-[0.9375rem]">{{ _('Retry ×0.5: the 2nd attempt gives half the exp, the 3rd a quarter…') }}</p>
 <fieldset class="[border:0] p-0 m-0"><legend class="lab">{{ _('SHOW UNDER THESE NOTES') }}</legend>
-{% for n in notes %}<label class="check text-[1.0625rem]"><input type="checkbox" name="note_ids" value="{{ n.id }}"{% if n.id in attached %} checked{% endif %}>{{ n.title }}</label>{% else %}<p class="muted">{{ _('No notes in this course yet.') }}</p>{% endfor %}</fieldset>
+{% for n in notes %}<label class="check text-[0.9375rem]"><input type="checkbox" name="note_ids" value="{{ n.id }}"{% if n.id in attached %} checked{% endif %}>{{ n.title }}</label>{% else %}<p class="muted">{{ _('No notes in this course yet.') }}</p>{% endfor %}</fieldset>
 <button class="btn btn-block" name="action" value="save" type="submit">{{ _('SAVE »') }}</button>
 <button class="btn btn-block {{ 'ghost' if ex.published or ex.review_status == 'pending' else '' }}" name="action" value="publish" type="submit">{% if acting_as('admin') %}{{ _('UNPUBLISH') if ex.published else _('PUBLISH') }}{% elif ex.review_status == 'pending' %}{{ _('WITHDRAW FROM REVIEW') }}{% elif ex.published %}{{ _('HIDE FROM STUDENTS') }}{% else %}{{ _('SUBMIT FOR REVIEW »') }}{% endif %}</button>
 <button class="btn danger xs" name="action" value="delete" type="submit" onclick="return confirm('{{ _("Delete this exercise and its attempts?") }}')">{{ _('DELETE EXERCISE') }}</button>

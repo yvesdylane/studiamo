@@ -12,7 +12,7 @@
   main.page{padding-right:330px}
 }
 </style>
-<h2 id="supervise-panel-title" class="text-[1.3rem] text-accent m-0">{{ _('YOU SUPERVISE') }}</h2>
+<h2 id="supervise-panel-title" class="text-[1rem] text-accent m-0">{{ _('YOU SUPERVISE') }}</h2>
 {% for e in supervise_panel %}
 <div class="sp-item" data-opens="{{ e.opens_at.isoformat() if e.opens_at else '' }}" data-closes="{{ e.closes_at.isoformat() if e.closes_at else '' }}">
 <p class="m-0"><strong>{{ e.title }}</strong>{% if e.course_code %} <span class="muted">· {{ e.course_code }}</span>{% endif %}</p>

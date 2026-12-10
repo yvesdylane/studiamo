@@ -94,7 +94,7 @@
 })();
 </script>
 <div class="field"><label class="lab" for="expl">{{ _('EXPLANATION, SHOWN AFTER ANSWERING (OPTIONAL)') }}</label><textarea id="expl" name="explanation_md" class="src min-h-[100px]">{{ form.explanation_md or '' }}</textarea></div>
-<label class="check text-[1.125rem]"><input type="checkbox" name="is_active"{% if form.is_active is not defined or form.is_active %} checked{% endif %}>{{ _('Active (can be used in new exercises and exams)') }}</label>
+<label class="check text-[0.9375rem]"><input type="checkbox" name="is_active"{% if form.is_active is not defined or form.is_active %} checked{% endif %}>{{ _('Active (can be used in new exercises and exams)') }}</label>
 <input type="hidden" name="is_active_sent" value="1">
 <div class="row"><button class="btn" type="submit">{{ _('SAVE QUESTION »') }}</button><a class="underline" href="{{ url_for('studio_tests.bank', course_id=course.id) if course else url_for('studio.index') ~ '#my-exams' }}">{{ _('Cancel') }}</a></div>
 </div>
