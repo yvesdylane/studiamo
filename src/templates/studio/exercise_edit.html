@@ -28,7 +28,8 @@
 {% with name="title", label=_("TITLE"), maxlength=200, values={'title': ex.title} %}{% include "auth/_field.html" %}{% endwith %}
 <p class="row">{{ review_tag(ex) }}{% if not acting_as('admin') %}<span class="muted">{{ _('%(max_exp)s exp (set by an admin)', max_exp=ex.max_exp) }}</span>{% endif %}</p>
 {% if ex.review_status == 'rejected' and ex.review_comment %}<p class="alert" role="status"><strong>{{ _('Sent back:') }}</strong> {{ ex.review_comment }}</p>{% endif %}
-<div class="row">{% if acting_as('admin') %}<label class="lab" for="mx">{{ _('EXP') }}</label><input class="input w-[100px]" id="mx" name="max_exp" type="number" min="0" value="{{ ex.max_exp }}">{% endif %}
+<div class="row">{% if acting_as('admin') %}<label class="lab" for="mx">{{ _('EXP') }}</label><input class="input w-[100px]" id="mx" name="max_exp" type="number" min="0" value="{{ ex.max_exp }}">{% if ex.proposed_exp is not none %}<span class="muted">{{ _('the lecturer proposes %(n)s', n=ex.proposed_exp) }}</span>{% endif %}
+{% else %}<label class="lab" for="px">{{ _('PROPOSED EXP') }}</label><input class="input w-[100px]" id="px" name="proposed_exp" type="number" min="0" max="100000" value="{{ ex.proposed_exp if ex.proposed_exp is not none else '' }}" placeholder="{{ _('none') }}" title="{{ _('The exp you propose; an admin decides') }}">{% endif %}
 <label class="lab" for="decay">{{ _('RETRY ×') }}</label><input class="input w-[80px]" id="decay" name="retake_decay" value="{{ ex.retake_decay }}" title="{{ _('exp multiplier for each retry') }}"></div>
 <p class="muted text-[0.9375rem]">{{ _('Retry ×0.5: the 2nd attempt gives half the exp, the 3rd a quarter…') }}</p>
 <fieldset class="[border:0] p-0 m-0"><legend class="lab">{{ _('SHOW UNDER THESE NOTES') }}</legend>

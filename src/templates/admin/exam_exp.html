@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Exam exp') }} · {{ _('Admin') }}{% endblock %}
+{% block content %}
+{% from "partials/pager.html" import pager %}
+<section class="wrap">
+<p class="crumbs"><a href="{{ url_for('admin.index') }}">{{ _('ADMIN') }}</a> / {{ _('EXAM EXP') }}</p><h1 class="pagetitle">{{ _('EXAMS WAITING FOR THEIR EXP') }}</h1>
+<p class="lead2">{{ _('Lecturers cannot set the exp of their exams; they can propose an amount, shown here. Until you set it, an exam gives no exp or Xexp; when you set it, every student who already took it gets what their best score earns.') }}</p>
+{% include "partials/admin_menu.html" %}
+</section>
+<section class="section pt-[8px]">
+{% if page.items %}<div class="card"><ul class="list">
+{% for x in page.items %}<li><span class="flex-1 min-w-[280px]"><span class="tag g">{{ _('SCHEDULED') if x.kind == 'scheduled' else _('PRACTICE') }}</span>{% if not x.published %} <span class="tag draft">{{ _('DRAFT') }}</span>{% endif %} <a class="underline text-[1.1875rem] font-bold" href="{{ url_for('studio_tests.edit_exam', exam_id=x.id) }}">{{ x.title }}</a><br><span class="muted">{{ x.course_code or _('No course') }} · {{ x.author or '–' }} · {{ _('%(n)s student(s) took it', n=x.takers) }}{% if x.proposed_exp is not none %} · <strong>{{ _('the lecturer proposes %(n)s', n=x.proposed_exp) }}</strong>{% endif %}</span></span>
+<form class="inline-form" method="post" action="{{ url_for('admin.set_exam_exp', exam_id=x.id) }}">{{ csrf_field() }}<label class="sr-only" for="xe{{ x.id }}">{{ _('Exp for %(title)s', title=x.title) }}</label><input class="input w-[110px]" id="xe{{ x.id }}" name="max_exp" type="number" min="0" required value="{{ x.proposed_exp if x.proposed_exp is not none else default_exam_exp[x.kind] }}"><button class="btn xs" type="submit">{{ _('SET EXP') }}</button></form></li>{% endfor %}
+</ul></div>{{ pager(page) }}{% else %}<p class="empty">{{ _('Every exam has its exp.') }}</p>{% endif %}
+</section>
+{% endblock %}

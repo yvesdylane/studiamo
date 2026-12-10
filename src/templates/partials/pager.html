@@ -1,0 +1,11 @@
+{# pager(p, anchor): page links for a paging.Page; nothing when it all fits on one page. #}
+{% macro pager(p, anchor='') %}
+{% if p.total %}<p class="muted text-[0.95rem] mt-[16px] mb-[8px]">{{ _('%(first)s–%(last)s of %(total)s', first=p.first, last=p.last, total=p.total) }}</p>{% endif %}
+{% if p.pages > 1 %}
+<nav class="row gap-[6px] items-center mt-[14px]" aria-label="{{ _('Pages') }}">
+{% if p.page > 1 %}<a class="btn xs ghost" href="{{ p.url(p.page - 1, anchor) }}" rel="prev">{{ _('« PREVIOUS') }}</a>{% endif %}
+{% for n in p.numbers() %}{% if n is none %}<span class="muted" aria-hidden="true">…</span>{% elif n == p.page %}<span class="btn xs" aria-current="page">{{ n }}</span>{% else %}<a class="btn xs ghost" href="{{ p.url(n, anchor) }}" aria-label="{{ _('Page %(n)s', n=n) }}">{{ n }}</a>{% endif %}{% endfor %}
+{% if p.page < p.pages %}<a class="btn xs ghost" href="{{ p.url(p.page + 1, anchor) }}" rel="next">{{ _('NEXT »') }}</a>{% endif %}
+</nav>
+{% endif %}
+{% endmacro %}

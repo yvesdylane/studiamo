@@ -17,8 +17,8 @@
 <text class="[font:15px_var(--font-display)] fill-ink" x="{{ a.lx }}" y="{{ a.ly }}" text-anchor="{{ a.anchor }}">{{ a.label }}</text>
 <text class="[font:13px_var(--font-body)] fill-muted" x="{{ a.lx }}" y="{{ a.ly + 17 }}" text-anchor="{{ a.anchor }}">{{ ('%g' % a.value) ~ '%' if a.value is not none else _('not started') }}</text>
 {% endfor %}
-{% if rank_label %}<circle class="fill-purple stroke-bg stroke-w-[4]" cx="{{ g.cx }}" cy="{{ g.cy }}" r="25"></circle>
-<text class="[font:17px_var(--font-display)] fill-white" x="{{ g.cx }}" y="{{ g.cy + 6 }}" text-anchor="middle">{{ rank_label }}</text>{% endif %}
+{% if rank_label %}{% set rc = rank_colors(rank_label) %}<circle class="stroke-bg stroke-w-[4]" style="fill:{{ rc.bg }}" cx="{{ g.cx }}" cy="{{ g.cy }}" r="25"></circle>
+<text class="[font:17px_var(--font-display)]" style="fill:{{ rc.fg }}" x="{{ g.cx }}" y="{{ g.cy + 6 }}" text-anchor="middle">{{ rank_label }}</text>{% endif %}
 </svg>
 <details class="sg-table"><summary class="lab cursor-pointer">{{ _('SHOW AS TABLE') }}</summary>
 <table class="w-full border-collapse text-[0.95rem] mt-[8px]">

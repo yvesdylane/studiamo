@@ -70,13 +70,14 @@ def create_app() -> Flask:
     if os.getenv("AUTO_MIGRATE", "1") != "0":
         upgrade_database(db)
 
-    from src.web import account, admin, admin_catalog, appearance, auth, charts, entry_check, google, i18n, join, learn, mcp, media, pages, ratelimit, security, studio, studio_tests, supervise, tests, verify
+    from src.web import account, admin, admin_catalog, appearance, auth, charts, entry_check, google, i18n, join, learn, mcp, media, pages, rank_colors, ratelimit, security, studio, studio_tests, supervise, tests, verify
 
     i18n.init_app(app)
     security.init_app(app)
     ratelimit.init_app(app)        # after security: limits per account need g.user
     appearance.init_app(app)
     charts.init_app(app)
+    rank_colors.init_app(app)
     app.register_blueprint(pages.bp)
     app.register_blueprint(auth.bp)
     google.init_app(app)

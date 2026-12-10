@@ -257,7 +257,7 @@ class ProgressService:
         students took each (they get their exp when it is set)."""
         with self._db.session() as session:
             rows = session.execute(sa.text("""
-                select x.id, x.title, x.kind::text as kind, x.published,
+                select x.id, x.title, x.kind::text as kind, x.published, x.proposed_exp,
                        c.code as course_code, u.name as author,
                        (select count(*) from student_mark_for_exams m where m.exam_id = x.id) as takers
                   from exams x

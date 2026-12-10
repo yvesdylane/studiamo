@@ -122,8 +122,11 @@ def edit(kind: str, item_id: int | None = None):
 def bank():
     from src.content.StudiamoMarkdown import render
 
+    from src.web.paging import paged_list
+
     catalog = deps.catalog()
-    pending = deps.questions().get_many([q.id for q in catalog.pending_questions()])
+    page = paged_list([q.id for q in catalog.pending_questions()], per_page=20)
+    pending = deps.questions().get_many(page.items)
     subjects = {c.id: c for c in catalog.subject_choices()}
     papers = {p.id: catalog.paper(p.id) for p in catalog.paper_choices()}
     authors = {}
@@ -133,7 +136,7 @@ def bank():
                 authors[q.author_id] = deps.users().get_public(q.author_id).name
             except NotFoundError:
                 authors[q.author_id] = "?"
-    return render_template("admin/bank.html", questions=pending, subjects=subjects, papers=papers, authors=authors,
+    return render_template("admin/bank.html", questions=pending, page=page, subjects=subjects, papers=papers, authors=authors,
                            rendered={q.id: render(q.body_md).html for q in pending},
                            problems={q.id: fits(q, papers.get(q.paper_id)) for q in pending})
 

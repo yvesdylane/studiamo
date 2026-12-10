@@ -233,6 +233,8 @@ def edit_note(note_id: int):
             fields = {"title": request.form.get("title", "").strip()}
             if admin:   # only admins set exp and publish directly
                 fields["max_exp"] = int(request.form.get("max_exp") or 0)
+            elif (request.form.get("proposed_exp") or "").strip():   # a lecturer only proposes it
+                fields["proposed_exp"] = int(request.form["proposed_exp"])
             update = NoteUpdate(**fields)
         except (ValidationError, ValueError) as exc:
             errors.update(field_errors(exc) if isinstance(exc, ValidationError) else {"max_exp": _("Enter a whole number.")})

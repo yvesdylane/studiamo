@@ -104,8 +104,9 @@ def main() -> int:
                 page.status_code)
 
         t.section("the admin sees it and sets the exp")
-        page = client_for(admin, admin=True).get("/admin/").get_data(as_text=True)
-        t.check("listed under exams waiting for exp", f"Exp test {run}" in page)
+        adm = client_for(admin, admin=True)
+        listed = any(f"Exp test {run}" in adm.get(f"/admin/exam-exp?page={n}").get_data(as_text=True) for n in range(1, 40))
+        t.check("listed under exams waiting for exp (oldest first, in pages)", listed)
         r = client_for(admin, admin=True).post(f"/admin/exams/{exam_id}/exp", data={"max_exp": "100"})
         t.check("set: redirect back", r.status_code == 302, r.status_code)
         t.check("student 1 (80%) got 80 exp and 68 Xexp", stats(s1.id) == (80, Decimal("68.00")), stats(s1.id))

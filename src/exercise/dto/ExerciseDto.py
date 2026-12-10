@@ -25,11 +25,13 @@ class ExerciseCreate(ExerciseBase):
 class ExerciseUpdate(DTO):
     title: str | None = Field(default=None, min_length=1, max_length=200)
     max_exp: int | None = Field(default=None, ge=0)
+    proposed_exp: int | None = Field(default=None, ge=0, le=100000)   # the lecturer's proposal
     retake_decay: float | None = Field(default=None, ge=0, le=1)
     published: bool | None = None
 
 
 class ExerciseRead(ExerciseBase):
+    proposed_exp: int | None = None   # the lecturer's proposal (an admin sets max_exp)
     id: int
     topic_id: int
     review_status: str = "draft"        # draft | pending | approved | rejected

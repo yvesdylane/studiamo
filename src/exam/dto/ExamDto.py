@@ -82,6 +82,7 @@ class ExamUpdate(DTO):
     shuffle_options: bool | None = None
     max_attempts: int | None = Field(default=None, gt=0)   # timed exams: 1 to MAX_SCHEDULED_ATTEMPTS
     max_exp: int | None = Field(default=None, ge=0)
+    proposed_exp: int | None = Field(default=None, ge=0, le=100000)   # the lecturer's proposal
     published: bool | None = None
 
     @model_validator(mode="after")
@@ -93,6 +94,7 @@ class ExamUpdate(DTO):
 
 class ExamRead(ExamBase):  # lecturer view, includes the pool
     id: int
+    proposed_exp: int | None = None   # the lecturer's proposal (an admin sets max_exp)
     course_id: int | None = None
     join_code: str | None = None
     join_enabled: bool = False

@@ -106,8 +106,12 @@ def _course_topics(course_id: int):
 @bp.get("/courses/<int:course_id>/questions")
 def bank(course_id: int):
     course = deps.require_course_editor(course_id)
-    qs = deps.questions().list(course_id=course_id, limit=100)
-    return render_template("studio/bank.html", course=course, questions=qs, topics={t.id: t for t in _course_topics(course_id)})
+    from src.web.paging import paged
+
+    page = paged(lambda limit, offset: deps.questions().list(course_id=course_id, limit=limit, offset=offset),
+                 lambda: deps.questions().count(course_id=course_id), per_page=50)
+    return render_template("studio/bank.html", course=course, questions=page.items, page=page,
+                           topics={t.id: t for t in _course_topics(course_id)})
 
 
 @bp.get("/questions")
@@ -122,9 +126,13 @@ def bank_all():
     catalog = deps.catalog()
     filters = {"exam_id": arg("exam"), "subject_id": arg("subject"), "paper_id": arg("paper"), "exam_year": arg("year"),
                "source": source, "bank_status": status, "type": QuestionType(qtype) if qtype else None}
-    questions = deps.questions().list(author_id=None if deps.is_admin() else g.user.id, limit=200, **filters)
+    from src.web.paging import paged
+
+    author = None if deps.is_admin() else g.user.id
+    page = paged(lambda limit, offset: deps.questions().list(author_id=author, limit=limit, offset=offset, **filters),
+                 lambda: deps.questions().count(author_id=author, **filters), per_page=50)
     subjects = catalog.subject_choices()
-    return render_template("studio/bank_all.html", questions=questions, tree=catalog.tree(), subject_groups=catalog.subject_groups(),
+    return render_template("studio/bank_all.html", questions=page.items, page=page, tree=catalog.tree(), subject_groups=catalog.subject_groups(),
                            subject_names={c.id: f"{c.group} · {c.label}" for c in subjects},
                            paper_names={p.id: p.label.split(" · ")[0] for p in catalog.paper_choices()},
                            papers=catalog.paper_choices(), sources=SOURCES, types=list(QuestionType),
@@ -367,6 +375,8 @@ def edit_exercise(exercise_id: int):
                 fields = {"title": request.form.get("title", "").strip(), "retake_decay": _float("retake_decay", 0.5)}
                 if deps.is_admin():
                     fields["max_exp"] = _int("max_exp", 0)
+                elif (request.form.get("proposed_exp") or "").strip():   # a lecturer only proposes it
+                    fields["proposed_exp"] = _int("proposed_exp")
                 deps.exercises().update(exercise_id, ExerciseUpdate(**fields))
                 wanted = {int(x) for x in request.form.getlist("note_ids") if x.isdigit()}
                 current = {n.id for n in deps.notes().list_for_course(course.id) if n.id in set(deps.exercises().note_ids_for_exercise(exercise_id))}
@@ -452,6 +462,8 @@ def _exam_form(kind: ExamKind) -> dict:
         data["opens_at"] = data["closes_at"] = None
     else:   # timed exam: 1 to MAX_SCHEDULED_ATTEMPTS attempts, the best score counts
         data["max_attempts"] = _int("max_attempts") or 1
+    if not deps.is_admin() and (request.form.get("proposed_exp") or "").strip():
+        data["proposed_exp"] = _int("proposed_exp")   # a lecturer proposes; an admin sets max_exp
     return data
 
 
@@ -495,6 +507,7 @@ def new_exam(course_id: int | None):
             picked = _picked_questions()
             topic_ids = [int(t) for t in request.form.getlist("topic_ids") if t.isdigit()]
             max_attempts = data.pop("max_attempts", None) if kind == ExamKind.SCHEDULED else _int("max_attempts")
+            proposed = data.pop("proposed_exp", None)
             exam = deps.exams().create(ExamCreate(
                 course_id=course_id, kind=kind, max_attempts=max_attempts, max_exp=0, **data,
                 question_ids=[p.question_id for p in picked] if kind == ExamKind.SCHEDULED else [],
@@ -502,6 +515,8 @@ def new_exam(course_id: int | None):
             ), created_by=g.user.id)
             if kind == ExamKind.SCHEDULED and any(p.points for p in picked):
                 deps.exams().set_questions(exam.id, picked)
+            if proposed is not None:
+                deps.exams().update(exam.id, ExamUpdate(proposed_exp=proposed))
             _admin_sets_exp(exam)
         except (ValidationError, ServiceError, ValueError) as exc:
             error = _error_text(exc)
