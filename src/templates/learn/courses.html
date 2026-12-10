@@ -8,9 +8,9 @@
 <div class="cols-4">
 {% for c in courses %}
 <article class="card{% if not c.available %} dim{% endif %} p-[20px] relative">
-<span class="d text-[2.5rem]" style="color:{{ 'var(--purple)' if c.available else 'var(--muted)' }}">{{ '%02d' % loop.index }}</span>
-<h2 class="text-[1.5rem] my-[6px] mx-0"><a class="stretch" href="{{ url_for('learn.course', course_id=c.id) }}">{{ c.title|upper }}</a></h2>
-<p class="text-[1.0625rem] text-muted min-h-[46px]">{% if c.available %}{{ _('%(published_notes)s notes · %(published_exercises)s exercises · %(published_exams)s exams', published_notes=c.published_notes, published_exercises=c.published_exercises, published_exams=c.published_exams) }}{% else %}{{ c.description or 'Material is being written.' }}{% endif %}</p>
+<span class="d text-[1.5rem]" style="color:{{ 'var(--purple)' if c.available else 'var(--muted)' }}">{{ '%02d' % loop.index }}</span>
+<h2 class="text-[1.0625rem] my-[6px] mx-0"><a class="stretch" href="{{ url_for('learn.course', course_id=c.id) }}">{{ c.title|upper }}</a></h2>
+<p class="text-[0.9375rem] text-muted min-h-[46px]">{% if c.available %}{{ _('%(published_notes)s notes · %(published_exercises)s exercises · %(published_exams)s exams', published_notes=c.published_notes, published_exercises=c.published_exercises, published_exams=c.published_exams) }}{% else %}{{ c.description or 'Material is being written.' }}{% endif %}</p>
 <span class="tag{% if not c.available %} g{% endif %}">{{ _('AVAILABLE') if c.available else _('COMING SOON') }}</span>
 <p class="d muted text-[0.9375rem] mt-[8px]">{{ c.code }}</p>
 </article>

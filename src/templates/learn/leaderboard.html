@@ -9,7 +9,7 @@
 {% if me %}<p class="notice mb-[20px]">{% if me.ranking_visibility == 'hidden' %}{{ _('You are hidden from the ranking.') }}{% elif me.ranking_visibility == 'anonymous' %}{{ _('You appear as “Anonymous player”.') }}{% else %}{{ _('You appear as') }} <strong>{{ me.player_name or me.name }}</strong>.{% endif %} <a class="underline text-accent" href="{{ url_for('account.settings') }}#ranking">{{ _('Change how you appear »') }}</a></p>{% endif %}
 {% if board %}
 <div class="card p-0 overflow-x-auto">
-<table class="w-full border-collapse text-[1.1875rem]">
+<table class="w-full border-collapse text-[1rem]">
 <thead><tr class="bg-purple text-white font-display"><th class="py-[10px] px-[16px] text-left" scope="col">#</th><th class="text-left" scope="col">{{ _('PLAYER') }}</th><th scope="col">{{ _('LEVEL') }}</th><th scope="col">{{ _('EXP') }}</th><th scope="col">{{ _('RANK') }}</th><th scope="col">{{ _('XEXP') }}</th></tr></thead>
 <tbody>
 {% for e in board %}

@@ -23,10 +23,10 @@
 {% set ns = namespace(any=false) %}
 {% for p in parts %}{% if p.notes %}{% set ns.any = true %}
 <div class="card mb-[22px]">
-<h3 class="text-[1.625rem] text-accent mb-[6px]">{{ p.topic.title }}</h3>
+<h3 class="text-[1.25rem] text-accent mb-[6px]">{{ p.topic.title }}</h3>
 <ul class="list">
 {% for n in p.notes %}
-<li><a class="text-[1.25rem] underline" href="{{ url_for('learn.note', note_id=n.id) }}">{{ n.title }}</a>
+<li><a class="text-[1rem] underline" href="{{ url_for('learn.note', note_id=n.id) }}">{{ n.title }}</a>
 <span class="row">{% if not n.published %}<span class="tag draft">{{ _('DRAFT') }}</span>{% endif %}{% if n.id in done %}<span class="tag ok">{{ _('READ ✓') }}</span>{% endif %}<span class="muted text-[1rem]">{{ _('%(max_exp)s exp', max_exp=n.max_exp) }}</span></span></li>
 {% endfor %}
 </ul></div>
@@ -35,10 +35,10 @@
 </div>
 <div>
 <h2>{{ _('PRACTICE') }}</h2>
-{% if exercises %}<div class="card mb-[22px]"><ul class="list">{% for e in exercises %}<li><a class="text-[1.1875rem] underline" href="{{ url_for('tests.exercise', exercise_id=e.id) }}">{{ e.title }}</a>{% if not e.published %}<span class="tag draft">{{ _('DRAFT') }}</span>{% endif %}</li>{% endfor %}</ul></div>
+{% if exercises %}<div class="card mb-[22px]"><ul class="list">{% for e in exercises %}<li><a class="text-[1rem] underline" href="{{ url_for('tests.exercise', exercise_id=e.id) }}">{{ e.title }}</a>{% if not e.published %}<span class="tag draft">{{ _('DRAFT') }}</span>{% endif %}</li>{% endfor %}</ul></div>
 {% else %}<p class="empty mb-[22px]">{{ _('No exercises yet.') }}</p>{% endif %}
 <h2>{{ _('EXAMS') }}</h2>
-{% if exams %}<div class="card"><ul class="list">{% for x in exams %}<li><a class="text-[1.1875rem] underline" href="{{ url_for('tests.exam', exam_id=x.id) }}">{{ x.title }}</a><span class="row">{% if not x.published %}<span class="tag draft">{{ _('DRAFT') }}</span>{% endif %}<span class="tag g">{{ x.kind.value|upper }}</span></span></li>{% endfor %}</ul></div>
+{% if exams %}<div class="card"><ul class="list">{% for x in exams %}<li><a class="text-[1rem] underline" href="{{ url_for('tests.exam', exam_id=x.id) }}">{{ x.title }}</a><span class="row">{% if not x.published %}<span class="tag draft">{{ _('DRAFT') }}</span>{% endif %}<span class="tag g">{{ x.kind.value|upper }}</span></span></li>{% endfor %}</ul></div>
 {% else %}<p class="empty">{{ _('No exams yet.') }}</p>{% endif %}
 </div>
 </div>

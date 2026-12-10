@@ -7,7 +7,7 @@
 <section class="wrap">
 <p class="crumbs">{{ _('PROFILE') }}</p>
 <div class="row gap-[24px] items-center">
-<span class="hex w-[110px] h-[110px] text-[2.75rem]" style="background:{{ user.accent_color or 'var(--purple)' }}">{{ (user.name.split()|map('first')|join(''))[:2]|upper }}</span>
+<span class="hex w-[110px] h-[110px] text-[1.5rem]" style="background:{{ user.accent_color or 'var(--purple)' }}">{{ (user.name.split()|map('first')|join(''))[:2]|upper }}</span>
 <div><h1 class="pagetitle m-0">{{ (user.player_name or user.name)|upper }}</h1>
 <p class="lead2 mt-[4px] mx-0 mb-0">{% if user.player_name %}{{ user.name }} · {% endif %}{{ role_tag(user, is_admin_account) }}{% if user.class_name %} · {{ user.class_name }}{% endif %} {{ _('· here since %(value)s', value=(user.created_at|datetimeformat('MMMM y'))) }}</p></div>
 {% if me %}<a class="btn o s ml-auto" href="{{ url_for('account.settings') }}">{{ _('EDIT SETTINGS') }}</a>{% endif %}
@@ -24,9 +24,9 @@
 </div>
 {% if skills %}{% set eng = skills.engagement %}
 <div class="mb-[28px]" id="stats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px">
-<div class="card"><h2 class="text-[1.6rem] text-accent m-0">{{ _('SKILL GRAPH') }}</h2>
+<div class="card"><h2 class="text-[1.25rem] text-accent m-0">{{ _('SKILL GRAPH') }}</h2>
 {{ skill_graph(skills, level.rank_label, whose=(user.player_name or user.name)) }}</div>
-<div class="card"><h2 class="text-[1.6rem] text-accent m-0">{{ _('STATS') }}</h2>
+<div class="card"><h2 class="text-[1.25rem] text-accent m-0">{{ _('STATS') }}</h2>
 <ul class="list mt-[10px]">
 <li><span>{{ _('Streak') }}</span><strong>{{ eng.streak }} {{ _('day%(value)s', value='s' if eng.streak != 1) }}</strong></li>
 <li><span>{{ _('Study time') }}</span><strong>{{ _('%(value)s h', value=skills.counts.hours) }}</strong></li>
@@ -37,7 +37,7 @@
 <li><span>{{ _('Badges') }}</span><strong>{{ eng.badges_earned }}/{{ eng.badges|length }}</strong></li>
 </ul></div>
 </div>
-<h2 id="achievements">{{ _('BADGES') }} <span class="muted text-[1.2rem]">{{ eng.badges_earned }}/{{ eng.badges|length }}</span></h2>
+<h2 id="achievements">{{ _('BADGES') }} <span class="muted text-[1rem]">{{ eng.badges_earned }}/{{ eng.badges|length }}</span></h2>
 <ul class="achievements mb-[28px]">
 {% for b in eng.badges|sort(attribute='earned', reverse=true) %}
 <li class="{{ 'got' if b.earned else 'locked' }}"><span class="hex badge-hex" aria-hidden="true">{{ b.name[0] }}</span>
@@ -47,6 +47,6 @@
 </ul>
 {% endif %}
 {% endif %}
-{% if teaching %}<h2>{{ _('TEACHES') }}</h2><div class="cols-3">{% for c in teaching %}<article class="card relative"><h3 class="text-[1.5rem]"><a class="stretch" href="{{ url_for('learn.course', course_id=c.id) }}">{{ c.title|upper }}</a></h3><p class="muted d">{{ c.code }}</p></article>{% endfor %}</div>{% endif %}
+{% if teaching %}<h2>{{ _('TEACHES') }}</h2><div class="cols-3">{% for c in teaching %}<article class="card relative"><h3 class="text-[1.0625rem]"><a class="stretch" href="{{ url_for('learn.course', course_id=c.id) }}">{{ c.title|upper }}</a></h3><p class="muted d">{{ c.code }}</p></article>{% endfor %}</div>{% endif %}
 </section>
 {% endblock %}
