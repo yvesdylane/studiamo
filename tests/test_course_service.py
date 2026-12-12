@@ -13,6 +13,8 @@ import uuid
 
 from dotenv import load_dotenv
 
+import tests.safety  # noqa: F401  only on a test database
+
 import src.models  # noqa: F401
 from src.course.dto.CourseDto import CourseCreate, CourseUpdate
 from src.course.service.CourseErrors import (
