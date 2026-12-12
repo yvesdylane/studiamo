@@ -19,10 +19,14 @@ player_stats.total_exp) and rank are updated in the same transaction.
 Exam timing: the deadline is started_at + duration_minutes, and for
 scheduled exams never later than closes_at. The exam page counts down from
 the time left by the server's clock (never the device's), and saves the
-answers every few seconds (save_exam_draft) until GRACE_SECONDS after the
-deadline. A submission later than that is graded on the answers saved in
-time; so is an abandoned attempt (closed the next time the student starts
-the exam) and an attempt the lecturer submits (submit_for_student).
+answers every few seconds (save_exam_draft). Network time is not answering
+time (#82): answers are saved until DRAFT_GRACE_SECONDS after the deadline
+(clock and network delay), and the final submission, which the page sends
+by itself at zero, is graded as sent until SUBMIT_GRACE_SECONDS after it,
+marked late ('late_submit' event) when it arrives after the deadline. A
+submission later than that is graded on the answers saved in time; so is an
+abandoned attempt (closed the next time the student starts the exam) and an
+attempt the lecturer submits (submit_for_student).
 """
 
 from __future__ import annotations
@@ -81,7 +85,8 @@ from src.question.models.QuestionOption import QuestionOption
 from src.question.models.QuestionTestCase import QuestionTestCase
 from src.storage.MarkdownStore import MarkdownStore
 
-GRACE_SECONDS = 120  # network / auto-submit slack after an exam's deadline
+DRAFT_GRACE_SECONDS = 5     # answers saved after the deadline: clock and network delay only (#82)
+SUBMIT_GRACE_SECONDS = 30   # the automatic submit at zero still arrives on a slow connection
 
 Kind = Literal["exercise", "exam"]
 AnyAttempt = ExerciseAttempt | ExamAttempt
@@ -310,7 +315,13 @@ class AttemptService:
                 attempt.integrity_events = [*(attempt.integrity_events or []),
                                             {"type": f"auto_submit_{auto_submitted}", "at": self._now().isoformat()}][-MAX_EVENTS:]
             exam = session.get(Exam, attempt.exam_id)
-            late = self._is_late(exam, attempt, self._now())
+            now = self._now()
+            late = self._is_late(exam, attempt, now)
+            deadline = self._deadline(exam, attempt)
+            if not late and deadline is not None and now > deadline:   # in the network slack: graded as sent, but noted
+                attempt.integrity_events = [*(attempt.integrity_events or []),
+                                            {"type": "late_submit", "at": now.isoformat(),
+                                             "seconds": int((now - deadline).total_seconds())}][-MAX_EVENTS:]
             questions = self._exam_questions(session, attempt)
             points = self._exam_points(session, exam, questions)
             graded = self._grade_all(questions, points, self._draft(attempt, questions) if late else data.answers)
@@ -357,13 +368,13 @@ class AttemptService:
     def save_exam_draft(self, attempt_id: int, student_id: int | None, form: dict[str, list[str]], *,
                         guest_id: int | None = None) -> dict:
         """Keep the answers the exam page has so far (form fields q<question id>).
-        Refused after the deadline (+ GRACE_SECONDS): what was saved before stays.
+        Refused after the deadline (+ DRAFT_GRACE_SECONDS): what was saved before stays.
         Returns {"saved": bool, "remaining": seconds left or None}."""
         with self._db.session() as session:
             attempt = self._own_open_attempt(session, ExamAttempt, attempt_id, student_id, guest_id=guest_id)
             exam = session.get(Exam, attempt.exam_id)
             now = self._now()
-            if self._is_late(exam, attempt, now):
+            if self._is_late(exam, attempt, now, grace=DRAFT_GRACE_SECONDS):
                 return {"saved": False, "remaining": 0}
             types = dict(session.execute(
                 sa.select(Question.id, Question.type).join(ExamAttemptQuestion, ExamAttemptQuestion.question_id == Question.id)
@@ -723,9 +734,10 @@ class AttemptService:
             ends.append(max(exam.closes_at, attempt.closes_at or exam.closes_at))   # an extension can close it later
         return min(ends) if ends else None
 
-    def _is_late(self, exam: Exam, attempt: ExamAttempt, now: datetime) -> bool:
+    def _is_late(self, exam: Exam, attempt: ExamAttempt, now: datetime, *, grace: int = SUBMIT_GRACE_SECONDS) -> bool:
+        """Past the deadline plus the slack allowed (the submission's by default)."""
         deadline = self._deadline(exam, attempt)
-        return deadline is not None and now > deadline + timedelta(seconds=GRACE_SECONDS)
+        return deadline is not None and now > deadline + timedelta(seconds=grace)
 
     def _close_expired(self, session: Session, exam: Exam, attempt: ExamAttempt) -> None:
         """Finish an abandoned attempt past its deadline, on the answers it saved in time."""
