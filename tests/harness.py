@@ -1,7 +1,9 @@
-"""Tiny pass/fail helpers shared by the service tests (same style as
-test_course_service.py: run against the real database in .env)."""
+"""Tiny pass/fail helpers shared by the test suites. Importing it first makes
+sure the suite runs on a test database (tests/safety.py)."""
 
 from __future__ import annotations
+
+import tests.safety  # noqa: F401  stops here unless the database is a test one
 
 from collections.abc import Callable
 

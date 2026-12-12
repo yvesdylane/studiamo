@@ -81,13 +81,21 @@ The built CSS and the compiled French file are committed, so the server builds n
 
 ## Tests
 
-Each suite is a script that runs against the database in `.env`, creates its own `@studiamo-test.example` accounts and deletes them at the end:
+Each suite is a script that creates its own `@studiamo-test.example` accounts and deletes them at the end. The suites only run on a **test database**: one whose name ends in `_test` (or `_ci`, as in CI), never on Supabase. Anything else stops them before they touch it (`tests/safety.py`). Make one once and point `TEST_DATABASE_URL` at it in `.env`; it takes over from `DATABASE_URL` for the tests only:
+
+```bash
+createdb studiamo_test
+# in .env:
+TEST_DATABASE_URL=postgresql://<user>:<password>@localhost:5432/studiamo_test
+```
+
+Then run a suite:
 
 ```bash
 uv run python -m tests.test_exam_guard
 ```
 
-Run one suite at a time. CI runs all 15 suites on an empty database.
+Run one suite at a time. CI runs every suite on an empty database.
 
 ## How changes reach the live site
 
