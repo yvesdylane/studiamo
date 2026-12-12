@@ -254,20 +254,55 @@ class QuestionService:
         options: list[QuestionOptionCreate],
         test_cases: list[QuestionTestCaseCreate],
     ) -> QuestionRead:
-        """Replace all options and test cases at once (the editor form sends the
-        whole list). Checked as a whole, so it never fails half-way."""
+        """Set the options and test cases to the editor's lists. Checked as a whole,
+        so it never fails half-way.
+
+        Options keep their ids (#76): students' answers, saved drafts and re-marks
+        point at option ids, so recreating them would mark a right answer wrong
+        when a question is edited during its exam. An option whose text is
+        unchanged keeps its id wherever it moved; an edited one (a typo fixed)
+        takes the id of the option that was in its place; only new options get
+        new ids, and only options no longer in the list are deleted."""
         with self._db.session() as session:
             q = self._find(session, question_id)
-            # explicit deletes: the relationships have no delete-orphan cascade
-            session.execute(sa.delete(QuestionOption).where(QuestionOption.question_id == question_id))
+            ids = self._matching_ids(list(q.options), options)
+            kept = {i for i in ids if i is not None}
+            for gone in [x for x in q.options if x.id not in kept]:
+                q.options.remove(gone)
+                session.delete(gone)
+            for o, keep_id in zip(options, ids):
+                if keep_id is None:
+                    q.options.append(QuestionOption(**o.model_dump()))
+                else:
+                    existing = next(x for x in q.options if x.id == keep_id)
+                    existing.label, existing.is_correct = o.label, o.is_correct
+            # test cases are never pointed at by answers: replace them outright
             session.execute(sa.delete(QuestionTestCase).where(QuestionTestCase.question_id == question_id))
-            session.expire(q, ["options", "test_cases"])
-            q.options.extend(QuestionOption(**o.model_dump()) for o in options)
+            session.expire(q, ["test_cases"])
             q.test_cases.extend(QuestionTestCase(**t.model_dump()) for t in test_cases)
             check_question(q)
             session.flush()
             session.refresh(q)
             return QuestionRead.model_validate(self._find(session, question_id))
+
+    @staticmethod
+    def _matching_ids(existing: list[QuestionOption], options: list[QuestionOptionCreate]) -> list[int | None]:
+        """For each new option, the id of the existing option it continues, or None."""
+        saved = [x for x in existing if x.id is not None]
+        used: set[int] = set()
+        out: list[int | None] = [None] * len(options)
+        key = lambda text: " ".join((text or "").split()).casefold()  # noqa: E731
+        for i, o in enumerate(options):                      # same text: same option, wherever it is now
+            for x in saved:
+                if x.id not in used and key(x.label) == key(o.label):
+                    out[i] = x.id
+                    used.add(x.id)
+                    break
+        for i, o in enumerate(options):                      # edited text: the option that was in its place
+            if out[i] is None and i < len(saved) and saved[i].id not in used:
+                out[i] = saved[i].id
+                used.add(saved[i].id)
+        return out
 
     # ------------------------------------------------------------ options
     def add_option(self, question_id: int, data: QuestionOptionCreate) -> QuestionOptionRead:

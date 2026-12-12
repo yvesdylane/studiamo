@@ -5281,6 +5281,17 @@ msgstr "Créer mon compte"
 msgid "Join with a code"
 msgstr "Rejoindre avec un code"
 
+
+msgid "Being sat now:"
+msgstr "En cours maintenant :"
+
+msgid "Students keep the options they picked when you fix a typo. Changing which option is right, or removing one, changes the marks of everyone sitting it."
+msgstr "Les étudiants gardent les options choisies si vous corrigez une faute. Changer la bonne option, ou en retirer une, change la note de tous ceux qui passent l’examen."
+
+#, python-format
+msgid "It is in an exam being sat now (%(exams)s): students keep their answers, but a change to which option is right changes their marks."
+msgstr "Elle est dans un examen en cours (%(exams)s) : les étudiants gardent leurs réponses, mais changer la bonne option change leurs notes."
+
 #~ msgid "SIGN UP"
 #~ msgstr "INSCRIPTION"
 

@@ -281,7 +281,7 @@ def edit_question(question_id: int):
         except (ValidationError, QuestionInvalidError, ServiceError, ValueError) as exc:
             error = _error_text(exc)
         else:
-            flash(_("Question saved.") + _reopened_note(question_id, form["topic_id"]) + _remark_hint(question_id))
+            flash(_("Question saved.") + _reopened_note(question_id, form["topic_id"]) + _live_note(question_id) + _remark_hint(question_id))
             return redirect(_after_save_target(question_id, course.id if course else None))
     return _question_page(course, form, q, error)
 
@@ -317,6 +317,7 @@ def _question_page(course, form, question, error):
         add_to=request.values.get("add_to", ""), preview=render(form.get("body_md") or ""),
         keywords_text=form["keywords_text"] if "keywords_text" in form else TextMarking.keywords_text(form.get("keywords")),
         model_answers_text="\n\n".join(form.get("model_answers") or []),
+        live_exams=_live_exams(question.id) if question is not None else [],
     ), (400 if error else 200)
 
 
@@ -748,6 +749,27 @@ def results_stamp(attempts) -> str:
 
     seen = [(a.id, a.status.value, a.score_pct, len(a.integrity_events or []), a.auto_submitted) for a in attempts]
     return hashlib.sha1(repr(seen).encode()).hexdigest()[:16]
+
+
+def _live_exams(question_id: int) -> list[str]:
+    """Exams being sat with this question right now (#76): open now with it in the
+    pool, or with an attempt in progress that drew it."""
+    rows = deps.db().fetch_all(
+        """select distinct x.id, x.title from exams x
+            where x.id in (select eq.exam_id from exam_questions eq join exams e on e.id = eq.exam_id
+                            where eq.question_id = :q and e.opens_at <= now() and e.closes_at > now())
+               or x.id in (select a.exam_id from exam_attempt_questions aq join exam_attempts a on a.id = aq.attempt_id
+                            where aq.question_id = :q and a.status = 'in_progress')
+            order by x.id""", {"q": question_id})
+    return [r["title"] for r in rows]
+
+
+def _live_note(question_id: int) -> str:
+    live = _live_exams(question_id)
+    if not live:
+        return ""
+    return " " + _("It is in an exam being sat now (%(exams)s): students keep their answers, but a change to which option is right changes their marks.",
+                   exams=", ".join(f"“{t}”" for t in live[:3]))
 
 
 def _remark_hint(question_id: int) -> str:
