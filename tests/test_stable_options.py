@@ -115,7 +115,7 @@ def main() -> int:
             "opt_label": ["Alpha", "Bravo (typo fixed)", "Delta"], "opt_correct": ["1"]})
         t.check("saved, with the warning", r.status_code == 302, r.status_code)
         flash_page = lec.get(r.headers["Location"]).get_data(as_text=True)
-        t.check("the saved message says it is being sat", "being sat now" in flash_page)
+        t.check("the saved message says it is being sat", "being sat now" in flash_page and "re-mark" in flash_page)
         t.check("the right option kept its id through the editor", ids(q).get("Bravo (typo fixed)") == right, ids(q))
 
         page = stu.get(f"/exams/attempts/{aid}").get_data(as_text=True)
