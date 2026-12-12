@@ -192,37 +192,9 @@ class QuestionService:
         A past-paper or AI-drafted question whose content or tags change goes back
         to the admin (bank_status 'pending') unless reviewed.
         """
-        sent = data.model_fields_set
         with self._db.session() as session:
             q = self._find(session, question_id)
-            for field in ("topic_id", "difficulty", "explanation_md", "starter_code", "exam_year"):
-                if field in sent:
-                    setattr(q, field, getattr(data, field))
-            if "section" in sent:
-                q.section = (data.section or "").strip() or None
-            if {"subject_id", "paper_id"} & sent:
-                paper_id = data.paper_id if "paper_id" in sent else q.paper_id
-                subject_id = data.subject_id if "subject_id" in sent else q.subject_id
-                q.subject_id, q.paper_id = self._tag_subject(subject_id, paper_id), paper_id
-            for field in ("body_md", "points", "is_active", "allow_multiple", "code_language", "source"):
-                value = getattr(data, field)
-                if value is not None:
-                    setattr(q, field, value)
-            if data.model_answers is not None:
-                q.model_answers = [m.strip() for m in data.model_answers if m.strip()]
-            if data.keywords is not None:
-                q.keywords = [k.model_dump() for k in data.keywords]
-            if "topic_id" in sent:
-                self._check_topic(session, data.topic_id)
-            content = {"body_md", "explanation_md", "points", "subject_id", "paper_id", "section", "exam_year", "source",
-                       "model_answers", "keywords"}
-            if q.source == "lecturer" or reviewed:
-                if reviewed and content & sent:
-                    q.bank_status, q.bank_comment = "approved", None
-                elif q.source == "lecturer":
-                    q.bank_status = "approved"
-            elif content & sent:
-                q.bank_status, q.bank_comment = "pending", None
+            self._apply_update(session, q, data, reviewed)
             check_question(q)
             session.flush()
             return QuestionRead.model_validate(q)
@@ -248,6 +220,52 @@ class QuestionService:
                 raise QuestionInUseError(question_id) from exc
             raise
 
+    def _apply_update(self, session, q: Question, data: QuestionUpdate, reviewed: bool) -> None:
+        """Copy the sent fields of a QuestionUpdate onto q (see update)."""
+        sent = data.model_fields_set
+        for field in ("topic_id", "difficulty", "explanation_md", "starter_code", "exam_year"):
+            if field in sent:
+                setattr(q, field, getattr(data, field))
+        if "section" in sent:
+            q.section = (data.section or "").strip() or None
+        if {"subject_id", "paper_id"} & sent:
+            paper_id = data.paper_id if "paper_id" in sent else q.paper_id
+            subject_id = data.subject_id if "subject_id" in sent else q.subject_id
+            q.subject_id, q.paper_id = self._tag_subject(subject_id, paper_id), paper_id
+        for field in ("body_md", "points", "is_active", "allow_multiple", "code_language", "source"):
+            value = getattr(data, field)
+            if value is not None:
+                setattr(q, field, value)
+        if data.model_answers is not None:
+            q.model_answers = [m.strip() for m in data.model_answers if m.strip()]
+        if data.keywords is not None:
+            q.keywords = [k.model_dump() for k in data.keywords]
+        if "topic_id" in sent:
+            self._check_topic(session, data.topic_id)
+        content = {"body_md", "explanation_md", "points", "subject_id", "paper_id", "section", "exam_year", "source",
+                   "model_answers", "keywords"}
+        if q.source == "lecturer" or reviewed:
+            if reviewed and content & sent:
+                q.bank_status, q.bank_comment = "approved", None
+            elif q.source == "lecturer":
+                q.bank_status = "approved"
+        elif content & sent:
+            q.bank_status, q.bank_comment = "pending", None
+
+    def update_with_answers(self, question_id: int, data: QuestionUpdate, options: list[QuestionOptionCreate],
+                            test_cases: list[QuestionTestCaseCreate], *, reviewed: bool = False) -> QuestionRead:
+        """What the question editor saves (#78): the fields, the options and the test
+        cases in one transaction, checked once at the end. Nothing is saved if any
+        part is refused, so a failed save never leaves the text changed."""
+        with self._db.session() as session:
+            q = self._find(session, question_id)
+            self._apply_update(session, q, data, reviewed)
+            self._apply_answers(session, q, options, test_cases)
+            check_question(q)
+            session.flush()
+            session.refresh(q)
+            return QuestionRead.model_validate(self._find(session, question_id))
+
     def replace_answers(
         self,
         question_id: int,
@@ -265,25 +283,31 @@ class QuestionService:
         new ids, and only options no longer in the list are deleted."""
         with self._db.session() as session:
             q = self._find(session, question_id)
-            ids = self._matching_ids(list(q.options), options)
-            kept = {i for i in ids if i is not None}
-            for gone in [x for x in q.options if x.id not in kept]:
-                q.options.remove(gone)
-                session.delete(gone)
-            for o, keep_id in zip(options, ids):
-                if keep_id is None:
-                    q.options.append(QuestionOption(**o.model_dump()))
-                else:
-                    existing = next(x for x in q.options if x.id == keep_id)
-                    existing.label, existing.is_correct = o.label, o.is_correct
-            # test cases are never pointed at by answers: replace them outright
-            session.execute(sa.delete(QuestionTestCase).where(QuestionTestCase.question_id == question_id))
-            session.expire(q, ["test_cases"])
-            q.test_cases.extend(QuestionTestCase(**t.model_dump()) for t in test_cases)
+            self._apply_answers(session, q, options, test_cases)
             check_question(q)
             session.flush()
             session.refresh(q)
             return QuestionRead.model_validate(self._find(session, question_id))
+
+    def _apply_answers(self, session, q: Question, options: list[QuestionOptionCreate],
+                       test_cases: list[QuestionTestCaseCreate]) -> None:
+        """Set q's options (keeping ids, see replace_answers) and test cases."""
+        question_id = q.id
+        ids = self._matching_ids(list(q.options), options)
+        kept = {i for i in ids if i is not None}
+        for gone in [x for x in q.options if x.id not in kept]:
+            q.options.remove(gone)
+            session.delete(gone)
+        for o, keep_id in zip(options, ids):
+            if keep_id is None:
+                q.options.append(QuestionOption(**o.model_dump()))
+            else:
+                existing = next(x for x in q.options if x.id == keep_id)
+                existing.label, existing.is_correct = o.label, o.is_correct
+        # test cases are never pointed at by answers: replace them outright
+        session.execute(sa.delete(QuestionTestCase).where(QuestionTestCase.question_id == question_id))
+        session.expire(q, ["test_cases"])
+        q.test_cases.extend(QuestionTestCase(**t.model_dump()) for t in test_cases)
 
     @staticmethod
     def _matching_ids(existing: list[QuestionOption], options: list[QuestionOptionCreate]) -> list[int | None]:
