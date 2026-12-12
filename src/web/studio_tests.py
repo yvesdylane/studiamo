@@ -949,6 +949,9 @@ def integrity_summary(attempt) -> dict:
         parts.insert(0, "chose to leave (submitted)")
     elif attempt.auto_submitted == "lecturer":
         parts.insert(0, "submitted by the lecturer")
+    late = next((e for e in events if e.get("type") == "late_submit"), None)
+    if late is not None:
+        parts.append(f"submitted {late.get('seconds', '?')} s after the time")
     timeline = "\n".join(f"{e.get('at', '')[11:19]}  {e.get('type', '').replace('_', ' ')}" for e in events)
     flagged = bool(attempt.auto_submitted not in (None, "lecturer") or counts.get("left_window") or counts.get("page_closed") or counts.get("av_denied")
                    or counts.get("left_fullscreen", 0) > 1)
