@@ -268,15 +268,16 @@ def edit_question(question_id: int):
         try:
             _keywords_ok(form)
             _topic_in(course, form)
-            deps.questions().update(question_id, QuestionUpdate(**{k: form[k] for k in (
-                "body_md", "explanation_md", "points", "difficulty", "topic_id", "code_language", "starter_code",
-                "is_active", "allow_multiple", "subject_id", "paper_id", "section", "exam_year", "source",
-                "model_answers", "keywords")}),
-                reviewed=deps.is_admin())
-            deps.questions().replace_answers(
+            # one transaction (#78): a refused part leaves the question as it was
+            deps.questions().update_with_answers(
                 question_id,
+                QuestionUpdate(**{k: form[k] for k in (
+                    "body_md", "explanation_md", "points", "difficulty", "topic_id", "code_language", "starter_code",
+                    "is_active", "allow_multiple", "subject_id", "paper_id", "section", "exam_year", "source",
+                    "model_answers", "keywords")}),
                 [QuestionOptionCreate(**o) for o in form["options"]],
                 [QuestionTestCaseCreate(**t) for t in form["test_cases"]],
+                reviewed=deps.is_admin(),
             )
         except (ValidationError, QuestionInvalidError, ServiceError, ValueError) as exc:
             error = _error_text(exc)
