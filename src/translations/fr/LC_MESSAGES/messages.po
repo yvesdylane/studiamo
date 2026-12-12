@@ -5292,6 +5292,13 @@ msgstr "Les étudiants gardent les options choisies si vous corrigez une faute. 
 msgid "It is in an exam being sat now (%(exams)s): students keep their answers, but a change to which option is right changes their marks."
 msgstr "Elle est dans un examen en cours (%(exams)s) : les étudiants gardent leurs réponses, mais changer la bonne option change leurs notes."
 
+msgid "Students already sitting it keep the version they started with; new attempts get yours. To apply a correction to their marks, re-mark the exam from its results."
+msgstr "Ceux qui le passent déjà gardent la version avec laquelle ils ont commencé ; les nouvelles tentatives ont la vôtre. Pour appliquer une correction à leurs notes, recorrigez l’examen depuis ses résultats."
+
+#, python-format
+msgid "It is in an exam being sat now (%(exams)s): students already sitting it keep the version they started with. To apply this change to their marks, re-mark the exam."
+msgstr "Elle est dans un examen en cours (%(exams)s) : ceux qui le passent déjà gardent la version avec laquelle ils ont commencé. Pour appliquer ce changement à leurs notes, recorrigez l’examen."
+
 #~ msgid "SIGN UP"
 #~ msgstr "INSCRIPTION"
 

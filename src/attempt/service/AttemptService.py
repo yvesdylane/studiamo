@@ -76,7 +76,9 @@ from src.exercise.models.ExerciseQuestion import ExerciseQuestion
 from src.exercise.service.ExerciseErrors import ExerciseNotFoundError, ExerciseNotPublishedError
 from src.progress.service.ProgressService import record_exam_result, record_exercise_result
 from src.question.dto.QuestionDto import QuestionPublic
-from src.question.models.Question import Question
+from src.question.models.Question import CodeLanguage, Question, QuestionType
+from src.question.models.QuestionOption import QuestionOption
+from src.question.models.QuestionTestCase import QuestionTestCase
 from src.storage.MarkdownStore import MarkdownStore
 
 GRACE_SECONDS = 120  # network / auto-submit slack after an exam's deadline
@@ -286,8 +288,13 @@ class AttemptService:
         attempt = ExamAttempt(student_id=student_id, guest_id=guest_id, exam_id=exam.id, attempt_no=attempt_no, closes_at=closes_at)
         session.add(attempt)
         session.flush()
+        # the questions as this student gets them (#80): later edits do not reach this attempt
+        drawn = self._load_questions(session, chosen)
+        points = self._exam_points(session, exam, drawn)
+        snaps = {q.id: self._snapshot(q, points[q.id]) for q in drawn}
         session.add_all(
-            ExamAttemptQuestion(attempt_id=attempt.id, question_id=qid, position=i) for i, qid in enumerate(chosen)
+            ExamAttemptQuestion(attempt_id=attempt.id, question_id=qid, position=i, snapshot=snaps.get(qid))
+            for i, qid in enumerate(chosen)
         )
         session.flush()
         session.refresh(attempt)
@@ -452,6 +459,7 @@ class AttemptService:
             ).all()
             changed, students = 0, set()
             for attempt in attempts:
+                self._refresh_snapshots(session, exam, attempt)
                 questions = self._exam_questions(session, attempt)
                 ids = {q.id for q in questions}
                 record = self._store.read(attempt.md_path) if attempt.md_path else ""
@@ -608,15 +616,67 @@ class AttemptService:
         ids = list(session.scalars(query.order_by(ExerciseQuestion.position, ExerciseQuestion.question_id)))
         return self._load_questions(session, ids)
 
-    def _exam_questions(self, session: Session, attempt: ExamAttempt) -> list[Question]:
-        ids = list(
-            session.scalars(
-                sa.select(ExamAttemptQuestion.question_id)
-                .where(ExamAttemptQuestion.attempt_id == attempt.id)
-                .order_by(ExamAttemptQuestion.position)
-            )
+    def _exam_questions(self, session: Session, attempt: ExamAttempt, *, live: bool = False) -> list[Question]:
+        """The attempt's questions in order: as the student got them (their snapshot,
+        #80), or the live questions for attempts started before snapshots, or with
+        live=True. Snapshot questions are detached copies, never saved."""
+        rows = session.execute(
+            sa.select(ExamAttemptQuestion.question_id, ExamAttemptQuestion.snapshot)
+            .where(ExamAttemptQuestion.attempt_id == attempt.id)
+            .order_by(ExamAttemptQuestion.position)
+        ).all()
+        loaded = {q.id: q for q in self._load_questions(session, [qid for qid, snap in rows if live or not snap])}
+        out: list[Question] = []
+        for qid, snap in rows:
+            if snap and not live:
+                out.append(self._from_snapshot(snap))
+            elif qid in loaded:
+                out.append(loaded[qid])
+        return out
+
+    # --------------------------------------------------------- snapshots (#80)
+    @staticmethod
+    def _snapshot(q: Question, points: Decimal) -> dict:
+        """Everything showing and grading a question needs, as JSON."""
+        return {
+            "v": 1, "id": q.id, "type": q.type.value, "body_md": q.body_md, "difficulty": q.difficulty,
+            "points": str(points), "explanation_md": q.explanation_md, "allow_multiple": bool(q.allow_multiple),
+            "code_language": q.code_language.value if q.code_language else None, "starter_code": q.starter_code,
+            "model_answers": list(q.model_answers or []), "keywords": list(q.keywords or []),
+            "options": [{"id": o.id, "label": o.label, "is_correct": bool(o.is_correct)} for o in q.options],
+            "test_cases": [{"id": t.id, "input": t.input, "expected_output": t.expected_output,
+                            "is_hidden": bool(t.is_hidden), "weight": str(t.weight)} for t in q.test_cases],
+        }
+
+    @staticmethod
+    def _from_snapshot(snap: dict) -> Question:
+        """A detached Question built from a snapshot (not in any session)."""
+        q = Question(
+            id=snap["id"], type=QuestionType(snap["type"]), body_md=snap["body_md"], difficulty=snap.get("difficulty"),
+            points=Decimal(snap["points"]), explanation_md=snap.get("explanation_md"),
+            allow_multiple=bool(snap.get("allow_multiple")), is_active=True,
+            code_language=CodeLanguage(snap["code_language"]) if snap.get("code_language") else None,
+            starter_code=snap.get("starter_code"), model_answers=list(snap.get("model_answers") or []),
+            keywords=list(snap.get("keywords") or []),
         )
-        return self._load_questions(session, ids)
+        q.options = [QuestionOption(id=o["id"], question_id=q.id, label=o["label"], is_correct=bool(o["is_correct"]))
+                     for o in snap.get("options") or []]
+        q.test_cases = [QuestionTestCase(id=t["id"], question_id=q.id, input=t["input"], expected_output=t["expected_output"],
+                                         is_hidden=bool(t["is_hidden"]), weight=Decimal(t["weight"]))
+                        for t in snap.get("test_cases") or []]
+        q.snapshot_points = Decimal(snap["points"])   # the points the exam gave it then
+        return q
+
+    def _refresh_snapshots(self, session: Session, exam: Exam, attempt: ExamAttempt) -> None:
+        """A re-mark applies corrections (#21, #80): the attempt's snapshots take the
+        questions and the exam's points as they are now."""
+        live = {q.id: q for q in self._exam_questions(session, attempt, live=True)}
+        points = self._exam_points(session, exam, list(live.values()))
+        for row in session.scalars(sa.select(ExamAttemptQuestion).where(ExamAttemptQuestion.attempt_id == attempt.id)):
+            q = live.get(row.question_id)
+            if q is not None:
+                row.snapshot = self._snapshot(q, points[q.id])
+        session.flush()
 
     @staticmethod
     def _exam_points(session: Session, exam: Exam, questions: Sequence[Question]) -> dict[int, Decimal]:
@@ -628,7 +688,8 @@ class AttemptService:
                 )
             ).tuples().all()
         )
-        return {q.id: Decimal(overrides.get(q.id, q.points)) for q in questions}
+        return {q.id: (q.snapshot_points if getattr(q, "snapshot_points", None) is not None
+                       else Decimal(overrides.get(q.id, q.points))) for q in questions}
 
     def _exam_started(self, session: Session, exam: Exam, attempt: ExamAttempt, *, resumed: bool) -> ExamAttemptStarted:
         questions = self._exam_questions(session, attempt)

@@ -769,7 +769,7 @@ def _live_note(question_id: int) -> str:
     live = _live_exams(question_id)
     if not live:
         return ""
-    return " " + _("It is in an exam being sat now (%(exams)s): students keep their answers, but a change to which option is right changes their marks.",
+    return " " + _("It is in an exam being sat now (%(exams)s): students already sitting it keep the version they started with. To apply this change to their marks, re-mark the exam.",
                    exams=", ".join(f"“{t}”" for t in live[:3]))
 
 

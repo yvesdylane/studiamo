@@ -10,7 +10,7 @@
 <form id="qform" method="post" class="section pt-[8px]" novalidate>
 {{ csrf_field() }}<input type="hidden" name="type" value="{{ qtype }}"><input type="hidden" name="add_to" value="{{ add_to }}">
 {% if error %}<p class="alert mb-[16px]" role="alert">{{ _('Not saved: %(error)s', error=error) }}</p>{% endif %}
-{% if live_exams %}<p class="problems mb-[16px]" role="note"><strong>{{ _('Being sat now:') }}</strong> {{ live_exams|join(', ') }}. {{ _('Students keep the options they picked when you fix a typo. Changing which option is right, or removing one, changes the marks of everyone sitting it.') }}</p>{% endif %}
+{% if live_exams %}<p class="problems mb-[16px]" role="note"><strong>{{ _('Being sat now:') }}</strong> {{ live_exams|join(', ') }}. {{ _('Students already sitting it keep the version they started with; new attempts get yours. To apply a correction to their marks, re-mark the exam from its results.') }}</p>{% endif %}
 <div class="editor-grid">
 <div class="form">
 <div class="field"><label class="lab" for="body">{{ _('QUESTION (STUDIAMO MARKDOWN: CODE, DIAGRAMS…)') }}</label><textarea id="body" name="body_md" class="src min-h-[200px]">{{ form.body_md or '' }}</textarea></div>
