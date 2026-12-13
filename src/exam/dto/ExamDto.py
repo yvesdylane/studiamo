@@ -102,6 +102,7 @@ class ExamRead(ExamBase):  # lecturer view, includes the pool
     join_mode: str = "anyone"
     guest_results: str = "graded"
     entry_check: bool = False
+    photo_wall: bool = False
     created_by: int | None = None
     exp_set_at: datetime | None = None  # null: an admin has not set the exp yet
     review_status: str = "draft"        # draft | pending | approved | rejected
@@ -124,3 +125,4 @@ class ExamPublic(DTO):  # student view, no pool
     max_exp: int
     exp_set_at: datetime | None = None
     published: bool
+    photo_wall: bool = False    # the student is told photos are taken (#88)

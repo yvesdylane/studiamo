@@ -154,6 +154,13 @@ JS_STRINGS = [
     N_("Your camera works (no microphone found)."),
     N_("STOP THE TEST"),
     N_("TRY AGAIN"),
+    # exam-live.js photos, photo-wall.js (#88)
+    N_("Photos on"),
+    N_("Camera off"),
+    N_("No photo yet"),
+    N_("%(n)s s ago"),
+    N_("left %(n)s×"),
+    N_("Nobody is taking the exam right now."),
 ]
 
 

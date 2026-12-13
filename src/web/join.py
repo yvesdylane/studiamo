@@ -254,7 +254,7 @@ def guest_attempt(attempt_id: int):
                            questions=started.questions, bodies=_rendered(started.questions),
                            action=url_for("join.guest_attempt", attempt_id=attempt_id), deadline=started.deadline,
                            back=url_for("join.guest_exam"), event_url=url_for("join.guest_event", attempt_id=attempt_id),
-                           live_urls=live_urls("join", attempt_id))
+                           live_urls=live_urls("join", attempt_id, photos=started.exam.photo_wall))
 
 
 @bp.post("/join/attempt/<int:attempt_id>/event")

@@ -325,11 +325,13 @@ class ExamService:
             raise ExamInvalidError("could not make a unique code, try again")
 
     def set_join(self, exam_id: int, *, enabled: bool, mode: str, guest_results: str,
-                 emails: list[str] | None = None, entry_check: bool | None = None) -> ExamRead:
+                 emails: list[str] | None = None, entry_check: bool | None = None,
+                 photo_wall: bool | None = None) -> ExamRead:
         """Join settings. mode: 'anyone' with the code, or 'list' (only the emails given).
         guest_results: 'graded' (email guests their result when graded) or 'manual'.
         entry_check: the lecturer checks each person's camera, mic and room first
-        (EntryCheckService); None leaves it as it is."""
+        (EntryCheckService); photo_wall: a camera photo every few seconds
+        (ExamPhotoService). None leaves either as it is."""
         from src.exam.models.ExamGuest import ExamAllowedEmail
 
         if mode not in ("anyone", "list") or guest_results not in ("graded", "manual"):
@@ -341,6 +343,8 @@ class ExamService:
             exam.join_enabled, exam.join_mode, exam.guest_results = enabled, mode, guest_results
             if entry_check is not None:
                 exam.entry_check = entry_check
+            if photo_wall is not None:
+                exam.photo_wall = photo_wall
             if enabled and not exam.join_code:
                 session.flush()
             if emails is not None:
