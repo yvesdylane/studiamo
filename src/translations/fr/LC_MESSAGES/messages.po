@@ -5299,6 +5299,108 @@ msgstr "Ceux qui le passent déjà gardent la version avec laquelle ils ont comm
 msgid "It is in an exam being sat now (%(exams)s): students already sitting it keep the version they started with. To apply this change to their marks, re-mark the exam."
 msgstr "Elle est dans un examen en cours (%(exams)s) : ceux qui le passent déjà gardent la version avec laquelle ils ont commencé. Pour appliquer ce changement à leurs notes, recorrigez l’examen."
 
+msgid "Before you start"
+msgstr "Avant de commencer"
+
+msgid "Your lecturer may turn your camera on during the exam. Check it works now: nothing is recorded or sent."
+msgstr "Votre enseignant peut allumer votre caméra pendant l'examen. Vérifiez maintenant qu'elle fonctionne : rien n'est enregistré ni envoyé."
+
+msgid "TEST MY CAMERA"
+msgstr "TESTER MA CAMÉRA"
+
+msgid "This page is open inside another app (WhatsApp, Facebook…), which cannot use the camera."
+msgstr "Cette page est ouverte dans une autre application (WhatsApp, Facebook…), qui ne peut pas utiliser la caméra."
+
+msgid "Open it in Chrome: tap the ⋮ menu, then “Open in Chrome” (or “Open in browser”)."
+msgstr "Ouvrez-la dans Chrome : touchez le menu ⋮, puis « Ouvrir dans Chrome » (ou « Ouvrir dans le navigateur »)."
+
+msgid "Or copy the link below and paste it in Chrome."
+msgstr "Ou copiez le lien ci-dessous et collez-le dans Chrome."
+
+msgid "This browser cannot use the camera here."
+msgstr "Ce navigateur ne peut pas utiliser la caméra ici."
+
+msgid "Use a recent Chrome, Firefox, Edge or Safari."
+msgstr "Utilisez un Chrome, Firefox, Edge ou Safari récent."
+
+msgid "Make sure the address starts with https://."
+msgstr "Vérifiez que l'adresse commence par https://."
+
+msgid "The camera is blocked for this site in your browser."
+msgstr "La caméra est bloquée pour ce site dans votre navigateur."
+
+msgid "Tap the icon left of the address (a lock or sliders)."
+msgstr "Touchez l'icône à gauche de l'adresse (un cadenas ou des curseurs)."
+
+msgid "Tap “Permissions”, then set Camera and Microphone to Allow."
+msgstr "Touchez « Autorisations », puis réglez Caméra et Micro sur Autoriser."
+
+msgid "Reload the page and try again."
+msgstr "Rechargez la page et réessayez."
+
+msgid "In Safari, tap “aA” left of the address, then “Website Settings”."
+msgstr "Dans Safari, touchez « aA » à gauche de l'adresse, puis « Réglages du site web »."
+
+msgid "Set Camera and Microphone to Allow."
+msgstr "Réglez Caméra et Micro sur Autoriser."
+
+msgid "Or open Settings › Safari › Camera, and choose Ask or Allow."
+msgstr "Ou ouvrez Réglages › Safari › Caméra, et choisissez Demander ou Autoriser."
+
+msgid "Click the icon left of the address (a lock or sliders)."
+msgstr "Cliquez sur l'icône à gauche de l'adresse (un cadenas ou des curseurs)."
+
+msgid "You did not allow the camera or microphone."
+msgstr "Vous n'avez pas autorisé la caméra ou le micro."
+
+msgid "Press the button again and choose Allow when your browser asks."
+msgstr "Appuyez à nouveau sur le bouton et choisissez Autoriser quand votre navigateur le demande."
+
+msgid "No camera or microphone was found on this device."
+msgstr "Aucune caméra ni aucun micro trouvé sur cet appareil."
+
+msgid "Use a phone or a computer with a camera."
+msgstr "Utilisez un téléphone ou un ordinateur avec une caméra."
+
+msgid "On a computer, check the camera is plugged in and switched on."
+msgstr "Sur un ordinateur, vérifiez que la caméra est branchée et allumée."
+
+msgid "Another app is using the camera."
+msgstr "Une autre application utilise la caméra."
+
+msgid "Close the other apps and browser tabs that use the camera (video calls, camera app)."
+msgstr "Fermez les autres applications et onglets qui utilisent la caméra (appels vidéo, appareil photo)."
+
+msgid "Then press the button again."
+msgstr "Puis appuyez à nouveau sur le bouton."
+
+msgid "The camera and microphone could not start."
+msgstr "La caméra et le micro n'ont pas pu démarrer."
+
+msgid "If it still fails, restart the browser or the phone."
+msgstr "Si cela échoue encore, redémarrez le navigateur ou le téléphone."
+
+msgid "Open in Chrome"
+msgstr "Ouvrir dans Chrome"
+
+msgid "Copy the link"
+msgstr "Copier le lien"
+
+msgid "Link copied"
+msgstr "Lien copié"
+
+msgid "Asking your browser…"
+msgstr "Demande à votre navigateur…"
+
+msgid "Your camera and microphone work."
+msgstr "Votre caméra et votre micro fonctionnent."
+
+msgid "Your camera works (no microphone found)."
+msgstr "Votre caméra fonctionne (aucun micro trouvé)."
+
+msgid "STOP THE TEST"
+msgstr "ARRÊTER LE TEST"
+
 #~ msgid "SIGN UP"
 #~ msgstr "INSCRIPTION"
 

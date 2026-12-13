@@ -22,6 +22,7 @@
 {% elif left is not none and left == 0 %}<p class="muted">{{ _('You have already taken this exam. Your result is emailed to you.') }}</p>
 {% else %}<form class="m-0" method="post" action="{{ url_for('join.guest_start') }}" data-needs-fullscreen>{{ csrf_field() }}<button class="btn" type="submit">{{ _('START EXAM »') }}</button></form><p class="alert" role="alert" data-no-fullscreen hidden>{{ _('This device cannot show the exam in full screen, so the exam cannot be taken on it. Open this page on a computer, or on an Android phone or tablet in Chrome.') }}</p>{% endif %}
 </div>
+{% if not open_attempt and not (left is not none and left == 0) and (is_open or opens_in) %}<div class="mt-[16px]">{% include "partials/cam_test.html" %}</div>{% endif %}
 </div>
 </section>
 <script src="{{ url_for('static', filename='js/exam-lobby.js') }}"></script>

@@ -94,7 +94,9 @@ AnyAttempt = ExerciseAttempt | ExamAttempt
 
 # what the exam page reports (src/static/js/exam-guard.js), kept on the attempt
 INTEGRITY_EVENTS = {"started_fullscreen", "no_fullscreen", "left_fullscreen", "left_window", "back", "leave_link",
-                    "copy", "paste", "context_menu", "page_closed", "small_window", "av_denied", "av_failed"}
+                    "copy", "paste", "context_menu", "page_closed", "small_window", "av_denied", "av_failed",
+                    # why the camera/microphone could not start (#86)
+                    "av_blocked", "av_no_device", "av_in_use", "av_in_app", "av_unsupported"}
 INTEGRITY_AUTO = {"left", "back", "fullscreen"}   # sent by the exam page ('lecturer' is set by submit_for_student)
 MAX_DRAFT_TEXT = 20_000   # characters kept per saved written answer
 MAX_EVENTS = 200

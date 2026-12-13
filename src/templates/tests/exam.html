@@ -29,6 +29,7 @@
 {% elif not is_open and opens_in %}<p class="muted" data-opens-in="{{ opens_in }}">{{ _('This exam opens in') }} <strong class="text-accent" data-countdown></strong>. {{ _('Keep this page open: the Start button appears by itself.') }}</p>
 {% elif not is_open %}<p class="muted">{{ _('This exam is not open right now.') }}</p>
 {% else %}<p class="muted">{{ _('You have used every attempt.') }}</p>{% endif %}
+{% if not open_attempt and (left is none or left > 0) and (is_open or opens_in) %}<div class="mt-[16px] w-full">{% include "partials/cam_test.html" %}</div>{% endif %}
 {% endif %}
 {% if not g.user %}<a class="btn" href="{{ url_for('auth.login', next=request.path) }}">{{ _('LOG IN TO TAKE IT »') }}</a>{% endif %}
 {% if editor %}<a class="btn o" href="{{ url_for('studio_tests.edit_exam', exam_id=exam.id) }}">{{ _('EDIT IN STUDIO') }}</a>{% endif %}

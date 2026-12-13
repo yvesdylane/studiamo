@@ -835,3 +835,10 @@ html[data-theme="dark"] .logo-shadow{display:none}
 .footer .cols a.brand{color:var(--ink);padding:0;font-size:1.3125rem}
 @media (max-width:600px){.brand span{display:inline}}
 @media (max-width:380px){.brand span{display:none}}
+
+/* ---------- camera help and test (#86) ---------- */
+.cam-help{border:1px solid var(--warn);background:var(--warn-bg);color:var(--ink);border-radius:12px;padding:12px 14px;font-size:.9375rem;display:flex;flex-direction:column;gap:8px}
+.cam-help[hidden]{display:none}
+.cam-steps{margin:0;padding-left:20px;line-height:1.6;font-size:.875rem}
+.cam-test{display:flex;flex-direction:column;gap:10px;max-width:420px}
+.cam-test-video{width:100%;max-width:320px;aspect-ratio:4/3;border-radius:10px;background:#000;object-fit:cover;transform:scaleX(-1)}
