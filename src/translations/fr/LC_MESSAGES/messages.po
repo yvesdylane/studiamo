@@ -5401,6 +5401,106 @@ msgstr "Votre caméra fonctionne (aucun micro trouvé)."
 msgid "STOP THE TEST"
 msgstr "ARRÊTER LE TEST"
 
+msgid "Does my camera film me during the exam?"
+msgstr "Ma caméra me filme-t-elle pendant l'examen ?"
+
+msgid "Only if the exam says so before you start. Your lecturer may watch you live for a moment (a red sign shows while they do). Some exams take a small photo every few seconds, shown in the corner of your screen: only the exam’s lecturers, supervisors and admins see them, and they are deleted after 30 days."
+msgstr "Seulement si l'examen l'indique avant de commencer. Votre enseignant peut vous regarder en direct un moment (un signe rouge s'affiche pendant ce temps). Certains examens prennent une petite photo toutes les quelques secondes, visible dans un coin de votre écran : seuls les enseignants, surveillants et administrateurs de l'examen les voient, et elles sont supprimées après 30 jours."
+
+msgid "During this exam your camera takes a small photo every few seconds. Only your lecturer and the exam’s supervisors see them, and they are deleted after 30 days."
+msgstr "Pendant cet examen, votre caméra prend une petite photo toutes les quelques secondes. Seuls votre enseignant et les surveillants de l'examen les voient, et elles sont supprimées après 30 jours."
+
+#, python-format
+msgid "Photos · %(name)s"
+msgstr "Photos · %(name)s"
+
+msgid "/ RESULTS / PHOTOS"
+msgstr "/ RÉSULTATS / PHOTOS"
+
+#, python-format
+msgid "PHOTOS OF %(name)s"
+msgstr "PHOTOS DE %(name)s"
+
+msgid "One photo every 2 minutes is kept during the exam, and the last one."
+msgstr "Une photo toutes les 2 minutes est gardée pendant l'examen, ainsi que la dernière."
+
+msgid "Kept for review: these photos are not deleted until you change it."
+msgstr "Gardées pour vérification : ces photos ne sont pas supprimées tant que vous ne changez pas ce choix."
+
+#, python-format
+msgid "These photos will be deleted %(days)s days after the attempt."
+msgstr "Ces photos seront supprimées %(days)s jours après la tentative."
+
+msgid "STOP KEEPING THEM"
+msgstr "NE PLUS LES GARDER"
+
+msgid "KEEP FOR REVIEW"
+msgstr "GARDER POUR VÉRIFICATION"
+
+msgid "No photos for this attempt."
+msgstr "Aucune photo pour cette tentative."
+
+msgid "Photo wall: during the exam, each camera sends a small photo every few seconds, and I see everyone at once (students are told)"
+msgstr "Mur de photos : pendant l'examen, chaque caméra envoie une petite photo toutes les quelques secondes, et je vois tout le monde à la fois (les étudiants sont prévenus)"
+
+msgid "Open the photo wall »"
+msgstr "Ouvrir le mur de photos »"
+
+msgid "Photo wall »"
+msgstr "Mur de photos »"
+
+#, python-format
+msgid "%(n)s photos"
+msgstr "%(n)s photos"
+
+#, python-format
+msgid "Photo wall · %(title)s"
+msgstr "Mur de photos · %(title)s"
+
+msgid "/ PHOTO WALL"
+msgstr "/ MUR DE PHOTOS"
+
+msgid "PHOTO WALL"
+msgstr "MUR DE PHOTOS"
+
+#, python-format
+msgid "The newest photo from each student taking the exam now, one every %(n)s seconds. Red: no photo for %(s)s seconds (camera off, or the page closed). Click a photo to watch that student live."
+msgstr "La photo la plus récente de chaque étudiant en train de composer, une toutes les %(n)s secondes. En rouge : aucune photo depuis %(s)s secondes (caméra éteinte ou page fermée). Cliquez sur une photo pour regarder cet étudiant en direct."
+
+msgid "Photos are off for this exam. Switch them on in the join settings."
+msgstr "Les photos sont désactivées pour cet examen. Activez-les dans les réglages d'accès."
+
+#, python-format
+msgid "Only this exam’s lecturers, supervisors and admins see these photos. They are deleted %(days)s days after each attempt."
+msgstr "Seuls les enseignants, surveillants et administrateurs de cet examen voient ces photos. Elles sont supprimées %(days)s jours après chaque tentative."
+
+msgid "No photo yet"
+msgstr "Pas encore de photo"
+
+#, python-format
+msgid "%(n)s s ago"
+msgstr "il y a %(n)s s"
+
+#, python-format
+msgid "left %(n)s×"
+msgstr "sorti %(n)s×"
+
+msgid "Nobody is taking the exam right now."
+msgstr "Personne ne compose en ce moment."
+
+#, python-format
+msgid "Your camera takes a small photo every %(n)s seconds for your lecturer, during the whole exam. You see it in the corner of the screen."
+msgstr "Votre caméra prend une petite photo toutes les %(n)s secondes pour votre enseignant, pendant tout l'examen. Vous la voyez dans un coin de l'écran."
+
+msgid "Photos on"
+msgstr "Photos activées"
+
+msgid "Camera off"
+msgstr "Caméra éteinte"
+
+msgid "These photos are kept until you change it."
+msgstr "Ces photos sont gardées jusqu'à ce que vous changiez ce choix."
+
 #~ msgid "SIGN UP"
 #~ msgstr "INSCRIPTION"
 

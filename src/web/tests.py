@@ -205,7 +205,7 @@ def take_exam(attempt_id: int):
                            bodies=_rendered(started.questions), action=url_for("tests.take_exam", attempt_id=attempt_id),
                            deadline=started.deadline, back=url_for("tests.exam", exam_id=started.exam.id),
                            event_url=url_for("tests.exam_event", attempt_id=attempt_id),
-                           live_urls=live_urls("tests", attempt_id))
+                           live_urls=live_urls("tests", attempt_id, photos=started.exam.photo_wall))
 
 
 AUTO_MESSAGES = {
@@ -216,12 +216,19 @@ AUTO_MESSAGES = {
 }
 
 
-def live_urls(endpoint: str, attempt_id: int) -> dict:
-    """Where the exam page saves its answers, checks the time and sends its camera/mic."""
+def live_urls(endpoint: str, attempt_id: int, photos: bool = False) -> dict:
+    """Where the exam page saves its answers, checks the time and sends its
+    camera/mic, and its photos when the exam has the photo wall on (#88)."""
+    from src.web.photos import PHOTO_SECONDS
+
     prefix = "tests.exam" if endpoint == "tests" else "join.guest"
-    return {"save": url_for(f"{prefix}_save", attempt_id=attempt_id),
+    urls = {"save": url_for(f"{prefix}_save", attempt_id=attempt_id),
             "status": url_for(f"{prefix}_live", attempt_id=attempt_id),
             "av": url_for(f"{prefix}_av", attempt_id=attempt_id, session_id=0)}
+    if photos:
+        urls["photo"] = url_for("photos.student_photo" if endpoint == "tests" else "photos.guest_photo", attempt_id=attempt_id)
+        urls["photo_every"] = PHOTO_SECONDS
+    return urls
 
 
 @bp.post("/exams/attempts/<int:attempt_id>/save")

@@ -568,7 +568,8 @@ def edit_exam(exam_id: int):
                 deps.exams().set_join(exam_id, enabled=request.form.get("join_enabled") == "on",
                                       mode=request.form.get("join_mode", "anyone"),
                                       guest_results=request.form.get("guest_results", "graded"), emails=emails,
-                                      entry_check=request.form.get("entry_check") == "on")
+                                      entry_check=request.form.get("entry_check") == "on",
+                                      photo_wall=request.form.get("photo_wall") == "on")
                 flash(_("Join settings saved."))
             elif action in ("reopen", "extend", "unextend"):
                 if not deps.is_admin():
@@ -709,6 +710,7 @@ def _exam_page(course, exam, kind, error):
 @bp.get("/exams/<int:exam_id>/results")
 def exam_results(exam_id: int):
     exam, course, manages = _supervised_exam(exam_id)
+    from src.attempt.service.ExamPhotoService import ExamPhotoService
     from src.exam.service.GuestService import GuestService
 
     attempts = deps.attempts().list_attempts_for_exam(exam_id)
@@ -729,6 +731,7 @@ def exam_results(exam_id: int):
                            guests=guests, unsent=unsent, marks=deps.progress().exam_results(exam_id),
                            integrity={a.id: integrity_summary(a) for a in attempts},
                            stamp=results_stamp(attempts), manages=manages,
+                           photo_counts=ExamPhotoService(deps.db()).counts(exam_id),
                            live=is_open(exam) or any(a.status.value == "in_progress" for a in attempts))
 
 

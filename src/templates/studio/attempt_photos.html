@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Photos · %(name)s', name=name) }}{% endblock %}
+{% block content %}
+<section class="wrap">
+<p class="crumbs"><a href="{{ url_for('studio_tests.exam_results', exam_id=exam.id) }}">{{ exam.title|upper }}</a> {{ _('/ RESULTS / PHOTOS') }}</p>
+<h1 class="pagetitle">{{ _('PHOTOS OF %(name)s', name=name|upper) }}</h1>
+<p class="lead2">{{ _('One photo every 2 minutes is kept during the exam, and the last one.') }}</p>
+{% if kept %}<p class="notice">{{ _('Kept for review: these photos are not deleted until you change it.') }}</p>
+{% else %}<p class="muted">{{ _('These photos will be deleted %(days)s days after the attempt.', days=days) }}</p>{% endif %}
+{% if manages %}<form method="post" class="m-0">{{ csrf_field() }}{% if kept %}<button class="btn o s" name="keep" value="off">{{ _('STOP KEEPING THEM') }}</button>{% else %}<button class="btn s" name="keep" value="on">{{ _('KEEP FOR REVIEW') }}</button>{% endif %}</form>{% endif %}
+</section>
+<section class="section pt-[8px]">
+<div class="pwall">{% for p in photos %}<figure class="ptile m-0"><img src="{{ url_for('photos.photo', exam_id=exam.id, photo_id=p.id) }}" alt="{{ name }}, {{ p.taken_at|datetimeformat('HH:mm:ss') }}" loading="lazy"><figcaption class="pname">{{ p.taken_at|datetimeformat('HH:mm:ss') }}</figcaption></figure>
+{% else %}<p class="empty">{{ _('No photos for this attempt.') }}</p>{% endfor %}</div>
+</section>
+{% endblock %}

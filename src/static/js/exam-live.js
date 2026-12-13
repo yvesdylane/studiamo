@@ -9,7 +9,10 @@
    - live watching: the camera and microphone are allowed once, before the exam
      starts, and stay off. When the lecturer presses WATCH / LISTEN, the page
      turns on what was asked, sends it straight to the lecturer (WebRTC), and
-     shows a red sign until it stops.
+     shows a red sign until it stops;
+   - photo wall (#88, only when the lecturer switched photos on): a small photo
+     from the camera every few seconds, for the lecturer's wall, with a small
+     self-view so the student sees what is sent.
 
    Server side: AttemptService.save_exam_draft / exam_live_status, ExamLiveService. */
 (function () {
@@ -74,6 +77,7 @@
     if (gone) return;
     gone = true;
     stopAv();
+    stopPhotos();
     if (window.examGuard) window.examGuard.release();
     var box = document.getElementById("live-end");
     box.querySelector("[data-text]").textContent = byLecturer
@@ -81,6 +85,70 @@
       : tr("Your exam is already submitted.");
     box.hidden = false;
     setTimeout(function () { location.reload(); }, 3000);
+  }
+
+  /* ------------------------------------------------------ photo wall (#88) */
+  var photoStream = null, photoTimer = null, photoBox = null, photoFailed = false;
+  function stopPhotos() {
+    clearInterval(photoTimer);
+    if (photoStream) photoStream.getTracks().forEach(function (tr_) { tr_.stop(); });
+    photoStream = null;
+    if (photoBox) photoBox.remove();
+  }
+  function photoSign(on) {
+    if (!photoBox) {
+      photoBox = document.createElement("div");
+      photoBox.className = "pself";
+      photoBox.setAttribute("role", "status");
+      photoBox.appendChild(document.createElement("video"));
+      photoBox.appendChild(document.createElement("span"));
+      photoBox.firstChild.muted = true;
+      photoBox.firstChild.playsInline = true;
+      photoBox.firstChild.autoplay = true;
+      document.body.appendChild(photoBox);
+    }
+    photoBox.classList.toggle("off", !on);
+    photoBox.lastChild.textContent = on ? tr("Photos on") : tr("Camera off");
+  }
+  function snap(video) {
+    if (gone || !photoStream || !video.videoWidth) return;
+    var c = document.createElement("canvas");
+    c.width = 320; c.height = 240;
+    var w = video.videoWidth, h = video.videoHeight, side = Math.min(w, h * 4 / 3);  // crop to 4:3
+    c.getContext("2d").drawImage(video, (w - side) / 2, (h - side * 3 / 4) / 2, side, side * 3 / 4, 0, 0, 320, 240);
+    c.toBlob(function (blob) {
+      if (!blob) return;
+      var body = new FormData();
+      body.append("photo", blob, "photo.jpg");
+      post(form.dataset.photo, body).then(function (d) { if (d._status === 409) ended(false); }, function () {});
+    }, "image/jpeg", 0.6);
+  }
+  function startPhotos() {
+    if (gone || photoStream || !form.dataset.photo || !window.camCheck) return;
+    window.camCheck.open({ video: { width: { ideal: 320 }, height: { ideal: 240 }, facingMode: "user" } }).then(function (stream) {
+      if (gone) { stopTracks(stream); return; }
+      photoStream = stream;
+      photoSign(true);
+      var video = photoBox.firstChild;
+      video.srcObject = stream;
+      stream.getVideoTracks().forEach(function (tr_) {
+        tr_.addEventListener("ended", function () { photoStream = null; clearInterval(photoTimer); photoSign(false); setTimeout(startPhotos, 5000); });
+      });
+      var every = (parseInt(form.dataset.photoEvery, 10) || 12) * 1000;
+      setTimeout(function () { snap(video); }, 1500);
+      clearInterval(photoTimer);
+      photoTimer = setInterval(function () { snap(video); }, every);
+    }, function (e) {
+      photoSign(false);
+      if (!photoFailed) report(window.camCheck.event((e && e.reason) || "failed"));
+      photoFailed = true;
+      setTimeout(startPhotos, 30000);       // the student may fix it (allow, close the other app)
+    });
+  }
+  if (form.dataset.photo) {
+    var gateStart = document.querySelector("#guard-gate [data-gate-start]");
+    if (gateStart) gateStart.addEventListener("click", function () { setTimeout(startPhotos, 300); });
+    else setTimeout(startPhotos, 500);
   }
 
   /* ------------------------------------------- allowing camera and mic first */

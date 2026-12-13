@@ -82,7 +82,9 @@
 <label class="check"><input type="radio" name="guest_results" value="manual"{% if exam.guest_results == 'manual' %} checked{% endif %}>{{ _('I send them myself (button on the Results page)') }}</label></fieldset>
 <fieldset class="[border:0] p-0 m-0"><legend class="lab">{{ _('BEFORE THEY START') }}</legend>
 <label class="check"><input type="checkbox" name="entry_check"{% if exam.entry_check %} checked{% endif %}>{{ _('I check each person first: they test their camera and microphone and film their room, and start only when I let them in') }}</label>
-{% if exam.entry_check %}<p class="m-0"><a class="underline text-accent" href="{{ url_for('entry_check.waiting_room', exam_id=exam.id) }}">{{ _('Open the waiting room »') }}</a></p>{% endif %}</fieldset>
+{% if exam.entry_check %}<p class="m-0"><a class="underline text-accent" href="{{ url_for('entry_check.waiting_room', exam_id=exam.id) }}">{{ _('Open the waiting room »') }}</a></p>{% endif %}
+<label class="check"><input type="checkbox" name="photo_wall"{% if exam.photo_wall %} checked{% endif %}>{{ _('Photo wall: during the exam, each camera sends a small photo every few seconds, and I see everyone at once (students are told)') }}</label>
+{% if exam.photo_wall %}<p class="m-0"><a class="underline text-accent" href="{{ url_for('photos.wall', exam_id=exam.id) }}">{{ _('Open the photo wall »') }}</a></p>{% endif %}</fieldset>
 <button class="btn self-start" type="submit" name="action" value="join">{{ _('SAVE JOIN SETTINGS »') }}</button>
 </form>
 {% if admin_view and kind.value == 'scheduled' %}
