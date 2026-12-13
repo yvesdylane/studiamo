@@ -26,6 +26,7 @@
 </ul>
 <p data-gate-note class="muted text-[0.95rem]"></p>
 {% if live %}<div data-av-step hidden><p class="notice mb-[12px]" data-av-text>{{ _('First allow the camera and microphone for this exam. They stay off until your lecturer turns them on.') }}</p>
+<div class="cam-help mb-[12px]" data-av-help role="alert" hidden></div>
 <button type="button" class="btn" data-av-allow>{{ _('ALLOW CAMERA & MICROPHONE') }}</button></div>{% endif %}
 <button type="button" class="btn" data-gate-start>{{ _('START IN FULL SCREEN »') }}</button>
 </div></div>
@@ -167,5 +168,6 @@
 {% if guarded %}<script src="{{ url_for('static', filename='js/exam-guard.js') }}"></script>{% endif %}
 {% if live %}<div id="on-air" role="status" hidden style="position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:70;background:var(--danger);color:#fff;padding:8px 16px;font:1.05rem var(--font-display);box-shadow:4px 4px 0 var(--shadow)"></div>
 <div id="live-end" class="guard-layer" role="alertdialog" aria-modal="true" hidden><div class="card guard-card"><p class="text-[1rem] leading-[1.5]" data-text></p></div></div>
+<script src="{{ url_for('static', filename='js/cam-check.js') }}"></script>
 <script src="{{ url_for('static', filename='js/exam-live.js') }}"></script>{% endif %}
 {% endblock %}

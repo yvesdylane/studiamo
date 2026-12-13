@@ -931,7 +931,12 @@ EVENT_WORDS = {"left_window": ("left the exam", "left the exam {n} times"),
                "context_menu": ("right-clicked", "right-clicked"),
                "no_fullscreen": ("no full screen on this device", "no full screen on this device"),
                "av_denied": ("refused the camera/microphone", "refused the camera/microphone"),
-               "av_failed": ("camera/microphone did not start", "camera/microphone did not start {n} times")}
+               "av_failed": ("camera/microphone did not start", "camera/microphone did not start {n} times"),
+               "av_blocked": ("camera blocked in the browser's settings", "camera blocked in the browser's settings"),
+               "av_no_device": ("no camera/microphone on the device", "no camera/microphone on the device"),
+               "av_in_use": ("camera used by another app", "camera used by another app {n} times"),
+               "av_in_app": ("opened inside WhatsApp/Facebook (no camera there)", "opened inside WhatsApp/Facebook (no camera there)"),
+               "av_unsupported": ("browser cannot use a camera", "browser cannot use a camera")}
 
 
 def integrity_summary(attempt) -> dict:
@@ -953,7 +958,7 @@ def integrity_summary(attempt) -> dict:
     if late is not None:
         parts.append(f"submitted {late.get('seconds', '?')} s after the time")
     timeline = "\n".join(f"{e.get('at', '')[11:19]}  {e.get('type', '').replace('_', ' ')}" for e in events)
-    flagged = bool(attempt.auto_submitted not in (None, "lecturer") or counts.get("left_window") or counts.get("page_closed") or counts.get("av_denied")
+    flagged = bool(attempt.auto_submitted not in (None, "lecturer") or counts.get("left_window") or counts.get("page_closed") or counts.get("av_denied") or counts.get("av_blocked")
                    or counts.get("left_fullscreen", 0) > 1)
     started = counts.get("started_fullscreen") or counts.get("no_fullscreen")
     if not events:

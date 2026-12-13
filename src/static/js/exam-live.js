@@ -97,32 +97,35 @@
       start.hidden = false;
       start.focus();
     };
-    if (!media) {
-      step.hidden = false;
-      report("av_failed");
-      finish(tr("This browser cannot use the camera or microphone here. Your lecturer will see this."), true);
-    } else {
-      start.hidden = true;
-      step.hidden = false;
-      var ask = function (c) { return navigator.mediaDevices.getUserMedia(c); };
-      allow.addEventListener("click", function () {
-        allow.disabled = true;
-        ask({ video: true, audio: true })
-          .catch(function (e) {   // no camera (or no microphone) on this device: allow the other one
-            if (e && e.name === "NotAllowedError") throw e;
-            return ask({ audio: true }).catch(function () { return ask({ video: true }); });
-          })
-          .then(function (stream) {
-            stopTracks(stream);
-            finish(tr("Thank you. The camera and microphone are off; your lecturer may turn them on during the exam."));
-          }, function (e) {
-            report(e && e.name === "NotAllowedError" ? "av_denied" : "av_failed");
-            finish(e && e.name === "NotAllowedError"
-              ? tr("You did not allow the camera or microphone. Your lecturer will see this.")
-              : tr("The camera and microphone could not start. Your lecturer will see this."), true);
-          });
-      });
-    }
+    var helpBox = step.querySelector("[data-av-help]");
+    var cam = window.camCheck;
+    var trouble = function (reason) {      // say exactly what is wrong and how to fix it (#86); the exam can still start
+      report(cam.event(reason));
+      text.hidden = true;
+      cam.showHelp(helpBox, reason);
+      allow.disabled = false;
+      allow.textContent = tr("TRY AGAIN");
+      allow.hidden = reason === "in_app" || reason === "unsupported" || reason === "no_device";
+      start.hidden = false;
+    };
+    start.hidden = true;
+    step.hidden = false;
+    if (cam.inApp()) trouble("in_app");
+    else if (!media) trouble("unsupported");
+    allow.addEventListener("click", function () {
+      allow.disabled = true;
+      cam.open({ video: true, audio: true })
+        .catch(function (e) {   // no camera (or no microphone) on this device: allow the other one
+          if (!e || e.reason !== "no_device") throw e;
+          return cam.open({ audio: true }).catch(function () { return cam.open({ video: true }); });
+        })
+        .then(function (stream) {
+          stopTracks(stream);
+          helpBox.hidden = true;
+          text.hidden = false;
+          finish(tr("Thank you. The camera and microphone are off; your lecturer may turn them on during the exam."));
+        }, function (e) { trouble((e && e.reason) || "failed"); });
+    });
   }
 
   /* ------------------------------------------------------ live watching */
@@ -148,10 +151,10 @@
   function startAv(info) {
     seen[info.id] = true;
     var cur = av = { id: info.id, kind: info.kind };
-    if (!media) { failAv(cur, "unsupported"); return; }
+    if (!media) { failAv(cur, "unsupported", "unsupported"); return; }
     var constraints = { video: info.kind !== "audio" ? { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: "user" } : false,
                         audio: info.kind !== "video" };
-    var asked = navigator.mediaDevices.getUserMedia(constraints);
+    var asked = window.camCheck.open(constraints).catch(function (e) { throw { name: "cam:" + ((e && e.reason) || "failed"), reason: e && e.reason }; });
     if (window.examGuard && window.examGuard.pause) asked = window.examGuard.pause(asked);
     asked.then(function (stream) {
       if (av !== cur) { stopTracks(stream); return; }
@@ -171,7 +174,7 @@
             if (d._status !== 200 && av === cur) stopAv();
           });
         });
-    }).catch(function (e) { if (av === cur) failAv(cur, (e && (e.name || e.message)) || String(e)); });
+    }).catch(function (e) { if (av === cur) failAv(cur, (e && (e.name || e.message)) || String(e), e && e.reason); });
   }
   function gathered(pc) {   // send one complete description: wait for the network candidates (3 s at most)
     return new Promise(function (done) {
@@ -182,9 +185,9 @@
       });
     });
   }
-  function failAv(cur, note) {
+  function failAv(cur, note, reason) {
     post(avUrl(cur.id), { action: "fail", note: String(note).slice(0, 190) }).catch(function () {});
-    report(/NotAllowed/.test(String(note)) ? "av_denied" : "av_failed");
+    report(reason ? window.camCheck.event(reason) : "av_failed");
     if (av === cur) stopAv();
   }
   function stopAv() {

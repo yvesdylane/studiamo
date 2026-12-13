@@ -1,0 +1,9 @@
+{# Test the camera before an exam (#86): a local preview, nothing is sent. Needs js/cam-check.js. #}
+<div class="cam-test card dim" data-cam-test>
+<p class="lab">{{ _('Before you start') }}</p>
+<p class="text-[.875rem] text-muted">{{ _('Your lecturer may turn your camera on during the exam. Check it works now: nothing is recorded or sent.') }}</p>
+<div class="row gap-[10px]"><button type="button" class="btn s o" data-cam-test-start>{{ _('TEST MY CAMERA') }}</button><span class="text-[.875rem]" data-cam-test-status role="status"></span></div>
+<video class="cam-test-video" autoplay playsinline muted hidden></video>
+<div class="cam-help" data-cam-test-help role="alert" hidden></div>
+</div>
+<script src="{{ url_for('static', filename='js/cam-check.js') }}"></script>

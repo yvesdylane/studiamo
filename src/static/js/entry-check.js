@@ -16,7 +16,8 @@
   var $ = function (id) { return document.getElementById(id); };
   var csrf = (root.querySelector('input[name="csrf_token"]') || {}).value || "";
   var seconds = parseInt(root.dataset.seconds || "20", 10);
-  var video = $("ec-video"), level = $("ec-level"), errorBox = $("ec-error");
+  var video = $("ec-video"), level = $("ec-level"), errorBox = $("ec-error"), helpBox = $("ec-help");
+  if (window.camCheck && window.camCheck.inApp()) window.camCheck.showHelp(helpBox, "in_app");
   var stream = null, facing = "user", camOk = false, micOk = false, audioCtx = null;
   var recorder = null, chunks = [], recorded = null, polling = null;
 
@@ -43,12 +44,17 @@
 
   function startCamera() {
     fail("");
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      fail(tr("This browser cannot use a camera here. Use a recent Chrome, Firefox, Edge or Safari, on a secure (https) address."));
-      return;
-    }
+    var cam = window.camCheck;
+    var trouble = function (reason) {        // exactly what is wrong and how to fix it (#86)
+      cam.showHelp(helpBox, reason);
+      setText("ec-cam", tr("not working"));
+      setText("ec-mic", tr("not working"));
+    };
+    helpBox.hidden = true;
+    if (cam.inApp()) { trouble("in_app"); return; }
+    if (!cam.supported()) { trouble("unsupported"); return; }
     stopCamera();
-    navigator.mediaDevices.getUserMedia({
+    cam.open({
       video: { facingMode: facing, width: { ideal: 640 }, height: { ideal: 480 } },
       audio: { echoCancellation: true, noiseSuppression: false }
     }).then(function (s) {
@@ -66,13 +72,7 @@
       navigator.mediaDevices.enumerateDevices().then(function (list) {
         show("ec-flip", list.filter(function (d) { return d.kind === "videoinput"; }).length > 1);
       }).catch(function () {});
-    }).catch(function (err) {
-      var denied = err && (err.name === "NotAllowedError" || err.name === "SecurityError");
-      fail(denied ? tr("The camera or microphone was not allowed. Allow them for this site (the icon next to the address), then press the button again.")
-                  : tr("No camera or microphone was found, or another app is using it."));
-      setText("ec-cam", tr("not working"));
-      setText("ec-mic", tr("not working"));
-    });
+    }).catch(function (err) { trouble((err && err.reason) || "failed"); });
   }
 
   function listen(s) {
