@@ -4,6 +4,11 @@
    microphone (ExamLiveService.request). The exam page answers with a
    connection description; this page answers back, and the picture and sound
    then go straight from the student's browser to this one (WebRTC).
+   CLOSE-UP (#90) needs no direct link: while it is open this page asks the
+   server every second, and the student's exam page sends a photo every
+   second, over the same HTTPS as the rest of the site. It works on mobile
+   data and school Wi-Fi, where live video often cannot connect.
+
    The page does not reload by itself while the viewer is open. */
 (function () {
   var panel = document.getElementById("watch");
@@ -14,6 +19,8 @@
   try { ice = JSON.parse(panel.dataset.ice || "[]"); } catch (e) { ice = []; }
   var cur = null;
 
+  var img = panel.querySelector("[data-closeup]"), tryLive = panel.querySelector("[data-try-live]");
+  function focusUrl(attemptId) { return panel.dataset.focus.replace(/\/attempts\/0\/focus$/, "/attempts/" + attemptId + "/focus"); }
   function requestUrl(attemptId) { return panel.dataset.request.replace(/\/attempts\/0\/av$/, "/attempts/" + attemptId + "/av"); }
   function stateUrl(id) { return panel.dataset.state.replace(/\/av\/0$/, "/av/" + id); }
   function post(url, data) {
@@ -33,6 +40,7 @@
 
   function open(attemptId, kind, name) {
     close();
+    if (kind === "photos") return closeUp(attemptId, name);
     window.liveWatching = true;
     panel.hidden = false;
     video.hidden = kind === "audio";
@@ -67,6 +75,35 @@
       setTimeout(function () { poll(c); }, d.status === "answered" ? 5000 : 1500);
     }).catch(function () { setTimeout(function () { poll(c); }, 3000); });
   }
+  /* close-up over HTTPS (#90) */
+  function closeUp(attemptId, name) {
+    window.liveWatching = true;
+    panel.hidden = false;
+    video.hidden = true;
+    img.hidden = false;
+    img.removeAttribute("src");
+    tryLive.hidden = !window.RTCPeerConnection;
+    tryLive.onclick = function () { open(attemptId, "both", name); };
+    title.textContent = tr("Close-up: %(name)s", { name: name });
+    say(tr("Asking the student's exam page… (a few seconds)"));
+    var c = cur = { kind: "photos", attempt: attemptId, started: Date.now(), shown: null };
+    (function tick() {
+      if (cur !== c) return;
+      post(focusUrl(attemptId), {}).then(function (d) {
+        if (cur !== c) return;
+        if (d.status && d.status !== "in_progress") { say(tr("Stopped. (The attempt was submitted, or someone else started watching it.)")); return; }
+        if (d.photo && d.age !== null && d.age <= 4) {
+          if (d.photo !== c.shown) { img.src = d.photo; c.shown = d.photo; }
+          say(tr("Close-up: a new photo every second. Works on any network."));
+        } else if (Date.now() - c.started > 15000) {
+          if (d.photo && d.photo !== c.shown) { img.src = d.photo; c.shown = d.photo; }
+          say(tr("No new photo from the student's device (camera off, or the exam page is closed). Still asking…"));
+        }
+        setTimeout(tick, 1000);
+      }, function () { if (cur === c) setTimeout(tick, 3000); });
+    })();
+  }
+
   function finishPolling(c) { if (c.pc) c.pc.close(); c.pc = null; video.srcObject = null; }
 
   function connect(c, offer) {
@@ -81,7 +118,7 @@
       if (cur !== c) return;
       if (pc.connectionState === "connected") say(c.kind === "audio" ? tr("Live: you are hearing the student.") : tr("Live."));
       else if (pc.connectionState === "failed")
-        say(tr("The connection failed: the networks do not allow a direct link. A TURN server (WEBRTC_ICE_SERVERS) fixes this."));
+        say(tr("Live video cannot connect on these networks. Use CLOSE-UP: it works on any network."));
       else if (pc.connectionState === "disconnected") say(tr("The connection dropped."));
     });
     pc.setRemoteDescription({ type: "offer", sdp: offer })
@@ -100,12 +137,16 @@
 
   function close() {
     if (cur) {
+      if (cur.kind === "photos") post(focusUrl(cur.attempt), { action: "stop" }).catch(function () {});
       if (cur.id) post(stateUrl(cur.id) + "/stop", {}).catch(function () {});
       if (cur.pc) cur.pc.close();
     }
     cur = null;
     video.srcObject = null;
     video.controls = false;
+    video.hidden = false;
+    if (img) { img.hidden = true; img.removeAttribute("src"); }
+    if (tryLive) tryLive.hidden = true;
     panel.hidden = true;
     if (window.liveWatching) {
       window.liveWatching = false;

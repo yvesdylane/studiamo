@@ -417,6 +417,8 @@ class AttemptService:
                 "remaining": self._remaining(exam, attempt, self._now()) if attempt.status == AttemptStatus.IN_PROGRESS else 0,
                 "av": None if live is None else {"id": live.id, "kind": live.kind, "status": live.status,
                                                  "answer": live.answer if live.status == "answered" else None},
+                # a lecturer has this student's close-up open (#90): a photo every second
+                "focus": bool(attempt.focus_until and attempt.focus_until > self._now()) and attempt.status == AttemptStatus.IN_PROGRESS,
             }
 
     def submit_for_student(self, attempt_id: int) -> AttemptResult:

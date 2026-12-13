@@ -225,8 +225,9 @@ def live_urls(endpoint: str, attempt_id: int, photos: bool = False) -> dict:
     urls = {"save": url_for(f"{prefix}_save", attempt_id=attempt_id),
             "status": url_for(f"{prefix}_live", attempt_id=attempt_id),
             "av": url_for(f"{prefix}_av", attempt_id=attempt_id, session_id=0)}
+    # photos: the photo wall (#88) when on, and the lecturer's close-up (#90) always
+    urls["photo"] = url_for("photos.student_photo" if endpoint == "tests" else "photos.guest_photo", attempt_id=attempt_id)
     if photos:
-        urls["photo"] = url_for("photos.student_photo" if endpoint == "tests" else "photos.guest_photo", attempt_id=attempt_id)
         urls["photo_every"] = PHOTO_SECONDS
     return urls
 

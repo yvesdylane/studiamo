@@ -1,6 +1,6 @@
 /* Photo wall (studio/photo_wall.html, #88): refreshes the tiles every few
    seconds (?data=1). A tile is a [data-watch] button: exam-watch.js opens the
-   live view for that student when it is clicked. */
+   close-up (#90) of that student when it is clicked. */
 (function () {
   "use strict";
   var wall = document.getElementById("pwall");
@@ -11,7 +11,7 @@
     var b = document.createElement("button");
     b.type = "button";
     b.className = "ptile" + (d.stale ? " stale" : "");
-    b.dataset.watch = "video";
+    b.dataset.watch = "photos";
     b.dataset.attempt = d.attempt;
     b.dataset.name = d.name;
     if (d.photo) {

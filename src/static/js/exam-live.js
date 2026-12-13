@@ -67,9 +67,10 @@
         if (d.status && d.status !== "in_progress") return ended(d.by_lecturer);
         sync(d);
         handleAv(d.av);
+        handleFocus(!!d.focus);
       })
       .catch(function () {})
-      .then(function () { if (!gone) setTimeout(check, fast ? 1500 : 8000); });
+      .then(function () { if (!gone) setTimeout(check, fast ? 1500 : focusing ? 3000 : 5000); });
   }
   setTimeout(check, 1500);
 
@@ -87,31 +88,35 @@
     setTimeout(function () { location.reload(); }, 3000);
   }
 
-  /* ------------------------------------------------------ photo wall (#88) */
-  var photoStream = null, photoTimer = null, photoBox = null, photoFailed = false;
+  /* ------------------------------------- photo wall (#88) and close-up (#90) */
+  var wallOn = !!form.dataset.photoEvery;                       // a photo every few seconds, all exam long
+  var every = (parseInt(form.dataset.photoEvery, 10) || 12) * 1000;
+  var photoStream = null, photoTimer = null, photoBox = null, photoFailed = false, focusing = false, opening = false;
   function stopPhotos() {
     clearInterval(photoTimer);
     if (photoStream) photoStream.getTracks().forEach(function (tr_) { tr_.stop(); });
     photoStream = null;
-    if (photoBox) photoBox.remove();
+    if (photoBox) { photoBox.remove(); photoBox = null; }
   }
-  function photoSign(on) {
+  function photoSign() {
     if (!photoBox) {
       photoBox = document.createElement("div");
       photoBox.className = "pself";
       photoBox.setAttribute("role", "status");
-      photoBox.appendChild(document.createElement("video"));
+      var v = document.createElement("video");
+      v.muted = true; v.playsInline = true; v.autoplay = true;
+      photoBox.appendChild(v);
       photoBox.appendChild(document.createElement("span"));
-      photoBox.firstChild.muted = true;
-      photoBox.firstChild.playsInline = true;
-      photoBox.firstChild.autoplay = true;
       document.body.appendChild(photoBox);
     }
-    photoBox.classList.toggle("off", !on);
-    photoBox.lastChild.textContent = on ? tr("Photos on") : tr("Camera off");
+    var on = !!photoStream;
+    photoBox.classList.toggle("off", !on || focusing);
+    photoBox.lastChild.textContent = !on ? tr("Camera off")
+      : focusing ? tr("Your lecturer is watching you (camera on)") : tr("Photos on");
   }
-  function snap(video) {
-    if (gone || !photoStream || !video.videoWidth) return;
+  function snap() {
+    var video = photoBox && photoBox.firstChild;
+    if (gone || !photoStream || !video || !video.videoWidth) return;
     var c = document.createElement("canvas");
     c.width = 320; c.height = 240;
     var w = video.videoWidth, h = video.videoHeight, side = Math.min(w, h * 4 / 3);  // crop to 4:3
@@ -123,29 +128,42 @@
       post(form.dataset.photo, body).then(function (d) { if (d._status === 409) ended(false); }, function () {});
     }, "image/jpeg", 0.6);
   }
+  function schedule() {                     // one a second during a close-up, else the wall's pace, else none
+    clearInterval(photoTimer);
+    if (!photoStream) return;
+    if (focusing) { snap(); photoTimer = setInterval(snap, 1000); }
+    else if (wallOn) photoTimer = setInterval(snap, every);
+    else stopPhotos();
+    if (photoStream) photoSign();
+  }
   function startPhotos() {
-    if (gone || photoStream || !form.dataset.photo || !window.camCheck) return;
+    if (gone || photoStream || opening || !form.dataset.photo || !window.camCheck || !(wallOn || focusing)) return;
+    opening = true;
     window.camCheck.open({ video: { width: { ideal: 320 }, height: { ideal: 240 }, facingMode: "user" } }).then(function (stream) {
-      if (gone) { stopTracks(stream); return; }
+      opening = false;
+      if (gone || !(wallOn || focusing)) { stopTracks(stream); return; }
       photoStream = stream;
-      photoSign(true);
-      var video = photoBox.firstChild;
-      video.srcObject = stream;
+      photoSign();
+      photoBox.firstChild.srcObject = stream;
       stream.getVideoTracks().forEach(function (tr_) {
-        tr_.addEventListener("ended", function () { photoStream = null; clearInterval(photoTimer); photoSign(false); setTimeout(startPhotos, 5000); });
+        tr_.addEventListener("ended", function () { photoStream = null; clearInterval(photoTimer); photoSign(); setTimeout(startPhotos, 5000); });
       });
-      var every = (parseInt(form.dataset.photoEvery, 10) || 12) * 1000;
-      setTimeout(function () { snap(video); }, 1500);
-      clearInterval(photoTimer);
-      photoTimer = setInterval(function () { snap(video); }, every);
+      setTimeout(schedule, 1000);
     }, function (e) {
-      photoSign(false);
+      opening = false;
+      photoSign();
       if (!photoFailed) report(window.camCheck.event((e && e.reason) || "failed"));
       photoFailed = true;
-      setTimeout(startPhotos, 30000);       // the student may fix it (allow, close the other app)
+      setTimeout(startPhotos, focusing ? 8000 : 30000);   // the student may fix it (allow, close the other app)
     });
   }
-  if (form.dataset.photo) {
+  function handleFocus(on) {
+    if (on === focusing) return;
+    focusing = on;
+    if (photoStream) schedule();
+    else if (on) startPhotos();
+  }
+  if (wallOn) {
     var gateStart = document.querySelector("#guard-gate [data-gate-start]");
     if (gateStart) gateStart.addEventListener("click", function () { setTimeout(startPhotos, 300); });
     else setTimeout(startPhotos, 500);

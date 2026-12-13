@@ -22,7 +22,7 @@
 <li>{{ _('Your lecturer sees what happened during your attempt.') }}</li>
 {% if live %}<li>{{ _('Your answers are saved as you go. If your time runs out or your lecturer ends the exam, what was saved counts.') }}</li>
 <li>{{ _('Your lecturer may turn on your camera and/or microphone during the exam to see or hear you live. A red sign shows while they do; otherwise both stay off.') }}</li>{% endif %}
-{% if live and live.photo %}<li><strong>{{ _('Your camera takes a small photo every %(n)s seconds for your lecturer, during the whole exam. You see it in the corner of the screen.', n=live.photo_every) }}</strong></li>{% endif %}
+{% if live and live.photo_every %}<li><strong>{{ _('Your camera takes a small photo every %(n)s seconds for your lecturer, during the whole exam. You see it in the corner of the screen.', n=live.photo_every) }}</strong></li>{% endif %}
 {% if deadline %}<li>{{ _('The timer keeps running whatever you do.') }}</li>{% endif %}
 </ul>
 <p data-gate-note class="muted text-[0.95rem]"></p>
@@ -35,7 +35,7 @@
 <div class="card guard-card"><h2 class="text-[1.25rem] text-accent mt-0 mx-0 mb-[10px]" id="guard-modal-title"></h2>
 <p class="text-[1rem] leading-[1.5]"></p><div class="row guard-buttons mt-[16px]"></div></div></div>
 {% endif %}
-<form id="take" method="post" action="{{ action }}" class="section pt-[28px] take max-[600px]:pt-[12px]" novalidate{% if kind == 'exam' and questions|length > 1 %} data-paged{% endif %}{% if guarded %} data-guard-url="{{ event_url }}" data-guard-strikes="1"{% endif %}{% if live %} data-live-save="{{ live.save }}" data-live-status="{{ live.status }}" data-live-av="{{ live.av }}"{% if live.photo %} data-photo="{{ live.photo }}" data-photo-every="{{ live.photo_every }}"{% endif %} data-ice="{{ config.ICE_SERVERS|tojson|forceescape }}"{% endif %}>
+<form id="take" method="post" action="{{ action }}" class="section pt-[28px] take max-[600px]:pt-[12px]" novalidate{% if kind == 'exam' and questions|length > 1 %} data-paged{% endif %}{% if guarded %} data-guard-url="{{ event_url }}" data-guard-strikes="1"{% endif %}{% if live %} data-live-save="{{ live.save }}" data-live-status="{{ live.status }}" data-live-av="{{ live.av }}" data-photo="{{ live.photo }}"{% if live.photo_every %} data-photo-every="{{ live.photo_every }}"{% endif %} data-ice="{{ config.ICE_SERVERS|tojson|forceescape }}"{% endif %}>
 {{ csrf_field() }}<input type="hidden" name="attempt_id" value="{{ started.attempt.id }}">
 <div class="row justify-between sticky top-[var(--header-h)] bg-bg z-[5] py-[10px] px-0 border-b-[1px] border-solid border-b-purple mb-[24px] border-t-0 border-r-0 border-l-0 max-[600px]:mb-[14px] max-[600px]:py-[6px] max-[600px]:gap-[8px]">
 <div><p class="crumbs m-0">{{ _('EXAM · ATTEMPT %(attempt_no)s', attempt_no=started.attempt.attempt_no) if kind == 'exam' else _('EXERCISE · ATTEMPT %(attempt_no)s', attempt_no=started.attempt.attempt_no) }}</p><h1 class="text-[1.375rem] text-accent max-[600px]:leading-[1.2]">{{ title|upper }}</h1></div>

@@ -6,6 +6,7 @@
     photos.newest(exam_id)        # {attempt_id: PhotoRow} for the wall
     photos.history(attempt_id)    # the kept ones, oldest first
     photos.purge(days=30)         # file names to delete
+    photos.focus(attempt_id)      # close-up (#90): a photo every second for FOCUS_SECONDS
 
 Per attempt, one photo every KEEP_EVERY seconds is kept as history; between
 two kept ones only the newest is stored (each new one replaces it). Files live
@@ -26,6 +27,8 @@ from src.db.DB import Db
 
 KEEP_EVERY = 120        # seconds between two photos kept as history
 MIN_GAP = 8             # seconds: photos sent faster than this are refused
+FOCUS_GAP = 0.7         # …during a close-up (one a second)
+FOCUS_SECONDS = 6       # a close-up stays open this long after the lecturer's page last asked
 
 
 class PhotosOffError(InvalidOperationError):
@@ -60,6 +63,7 @@ class ExamPhotoService:
         """The exam's id when this person may send a photo for this attempt now."""
         r = self._db.fetch_one(
             "select a.student_id, a.guest_id, a.status, e.id as exam_id, e.photo_wall,"
+            " coalesce(a.focus_until > now(), false) as focused,"
             " (select max(taken_at) from exam_photos p where p.attempt_id = a.id) as last"
             " from exam_attempts a join exams e on e.id = a.exam_id where a.id = :a", {"a": attempt_id})
         if r is None:
@@ -69,10 +73,10 @@ class ExamPhotoService:
             raise AttemptNotYoursError(attempt_id)
         if r["status"] != "in_progress":
             raise AttemptAlreadySubmittedError(attempt_id)
-        if not r["photo_wall"]:
+        if not (r["photo_wall"] or r["focused"]):
             raise PhotosOffError(r["exam_id"])
         if r["last"] is not None and self._db.scalar(
-                "select now() - :t < make_interval(secs => :g)", {"t": r["last"], "g": MIN_GAP}):
+                "select now() - :t < make_interval(secs => :g)", {"t": r["last"], "g": FOCUS_GAP if r["focused"] else MIN_GAP}):
             raise PhotoTooSoonError(attempt_id)
         return r["exam_id"]
 
@@ -88,6 +92,16 @@ class ExamPhotoService:
             conn.execute(sa.text("insert into exam_photos (exam_id, attempt_id, file_name, kept) values (:e, :a, :f, :k)"),
                          {"e": exam_id, "a": attempt_id, "f": file_name, "k": keep})
         return old
+
+    def focus(self, attempt_id: int) -> PhotoRow | None:
+        """Open (or keep open) the close-up of an attempt in progress; returns its newest photo."""
+        self._db.execute("update exam_attempts set focus_until = now() + make_interval(secs => :s)"
+                         " where id = :a and status = 'in_progress'", {"s": FOCUS_SECONDS, "a": attempt_id})
+        r = self._db.fetch_one("select * from exam_photos where attempt_id = :a order by taken_at desc limit 1", {"a": attempt_id})
+        return _row(r) if r else None
+
+    def unfocus(self, attempt_id: int) -> None:
+        self._db.execute("update exam_attempts set focus_until = null where id = :a", {"a": attempt_id})
 
     def newest(self, exam_id: int) -> dict[int, PhotoRow]:
         rows = self._db.fetch_all(

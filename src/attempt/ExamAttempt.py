@@ -71,6 +71,7 @@ class ExamAttempt(Base):
     remarked_at: Mapped[datetime | None] = mapped_column(sa.DateTime(timezone=True))
     # 0031: started under an extension: the later closing time its deadline uses
     closes_at: Mapped[datetime | None] = mapped_column(sa.DateTime(timezone=True))
+    focus_until: Mapped[datetime | None] = mapped_column(sa.DateTime(timezone=True))   # close-up open until (0034, #90)
 
     questions: Mapped[list[ExamAttemptQuestion]] = relationship(
         order_by="ExamAttemptQuestion.position", passive_deletes=True

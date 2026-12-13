@@ -98,7 +98,7 @@ def main() -> int:
 
         t.section("off by default")
         c, aid, tk = sitting("Sam Student")
-        t.check("the exam page sends no photos", "data-photo=" not in c.get(f"/exams/attempts/{aid}").get_data(as_text=True))
+        t.check("the exam page sends no photos by itself", "data-photo-every" not in c.get(f"/exams/attempts/{aid}").get_data(as_text=True))
         t.check("a photo is refused", send(c, aid, tk).status_code == 403)
 
         t.section("switched on")
@@ -109,7 +109,7 @@ def main() -> int:
         lobby.post("/join", data={"csrf_token": token(lobby, "/join"), "code": code})
         t.check("students are told on the exam's page", "small photo every few seconds" in lobby.get(f"/exams/{exam_id}").get_data(as_text=True))
         page = c.get(f"/exams/attempts/{aid}").get_data(as_text=True)
-        t.check("the exam page sends photos, and says so", "data-photo=" in page and "small photo every" in page)
+        t.check("the exam page sends photos, and says so", "data-photo-every" in page and "small photo every" in page)
 
         t.section("sending")
         t.check("not a JPEG: refused", send(c, aid, tk, b"\x89PNG\r\n\x1a\n" + b"0" * 100).status_code == 415)
@@ -144,7 +144,7 @@ def main() -> int:
         page = lec.get(f"/studio/exams/{exam_id}/wall")
         html = page.get_data(as_text=True)
         t.check("the lecturer opens it", page.status_code == 200 and "Sam Student" in html and "Mia Other" in html)
-        t.check("…with live view on click", 'data-watch="video"' in html and "exam-watch.js" in html)
+        t.check("…with a close-up on click", 'data-watch="photos"' in html and "exam-watch.js" in html)
         tiles = {x["name"]: x for x in lec.get(f"/studio/exams/{exam_id}/wall?data=1").get_json()["tiles"]}
         t.check("Sam's tile has a fresh photo", tiles["Sam Student"]["photo"] and not tiles["Sam Student"]["stale"], tiles)
         t.check("Mia (no photo) is red", tiles["Mia Other"]["stale"] and tiles["Mia Other"]["photo"] is None)
