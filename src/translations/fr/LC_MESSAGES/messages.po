@@ -5501,6 +5501,35 @@ msgstr "Caméra éteinte"
 msgid "These photos are kept until you change it."
 msgstr "Ces photos sont gardées jusqu'à ce que vous changiez ce choix."
 
+msgid "A photo every second. Works on any network."
+msgstr "Une photo par seconde. Fonctionne sur tous les réseaux."
+
+msgid "CLOSE-UP"
+msgstr "GROS PLAN"
+
+msgid "TRY LIVE VIDEO & SOUND"
+msgstr "ESSAYER LA VIDÉO ET LE SON EN DIRECT"
+
+#, python-format
+msgid "The newest photo from each student taking the exam now, one every %(n)s seconds. Red: no photo for %(s)s seconds (camera off, or the page closed). Click a photo for a close-up of that student (a photo every second, works on any network)."
+msgstr "La photo la plus récente de chaque étudiant en train de composer, une toutes les %(n)s secondes. En rouge : aucune photo depuis %(s)s secondes (caméra éteinte ou page fermée). Cliquez sur une photo pour un gros plan de cet étudiant (une photo par seconde, fonctionne sur tous les réseaux)."
+
+#, python-format
+msgid "Close-up: %(name)s"
+msgstr "Gros plan : %(name)s"
+
+msgid "Asking the student's exam page… (a few seconds)"
+msgstr "Demande à la page d'examen de l'étudiant… (quelques secondes)"
+
+msgid "Close-up: a new photo every second. Works on any network."
+msgstr "Gros plan : une nouvelle photo chaque seconde. Fonctionne sur tous les réseaux."
+
+msgid "No new photo from the student's device (camera off, or the exam page is closed). Still asking…"
+msgstr "Aucune nouvelle photo de l'appareil de l'étudiant (caméra éteinte ou page d'examen fermée). Nouvelle demande en cours…"
+
+msgid "Live video cannot connect on these networks. Use CLOSE-UP: it works on any network."
+msgstr "La vidéo en direct ne peut pas se connecter sur ces réseaux. Utilisez GROS PLAN : il fonctionne sur tous les réseaux."
+
 #~ msgid "SIGN UP"
 #~ msgstr "INSCRIPTION"
 

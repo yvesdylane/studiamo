@@ -161,6 +161,12 @@ JS_STRINGS = [
     N_("%(n)s s ago"),
     N_("left %(n)s×"),
     N_("Nobody is taking the exam right now."),
+    # exam-watch.js close-up (#90)
+    N_("Close-up: %(name)s"),
+    N_("Asking the student's exam page… (a few seconds)"),
+    N_("Close-up: a new photo every second. Works on any network."),
+    N_("No new photo from the student's device (camera off, or the exam page is closed). Still asking…"),
+    N_("Live video cannot connect on these networks. Use CLOSE-UP: it works on any network."),
 ]
 
 

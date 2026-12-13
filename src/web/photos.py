@@ -12,6 +12,8 @@ opens the live view (exam-watch.js) for that student.
     GET  /studio/exams/<e>/photos/<p>              one photo
     GET  /studio/exams/<e>/attempts/<a>/photos     the photos kept for one attempt
     POST /studio/exams/<e>/attempts/<a>/photos     keep=on|off: keep past the retention time
+    POST /studio/exams/<e>/attempts/<a>/focus      close-up (#90): keeps it open, returns the newest photo
+                                                   (action=stop closes it)
 
 Photos are JPEG only (first bytes), at most MAX_BYTES, stored under
 MEDIA_DIR/photos with a random name and never served to anyone else. They are
@@ -217,3 +219,30 @@ def attempt_photos(exam_id: int, attempt_id: int):
     return render_template("studio/attempt_photos.html", exam=exam, course=course, attempt=attempt,
                            name=_who(attempt, {}, {}), photos=service.history(attempt_id), kept=service.kept(attempt_id),
                            manages=manages, days=retention_days())
+
+
+@bp.post("/studio/exams/<int:exam_id>/attempts/<int:attempt_id>/focus")
+def focus(exam_id: int, attempt_id: int):
+    """Close-up over HTTPS (#90): the lecturer's page calls this every second
+    while the close-up is open; the student's exam page then sends a photo
+    every second. Works on any network where the site loads."""
+    from datetime import UTC, datetime
+
+    _exam(exam_id)
+    try:
+        attempt = deps.attempts().get_exam_attempt(attempt_id)
+    except Exception:  # noqa: BLE001
+        abort(404)
+    if attempt.exam_id != exam_id:
+        abort(404)
+    service = _service()
+    if request.form.get("action") == "stop":
+        service.unfocus(attempt_id)
+        return {"ok": True}
+    if attempt.status.value != "in_progress":
+        return {"status": attempt.status.value, "photo": None, "age": None}
+    row = service.focus(attempt_id)
+    resp = jsonify(status="in_progress", photo=url_for("photos.photo", exam_id=exam_id, photo_id=row.id) if row else None,
+                   age=int((datetime.now(UTC) - row.taken_at).total_seconds()) if row else None)
+    resp.headers["Cache-Control"] = "private, no-store"
+    return resp
